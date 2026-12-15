@@ -3822,7 +3822,13 @@ function tableSync() {
   want.forEach(code => {
     if (tableSubs.has(code)) return;
     tableSubs.set(code, chDb.collection(`tables/${code}/chars`).onSnapshot(snap => tableMerge(code, snap), () => { tableSubs.delete(code); }));
-    chDb.doc('tables/' + code).get().then(s => { if (s.exists) { tableInfo[code] = { ...(tableInfo[code] || {}), name: String((s.data() || {}).name || '') }; } }).catch(() => {});
+    chDb.doc('tables/' + code).get().then(s => {
+      if (!s.exists) return;
+      const v = s.data() || {};
+      tableInfo[code] = { ...(tableInfo[code] || {}), name: String(v.name || ''), gm: !!v.gm };
+      // Table app and online table: a table the GM made on this device is marked as the GM's, so players get it to tap (older tables had no mark)
+      if (SKLOCAL && SKLOCAL.gm && !v.gm && !tbJoined().some(x => x.code === code)) chDb.doc('tables/' + code).set({ ...v, gm: true }).then(() => { tableInfo[code].gm = true; }).catch(() => {});
+    }).catch(() => {});
   });
   // Left a table: stop listening and drop its characters from this device (they stay on the table)
   [...tableSubs.keys()].forEach(code => {
@@ -3872,6 +3878,7 @@ function tableMerge(code, snap) {
 const tableErr = e => (e && e.code === 'invalid_argument'
   ? L('Du har ikke lov til at skrive her. Bed den, der ejer Skattekammeret, om at dele den med dig som <b>Contributor</b>.', 'You may not write here. Ask the owner of Skattekammeret to share it with you as <b>Contributor</b>.')
   : e && e.code === 'quota_exceeded' ? L('Der er ikke mere plads i databasen.', 'The database is full.')
+  : e && e.code === 'not_gm' ? (SKONLINE ? L("Kun GM'en kan lave et bord. Åbn dit hemmelige GM-link først.", 'Only the GM can make a table. Open your secret GM link first.') : L("Kun GM'en kan lave et bord, på computeren hvor bord-appen kører.", 'Only the GM can make a table, on the computer where the table app runs.'))
   : L('Det lykkedes ikke. Tjek din forbindelse og prøv igen.', 'That did not work. Check your connection and try again.'));
 // Put one of this viewer's characters on a table: write it there first, then remove the private copy
 async function tableMoveOn(c, code) {
@@ -3906,6 +3913,7 @@ async function tableMoveOff(c) {
   } finally { tableMoving.delete(key); }
 }
 async function tableCreate() {
+  if (SKLOCAL && !SKLOCAL.gm) throw { code: 'not_gm' };   // table app and online table: only the GM makes tables, so players don't end up at two
   const tid = chCurTeam(), team = chTeams().find(t => t.id === tid);
   let code = '';
   for (let k = 0; k < 6 && !code; k++) {
@@ -3915,9 +3923,9 @@ async function tableCreate() {
   }
   if (!code) throw { code: 'unavailable' };
   const name = team ? team.name : L('Bordet', 'The table');
-  await chDb.doc('tables/' + code).set({ name, t: Date.now() });
+  await chDb.doc('tables/' + code).set(SKLOCAL ? { name, t: Date.now(), gm: true } : { name, t: Date.now() });
   CH.party.tables = [...chTables(), { code, name, team: tid }];
-  tableInfo[code] = { name, n: 0 };
+  tableInfo[code] = { name, n: 0, gm: !!SKLOCAL };
   chSave('party'); tableSync();
   // The party's own characters go on the table, so they are there for the players too
   for (const c of CH.chars.filter(x => teamOf(x) === tid && !x.table)) await tableMoveOn(c, code);
@@ -3960,19 +3968,24 @@ function tableHTML() {
     if (tb) {
       const on = CH.chars.filter(c => c.table === tb.code);
       const put = CH.chars.filter(c => !c.table);
-      return `<p>${L('Holdet er på bordet', 'This party is on the table')} <b class="tb-code">${esc(tableShow(tb.code))}</b>. ${SKLOCAL ? L('Spillerne trykker <b>Figurer → Fælles bord</b> på deres egen telefon og vælger bordet.', 'Players press <b>Figurer → Shared table</b> on their own phone and pick the table.') : L('Spillerne skriver koden under "Fælles bord" på deres egen telefon.', 'Players type the code under "Shared table" on their own phone.')}</p>${tbLocalUrlHTML()}
+      // A player who joined a table the GM didn't make (from before only the GM could make tables) is told to switch
+      const stray = SKLOCAL && !SKLOCAL.gm && tableInfo[tb.code] && tableInfo[tb.code].gm === false && tbLocal.some(x => x.code !== tb.code);
+      return `${stray ? `<p class="tb-msg" role="status">⚠ ${L("Det her bord er ikke GM'ens. Tryk <b>Forlad bordet</b> herunder, og tryk så på GM'ens bord.", "This is not the GM's table. Press <b>Leave the table</b> below, then tap the GM's table.")}</p>` : ''}<p>${L('Holdet er på bordet', 'This party is on the table')} <b class="tb-code">${esc(tableShow(tb.code))}</b>. ${SKLOCAL ? L('Spillerne trykker <b>Figurer → Fælles bord</b> på deres egen telefon og vælger bordet.', 'Players press <b>Figurer → Shared table</b> on their own phone and pick the table.') : L('Spillerne skriver koden under "Fælles bord" på deres egen telefon.', 'Players type the code under "Shared table" on their own phone.')}</p>${tbLocalUrlHTML()}
         <p class="muted small">${L(`${on.length} ${on.length === 1 ? 'figur' : 'figurer'} på bordet. Ændringer ses med det samme hos alle ved bordet.`, `${on.length} on the table. Changes show at once for everyone at the table.`)}</p>
         ${put.length ? `<div class="sh-row"><select id="tbPut" aria-label="${L('Figur', 'Character')}">${put.map(c => `<option value="${esc(c.id)}">${esc(c.name || '?')}</option>`).join('')}</select><button type="button" class="btn small primary" data-tb-put>${L('Sæt figuren på bordet', 'Put the character on the table')}</button></div>` : ''}
         <div class="sh-row"><button type="button" class="btn small" data-tb-copy="${esc(tableShow(tb.code))}">${L('Kopiér koden', 'Copy the code')}</button><button type="button" class="btn small primary" data-pm-on>📱 ${L('Spiller-visning', 'Player view')}</button><button type="button" class="btn small" data-ts-open>📺 ${L('Bordskærm', 'Table screen')}</button><button type="button" class="btn small danger" data-tb-leave="${esc(tb.code)}">${L('Forlad bordet', 'Leave the table')}</button></div>
         <p class="muted small">${L('Forlader du bordet, kommer dine egne figurer med dig tilbage. De andres figurer bliver på bordet.', 'If you leave, your own characters come back with you. The others stay on the table.')}</p>`;
     }
+    // Table app and online table: only the GM's device can make a table; players only see how to join
+    const player = SKLOCAL && !SKLOCAL.gm;
     return `${tbLocalUrlHTML()}<div class="tb-grid">
-        <div><b>${L('Er du GM?', 'Are you the GM?')}</b><p class="small">${L(`Lav et bord for holdet <b>${esc((chTeams().find(t => t.id === tid) || {}).name || '')}</b>. Holdets figurer kommer med på bordet.`, 'Make a table for this party. Its characters go on the table.')}</p><button type="button" class="btn small primary" data-tb-new>${L('Lav et fælles bord', 'Make a shared table')}</button></div>
+        ${player ? '' : `<div><b>${L('Er du GM?', 'Are you the GM?')}</b><p class="small">${L(`Lav et bord for holdet <b>${esc((chTeams().find(t => t.id === tid) || {}).name || '')}</b>. Holdets figurer kommer med på bordet.`, 'Make a table for this party. Its characters go on the table.')}</p><button type="button" class="btn small primary" data-tb-new>${L('Lav et fælles bord', 'Make a shared table')}</button></div>`}
         <div><b>${L('Er du spiller?', 'Are you a player?')}</b><p class="small">${L('Skriv koden fra din GM.', 'Type the code from your GM.')}</p><div class="sh-row"><input type="text" id="tbCode" placeholder="${L('fx DRAGE-427', 'e.g. DRAGE-427')}" autocomplete="off" autocapitalize="characters" aria-label="${L('Bordets kode', 'Table code')}">${tbJoinPickHTML()}<button type="button" class="btn small primary" data-tb-join>${L('Gå med', 'Join')}</button></div>${tbLocalHTML()}
         <p class="muted small">${CH.chars.some(c => !c.table) ? L('Den figur, du vælger, kommer med på bordet.', 'The character you pick goes on the table with you.') : L('Har du ingen figur endnu? Lav den, når du er gået med. Den kommer selv på bordet.', 'No character yet? Make it after you join. It goes on the table by itself.')}</p></div>
-      </div>`;
+      </div>${player ? `<p class="muted small">${SKONLINE ? L("Er du GM? Åbn dit hemmelige GM-link. Så kan du lave bordet her.", 'Are you the GM? Open your secret GM link. Then you can make the table here.') : L('Er du GM? Lav bordet på computeren, hvor bord-appen kører.', 'Are you the GM? Make the table on the computer where the table app runs.')}</p>` : ''}`;
   })();
-  return `<details class="tb-box"${tb || tableMsg || (!chDb && nlReady) ? ' open' : ''}><summary>🎲 ${L('Fælles bord', 'Shared table')}${tb ? ` · <b>${esc(tableShow(tb.code))}</b>` : ` <small class="muted">${L('spil sammen på hver jeres telefon', 'play together, each on your own phone')}</small>`}</summary>
+  // A player in the table app or online sees the box open while there is a GM table to join
+  return `<details class="tb-box"${tb || tableMsg || (!chDb && nlReady) || (SKLOCAL && !SKLOCAL.gm && tbLocal.length) ? ' open' : ''}><summary>🎲 ${L('Fælles bord', 'Shared table')}${tb ? ` · <b>${esc(tableShow(tb.code))}</b>` : ` <small class="muted">${L('spil sammen på hver jeres telefon', 'play together, each on your own phone')}</small>`}</summary>
       ${inner}${tableMsg ? `<p class="tb-msg" role="status">${tableMsg}</p>` : ''}${chDb && !SKLOCAL ? nlGmHTML(tb) : ''}${tbGuideHTML(!tb)}
     </details>`;
 }
@@ -3991,15 +4004,19 @@ function tbLocalUrlHTML() {
 // Table app: the tables on the GM's computer, so a player joins with one tap instead of typing the code
 var tbLocal = [];
 function tbLocalHTML() {
-  if (!SKLOCAL || !tbLocal.length) return '';
-  return `<p class="small tb-local-h">${L('Eller tryk på bordet:', 'Or tap the table:')}</p><div class="sh-row">${tbLocal.map(x => `<button type="button" class="btn small primary" data-tb-join data-tb-join-code="${esc(x.code)}">${L('Gå med', 'Join')}: ${esc(x.name || tableShow(x.code))} <small>${esc(tableShow(x.code))}</small></button>`).join('')}</div>`;
+  if (!SKLOCAL) return '';
+  if (!tbLocal.length) return SKLOCAL.gm ? '' : `<p class="small muted tb-local-h">${L("Intet bord endnu. Når GM'en har lavet bordet, kommer det her, og du kan trykke på det.", "No table yet. When the GM has made it, it shows here and you can tap it.")}</p>`;
+  return `<p class="small tb-local-h">${L("Eller tryk på GM'ens bord:", "Or tap the GM's table:")}</p><div class="sh-row">${tbLocal.map(x => `<button type="button" class="btn small primary" data-tb-join data-tb-join-code="${esc(x.code)}">${L('Gå med', 'Join')}: ${esc(x.name || tableShow(x.code))} <small>${esc(tableShow(x.code))}</small></button>`).join('')}</div>`;
 }
 function tbLocalWatch() {
   chDb.collection('tables').onSnapshot(snap => {
-    const l = snap.docs.map(d => ({ code: d.id, v: d.data() || {} })).filter(x => x.v.name).sort((a, b) => n0(b.v.t) - n0(a.v.t)).slice(0, 6).map(x => ({ code: x.code, name: String(x.v.name) }));
+    // Only the GM's tables (marked gm), so a table a player made by mistake earlier doesn't show up as a second one
+    const l = snap.docs.map(d => ({ code: d.id, v: d.data() || {} })).filter(x => x.v.name && x.v.gm).sort((a, b) => n0(b.v.t) - n0(a.v.t)).slice(0, 6).map(x => ({ code: x.code, name: String(x.v.name) }));
     if (JSON.stringify(l) === JSON.stringify(tbLocal)) return;
     tbLocal = l;
-    if (!tableOfTeam(chCurTeam())) rerenderTable();
+    if (current !== 'figurer') return;
+    rerenderTable();
+    if (!SKLOCAL.gm && !tbJoined().length) rerenderSheet();   // the sheet's "put it on the table" button
   }, () => {});
 }
 // How to play together: sharing the app on claude.ai, then the table code. Open while there is no table, until it is closed.
@@ -4010,27 +4027,29 @@ function tbGuideHTML(noTable) {
   if (SKONLINE) return `<details class="tb-guide"${open ? ' open' : ''}><summary>❓ ${L('Sådan spiller I sammen', 'How to play together')}</summary>${L(`
     <ol>
       <li><b>GM: åbn dit GM-link.</b> Første gang åbner du siden med dit hemmelige GM-link. Så husker browseren, at du er GM. Del aldrig GM-linket.</li>
-      <li><b>GM: lav bordet.</b> Vælg holdet, og tryk <b>Lav et fælles bord</b> herover. Holdets figurer kommer med på bordet.</li>
+      <li><b>GM: lav bordet.</b> Vælg holdet, og tryk <b>Lav et fælles bord</b> herover. Kun GM'en kan lave et bord. Holdets figurer kommer med på bordet.</li>
       <li><b>Send linket.</b> Send sidens almindelige link til spillerne, fx på Messenger. De kan åbne det hvor som helst, også på mobildata. Ingen login.</li>
-      <li><b>Spiller: gå med.</b> Tryk <b>Figurer → Fælles bord</b>, og tryk på bordet. Har du ingen figur? Gå med først, og lav den bagefter. Den kommer selv på bordet.</li>
+      <li><b>Spiller: gå med.</b> Tryk <b>Figurer → Fælles bord</b>. Har du allerede en figur, så vælg den i feltet <b>Vælg din figur</b>. Tryk så på GM'ens bord. Har du ingen figur? Gå med først, og lav den bagefter. Den kommer selv på bordet.</li>
       <li><b>GM'en ser det hele.</b> Alle figurer på bordet ses på GM-skærmen, og skade, spell slots og udstyr opdaterer med det samme hos alle.</li>
       <li><b>Tip:</b> vælg <b>Føj til startskærm</b> i telefonens browser. Så åbner siden som en app.</li>
     </ol>
     <p><b>Virker det ikke?</b></p>
     <ul>
+      <li><b>GM'en kan ikke se en spillers figur:</b> figuren er ikke på bordet endnu. Spilleren åbner sin figur og trykker <b>🎲 Sæt den på GM'ens bord</b> øverst på arket.</li>
       <li><b>Der står "Kan ikke gemme online":</b> tjek, at telefonen har internet. Ændringen er gemt på telefonen, og siden sender den, så snart der er net igen.</li>
       <li><b>Alt bliver gemt i GM'ens gratis Firebase-projekt.</b> Alle med linket kan åbne bordet, så hold linket i gruppen.</li>
     </ul>`, `
     <ol>
       <li><b>GM: open your GM link.</b> The first time, open the site with your secret GM link. The browser then remembers that you are the GM. Never share the GM link.</li>
-      <li><b>GM: make the table.</b> Pick the party and press <b>Make a shared table</b> above. The party's characters go on the table.</li>
+      <li><b>GM: make the table.</b> Pick the party and press <b>Make a shared table</b> above. Only the GM can make a table. The party's characters go on the table.</li>
       <li><b>Send the link.</b> Send the site's normal link to the players, e.g. on Messenger. They can open it anywhere, also on mobile data. No login.</li>
-      <li><b>Player: join.</b> Press <b>Figurer → Shared table</b> and tap the table. No character yet? Join first and make it after. It goes on the table by itself.</li>
+      <li><b>Player: join.</b> Press <b>Figurer → Shared table</b>. If you already have a character, pick it in <b>Pick your character</b>. Then tap the GM's table. No character yet? Join first and make it after. It goes on the table by itself.</li>
       <li><b>The GM sees it all.</b> Every character on the table shows on the GM screen, and damage, spell slots and gear update at once for everyone.</li>
       <li><b>Tip:</b> choose <b>Add to Home Screen</b> in the phone's browser. The page then opens like an app.</li>
     </ol>
     <p><b>Not working?</b></p>
     <ul>
+      <li><b>The GM can't see a player's character:</b> it is not on the table yet. The player opens the character and presses <b>🎲 Put it on the GM's table</b> at the top of the sheet.</li>
       <li><b>It says "Cannot save online":</b> check that the phone has internet. The change is saved on the phone, and the page sends it as soon as the connection is back.</li>
       <li><b>Everything is saved in the GM's free Firebase project.</b> Anyone with the link can open the table, so keep the link in the group.</li>
     </ul>`)}</details>`;
@@ -6339,9 +6358,16 @@ function chNewOnTable(c) {
 const tbJoined = () => chTables().filter(tb => tb.joined || /^🎲 /.test((chTeams().find(t => t.id === tb.team) || {}).name || ''));
 function tbPrivateHTML(c) {
   const T = tbJoined();
-  if (!chDb || !c || c.table || c.tbQuiet || !T.length) return '';
-  const put = T.map(tb => `<button type="button" class="btn small primary" data-tb-put-c="${esc(tb.code)}">🎲 ${L(`Sæt den på bordet ${esc(tableShow(tb.code))}`, `Put it on the table ${esc(tableShow(tb.code))}`)}</button>`).join(' ');
-  return `<div class="tb-private" role="note"><span>🔒 ${L('Kun du kan se denne figur. Ændringer, du laver her, kommer ikke frem ved bordet.', 'Only you can see this character. Changes made here do not reach the table.')}</span> ${put} <button type="button" class="linkbtn small" data-tb-quiet>${L('Den skal ikke på bordet', 'Keep it off the table')}</button></div>`;
+  if (!chDb || !c || c.table || c.tbQuiet) return '';
+  // Table app and online table: a player who hasn't joined yet, while the GM has a table, joins and puts the character on it in one tap
+  const G = !T.length && SKLOCAL && !SKLOCAL.gm ? tbLocal : [];
+  if (!T.length && !G.length) return '';
+  const put = T.length
+    ? T.map(tb => `<button type="button" class="btn small primary" data-tb-put-c="${esc(tb.code)}">🎲 ${L(`Sæt den på bordet ${esc(tableShow(tb.code))}`, `Put it on the table ${esc(tableShow(tb.code))}`)}</button>`).join(' ')
+    : G.map(tb => `<button type="button" class="btn small primary" data-tb-put-c="${esc(tb.code)}" data-tb-put-join>🎲 ${L(`Sæt den på GM'ens bord ${esc(tableShow(tb.code))}`, `Put it on the GM's table ${esc(tableShow(tb.code))}`)}</button>`).join(' ');
+  const why = T.length ? L('Kun du kan se denne figur. Ændringer, du laver her, kommer ikke frem ved bordet.', 'Only you can see this character. Changes made here do not reach the table.')
+    : L("Figuren er ikke på bordet endnu, så GM'en kan ikke se den.", 'The character is not on the table yet, so the GM cannot see it.');
+  return `<div class="tb-private" role="note"><span>🔒 ${why}</span> ${put} <button type="button" class="linkbtn small" data-tb-quiet>${L('Den skal ikke på bordet', 'Keep it off the table')}</button></div>`;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-tb-put-c], [data-tb-quiet]');
@@ -6349,9 +6375,12 @@ document.addEventListener('click', async e => {
   const c = chCur();
   if (!c || c.table) return;
   if (b.dataset.tbQuiet !== undefined) { c.tbQuiet = true; chSave('char-' + c.id); rerenderSheet(); return; }
-  const tb = chTables().find(x => x.code === b.dataset.tbPutC);
-  if (!tb || !chDb) return;
+  if (!chDb) return;
   b.disabled = true;
+  let tb = chTables().find(x => x.code === b.dataset.tbPutC);
+  // Not at that table yet (the GM's table in the table app or online): join it first
+  if (!tb && b.dataset.tbPutJoin !== undefined) { tableMsg = ''; const r = await tableJoin(b.dataset.tbPutC).catch(e => { tableMsg = tableErr(e); return false; }); tb = r && chTables().find(x => x.code === tableNorm(b.dataset.tbPutC)); }
+  if (!tb) { b.disabled = false; if (tableMsg) { toast(String(tableMsg).replace(/<[^>]+>/g, '')); tableMsg = ''; } return; }
   if (await tableMoveOn(c, tb.code)) {
     CH.party.team = tb.team; chSave('party');
     toast(L(`${c.name || 'Figuren'} er på bordet nu. Alle ved bordet kan se den.`, `${c.name || 'The character'} is on the table now. Everyone at the table can see it.`));
