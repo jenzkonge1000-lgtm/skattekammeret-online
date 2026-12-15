@@ -2591,6 +2591,111 @@ body.ts-on { overflow: hidden; }
 .ft-name .sh-fp-book { font-size: .74rem; font-weight: 400; color: var(--muted); margin-left: .35rem; white-space: nowrap; }
 .sh-fp-top { margin: 0 0 .55rem; }
 .sh-fp-adds { margin: 0 0 .45rem; font-size: .92rem; }
+.sp-pick { display: grid; gap: .3rem; margin: .5rem 0 .6rem; }
+.sp-pick [data-spk-open] { width: 100%; min-height: 48px; font-size: 1rem; }
+/* The spell menu: one quiet list, like a spell book page */
+@media (min-width: 760px) { .spell-dlg { width: min(860px, 94vw); } }
+.spell-dlg .fd-body { padding-top: .7rem; }
+.spk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; margin: 0 0 .5rem; }
+.spk-stat { padding: .5rem .7rem .45rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.spk-stat-top { display: flex; align-items: baseline; gap: .45rem; }
+.spk-stat-top b { font-size: 1.3rem; line-height: 1; }
+.spk-stat-top b small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.spk-stat-top span { font-size: .82rem; color: var(--muted); }
+.spk-fill { height: 4px; margin: .4rem 0 .25rem; border-radius: 2px; background: color-mix(in oklab, var(--line) 80%, transparent); overflow: hidden; }
+.spk-fill i { display: block; height: 100%; background: var(--r-uncommon); border-radius: 2px; }
+.spk-stat.over .spk-fill i { background: var(--r-legendary); }
+.spk-stat-note { font-size: .76rem; color: var(--muted); }
+.spk-stat.over .spk-stat-note { color: var(--r-legendary); font-weight: 700; }
+.spk-note { margin: -.15rem 0 .5rem; font-size: .8rem; color: var(--muted); }
+.spk-subbox { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 0 .6rem; padding: .5rem .7rem; border-radius: 8px; font-size: .86rem; border: 1px dashed color-mix(in oklab, var(--r-uncommon) 55%, var(--line)); }
+.spk-top { position: sticky; top: -.7rem; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin: 0 -1rem .35rem; padding: .55rem 1rem .5rem; background: var(--bg); box-shadow: 0 8px 12px -10px rgba(0, 0, 0, .55); }
+.spk-top #spkQ { width: 100%; box-sizing: border-box; min-height: 42px; font-size: 1rem; }
+.spk-top #spkPur { font: inherit; font-size: .88rem; min-height: 42px; max-width: 12rem; }
+#spkBar, .spk-top .spk-msg { grid-column: 1 / -1; }
+#spkBar .spk-seg { width: 100%; }
+#spkBar .spk-seg button { flex: 1 0 auto; }
+.spk-h span { font-weight: 400; opacity: .7; margin-left: .3rem; }
+.spk-it.flash { animation: spkFlash .9s ease; }
+.spk-it.flash-off { animation: spkFlashOff .7s ease; }
+@keyframes spkFlash { from { background: color-mix(in oklab, var(--r-uncommon) 35%, transparent); } }
+@keyframes spkFlashOff { from { background: color-mix(in oklab, var(--muted) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .spk-it.flash, .spk-it.flash-off { animation: none; } }
+@media (min-width: 760px) { .spk-top { margin: 0 -1.3rem .35rem; padding: .6rem 1.3rem .5rem; } }
+.sp-head .spk-ico { align-self: center; width: 1.8rem; height: 1.8rem; }
+.spk-ico.badge { background: color-mix(in oklab, var(--k) 24%, var(--surface)); color: color-mix(in oklab, var(--k) 88%, var(--ink)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k) 45%, transparent); }
+.spk-ico svg { width: 62%; height: 62%; stroke-width: 1.85; }
+.spk-msg { margin: 0; font-size: .84rem; color: var(--r-uncommon); font-weight: 600; }
+.spk-msg:empty { display: none; }
+.spk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; margin: .6rem 0 .3rem; }
+.spk-seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.spk-seg::-webkit-scrollbar { display: none; }
+.spk-seg button { flex: none; font: inherit; font-size: .86rem; min-height: 36px; padding: .3rem .75rem; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.spk-seg button:first-child { border-left: 0; }
+.spk-seg button:hover { color: var(--ink); }
+.spk-seg button[aria-pressed="true"] { background: color-mix(in oklab, var(--accent) 20%, transparent); color: var(--ink); font-weight: 700; }
+.spk-sel { display: inline-flex; align-items: center; gap: .45rem; font-size: .86rem; color: var(--muted); }
+.spk-sel select { font: inherit; font-size: .88rem; min-height: 36px; max-width: 13rem; }
+.spk-info { margin: .25rem 0 .4rem; font-size: .78rem; color: var(--muted); }
+.spk-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.spk-h { padding: .3rem .8rem; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: color-mix(in oklab, var(--line) 30%, var(--surface)); border-bottom: 1px solid var(--line); }
+.spk-it { border-bottom: 1px solid var(--line); }
+.spk-it:last-child { border-bottom: 0; }
+.spk-it.on { background: color-mix(in oklab, var(--r-uncommon) 7%, transparent); box-shadow: inset 3px 0 0 var(--r-uncommon); }
+.spk-d > summary { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: .7rem; padding: .5rem .7rem; min-height: 3.2rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.spk-d > summary::-webkit-details-marker { display: none; }
+.spk-d > summary:hover { background: color-mix(in oklab, var(--accent) 6%, transparent); }
+.spk-d > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.spk-d > summary::after { content: ''; width: .45rem; height: .45rem; margin-right: .15rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .2s ease; }
+.spk-d[open] > summary::after { transform: rotate(45deg); }
+.spk-ico.badge { width: 2.1rem; height: 2.1rem; }
+.spk-main { min-width: 0; display: grid; gap: .1rem; }
+.spk-nm { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.spk-ln { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spk-ok { color: var(--r-uncommon); }
+.spk-warn { color: var(--r-legendary); }
+.spk-tick { font-style: normal; color: var(--r-uncommon); margin-right: .3rem; }
+.spk-k { font-style: normal; display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; margin-left: .35rem; font-size: .62rem; font-weight: 800; line-height: 1; border-radius: 3px; background: color-mix(in oklab, var(--muted) 75%, transparent); color: var(--surface); vertical-align: 2px; }
+.spk-star { font-style: normal; color: var(--r-legendary); margin-left: .35rem; font-size: .85rem; }
+.spk-act { font: inherit; font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; min-height: 34px; padding: .3rem .7rem; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.spk-act:hover { background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.spk-act.on { border-color: transparent; color: var(--muted); }
+.spk-act.on:hover { color: var(--ink); background: color-mix(in oklab, var(--muted) 14%, transparent); }
+.spk-body { padding: .15rem 1rem .9rem 3.5rem; font-size: .95rem; line-height: 1.55; }
+.spk-body .desc > :first-child { margin-top: .4rem; }
+.spk-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem .8rem; margin: 0; font-size: .84rem; }
+.spk-meta dt { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.spk-meta dd { margin: 0; }
+.spk-short { margin: .6rem 0 0; font-size: .9rem; }
+.spk-foot { margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
+.spk-morebtn { display: block; width: 100%; margin: .6rem 0 .2rem; min-height: 40px; }
+.spk-pill { font: inherit; font-size: .84rem; padding: .25rem .65rem; margin: .1rem .1rem .1rem 0; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.spk-pill[aria-pressed="false"] { color: var(--muted); }
+.spk-pill[aria-pressed="true"] { border-color: var(--accent); }
+.spk-books { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .5rem 0 .2rem; font-size: .86rem; color: var(--muted); }
+.spk-none { padding: .4rem .1rem; font-size: .92rem; }
+.spk-none p { margin: .45rem 0; }
+.spk-more { margin: .9rem 0 .3rem; font-size: .9rem; }
+.spk-more > summary { cursor: pointer; color: var(--muted); }
+.spk-more .check { display: block; margin: .4rem 0; }
+.spk-legend { margin: .6rem 0 0; font-size: .78rem; color: var(--muted); }
+.spk-legend .spk-k, .spk-legend .spk-star { margin-left: .6rem; }
+.spk-legend .spk-k:first-child { margin-left: 0; }
+@media (max-width: 759px) {
+  .spk-top #spkPur { max-width: 9.5rem; }
+  .spk-sel { justify-content: space-between; }
+  .spk-sel select { max-width: none; flex: 1; }
+  .spk-d > summary { column-gap: .55rem; padding: .5rem .55rem; }
+  .spk-ico.badge { width: 1.9rem; height: 1.9rem; }
+  .spk-act { padding: .3rem .55rem; }
+  .spk-body { padding: .1rem .8rem .85rem; }
+  .spk-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+:root[data-layout="witcher"] .spk-list, :root[data-layout="witcher"] .spk-stat, :root[data-layout="witcher"] .spk-seg, :root[data-layout="witcher"] .spk-subbox { border-radius: 2px; border-color: #4a4132; }
+:root[data-layout="witcher"] .spk-act { border-radius: 2px; border-color: var(--gold); color: var(--gold); }
+:root[data-layout="witcher"] .spk-act.on { border-color: transparent; color: var(--muted); }
+:root[data-layout="witcher"] .spk-seg button[aria-pressed="true"] { background: color-mix(in oklab, var(--gold) 18%, transparent); color: #fff; }
+:root[data-layout="witcher"] .spk-h { font-family: var(--display); letter-spacing: .12em; }
 .sh-fp-changed { margin: 0 0 .5rem; padding: .45rem .6rem; border-left: 3px solid var(--r-legendary); background: color-mix(in oklab, var(--r-legendary) 9%, transparent); font-size: .92rem; }
 .sh-feat-only .check { display: inline-flex; margin-left: .3rem; }
 </style>
@@ -4561,7 +4666,7 @@ function spellsHTML(c) {
     const tags = [sp.conc ? `<span class="tag">${L('Koncentration', 'Concentration')}</span>` : '', sp.ritual ? '<span class="tag">Ritual</span>' : ''].join('');
     const lvlTxt = sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`;
     return `<li class="sp-row">
-      <div class="sp-head"><b>${esc(sp.name)}</b><small>${lvlTxt} · ${esc(sp.school)}</small>${tags}
+      <div class="sp-head">${spkIcon(sp, fx)}<b>${esc(sp.name)}</b><small>${lvlTxt} · ${esc(sp.school)}</small>${tags}
         ${sp.lvl > 0 && (spellInfo(c) || {}).prepared ? (canCast(c, sp.lvl)
           ? `<button type="button" class="btn small" data-sp-cast="${sp.lvl}" data-sp-n="${esc(sp.name)}" data-sp-c="${sp.conc ? '1' : ''}" data-sp-d="${esc(sp.dur || '')}" title="${L('Marker den laveste frie spell slot som brugt', 'Mark the lowest free slot as used')}">${L('Kast (brug slot)', 'Cast (use slot)')}</button>`
           : `<button type="button" class="btn small" disabled title="${L(`Ingen fri spell slot på level ${sp.lvl} eller højere`, `No free slot of level ${sp.lvl} or higher`)}">${L('Ingen slots', 'No slots')}</button>`) : ''}${del}</div>
@@ -4579,6 +4684,8 @@ function spellsHTML(c) {
   const opts = idx ? [...new Set(data.spells.filter(s => !c.cls || !PREP[c.cls] || (s.classes || []).includes(c.cls)).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map(s => s.name))] : [];
   return `<section class="sh-sec sh-spells" data-pane="spells">
       <h4>Spells <small class="muted">${dc !== '—' ? `Spell save DC ${dc} · Spell attack ${atk}` : L('Vælg spellcasting-evne under Magi for at se DC og attack', 'Pick a spellcasting ability to see DC and attack')}</small></h4>
+      <div class="sp-pick"><button type="button" class="btn primary" data-spk-open>📖 ${L('Vælg spells fra listen', 'Pick spells from the list')}</button>
+        <small class="muted">${L('Eller skriv et navn herunder. Kender arket det ikke, hjælper menuen dig med at finde det.', "Or type a name below. If the sheet doesn't know it, the menu helps you find it.")}</small></div>
       <div class="sh-row sp-add">
         <input type="text" id="spAdd" list="dl-spells" placeholder="${c.cls && PREP[c.cls] ? L(`Tilføj en ${esc(c.cls)}-spell, fx ${esc(c.cls === 'Paladin' ? 'Bless' : 'Fire Bolt')}`, 'Add a spell') : L('Tilføj en spell (engelsk navn)', 'Add a spell')}" aria-label="${L('Spell at tilføje', 'Spell to add')}" autocomplete="off">
         <datalist id="dl-spells">${opts.map(o => `<option value="${esc(o)}"></option>`).join('')}</datalist>
@@ -8252,6 +8359,416 @@ function featAddPick(c, v) {
   if (el) el.scrollIntoView({ block: 'center' });
   toast(L(`${n} er lagt på arket.`, `${n} was added to the sheet.`));
 }
+// ---------- The spell menu on the sheet: a big window with the class's spells as cards, level buttons, "what should it do" buttons
+// and a search that helps (Danish words, typos). ＋ adds a spell at once; the window stays open, so more can be picked. ----------
+let spkQ = '', spkLv = 'all', spkPur = '', spkSrc = { core: true, witcher: true, other: false }, spkAllCls = false, spkHigh = false, spkShowN = 15, spkWait = null, spkMsg = '';
+const spkStep = () => (window.matchMedia && matchMedia('(min-width: 760px)').matches ? 30 : 15);
+const SPK_SRC = [['core', 'Grundreglerne (SRD)', 'Core rules (SRD)'], ['witcher', 'Witcher', 'Witcher'], ['other', 'Andre bøger', 'Other books']];
+const spkSrcKind = s => ['srd52', 'srd51'].includes(s) ? 'core' : s === 'witcher' ? 'witcher' : 'other';
+const spkNm = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'");
+// Spells many players pick early (marked ★). Only shown when the spell is in the class's list.
+const SPK_POP = {
+  Bard: ['Vicious Mockery', 'Minor Illusion', 'Healing Word', 'Dissonant Whispers', 'Faerie Fire', 'Sleep', 'Heat Metal', 'Suggestion', 'Hypnotic Pattern'],
+  Cleric: ['Guidance', 'Sacred Flame', 'Bless', 'Healing Word', 'Cure Wounds', 'Guiding Bolt', 'Shield of Faith', 'Spiritual Weapon', 'Aid', 'Spirit Guardians', 'Revivify'],
+  Druid: ['Guidance', 'Produce Flame', 'Shillelagh', 'Healing Word', 'Entangle', 'Goodberry', 'Faerie Fire', 'Moonbeam', 'Pass without Trace', 'Call Lightning'],
+  Paladin: ['Bless', 'Command', 'Cure Wounds', 'Shield of Faith', 'Divine Favor', 'Heroism', 'Aid', 'Find Steed', 'Revivify', 'Aura of Vitality'],
+  Ranger: ["Hunter's Mark", 'Goodberry', 'Ensnaring Strike', 'Cure Wounds', 'Pass without Trace', 'Spike Growth', 'Conjure Animals', 'Lightning Arrow'],
+  Sorcerer: ['Fire Bolt', 'Mage Hand', 'Minor Illusion', 'Shield', 'Magic Missile', 'Chromatic Orb', 'Misty Step', 'Scorching Ray', 'Fireball', 'Counterspell', 'Haste'],
+  Warlock: ['Eldritch Blast', 'Minor Illusion', 'Hex', 'Armor of Agathys', 'Hellish Rebuke', 'Misty Step', 'Hold Person', 'Counterspell', 'Hunger of Hadar'],
+  Wizard: ['Fire Bolt', 'Mage Hand', 'Minor Illusion', 'Prestidigitation', 'Shield', 'Magic Missile', 'Find Familiar', 'Detect Magic', 'Misty Step', 'Web', 'Fireball', 'Counterspell']
+};
+const SPK_DMG = '(?:acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)';
+// "What should it do?" buttons. Each one looks for words in the spell's English text.
+const SPK_PUR = [
+  ['dmg', '💥 Skade', '💥 Damage', new RegExp(`\\d+d\\d+ ${SPK_DMG} damage|${SPK_DMG} damage equal|takes? \\S+ damage`)],
+  ['heal', '❤ Heling', '❤ Healing', /regains? (?:a number of )?hit points|restores? .{0,30}hit points|\bcures?\b|ends? (?:one|the) (?:disease|condition)/],
+  ['help', '🛡 Hjælp holdet', '🛡 Help the party', /armor class|\bac\b|resistance to|temporary hit points|adds? (?:a )?1d4|1d4 to|advantage on|bonus to (?:attack|damage|ac)|speed (?:increases|is doubled)|protect/],
+  ['ctrl', '🌀 Kontrol', '🌀 Control', /charmed|frightened|restrained|paralyzed|stunned|incapacitated|blinded|prone|can't move|speed (?:is|becomes) 0|difficult terrain|unconscious|petrified|banish|falls? asleep/],
+  ['find', '🔍 Find og udforsk', '🔍 Find and explore', /detect|sense the|locate|identify|comprehend|understand any|\bspeak|communicat|message|darkvision|see invisib|teleport|flying speed|invisible|disguise|illusion|\blight\b/],
+  ['ritual', '📜 Ritual', '📜 Ritual', null]
+];
+const spkPurCache = new Map();
+function spkPurOf(sp) {
+  const k = sp.src + '|' + sp.name;
+  if (spkPurCache.has(k)) return spkPurCache.get(k);
+  const t = String(sp.searchDesc || (String(sp.desc || '') + ' ' + String(sp.higher || '')).toLowerCase()), out = new Set();
+  SPK_PUR.forEach(([key, , , rx]) => { if (rx ? rx.test(t) : sp.ritual) out.add(key); });
+  spkPurCache.set(k, out);
+  return out;
+}
+// Danish search words → the English word in the spell texts
+const SPK_DA = { ild: 'fire', brand: 'fire', flamme: 'flame', flammer: 'flame', kulde: 'cold', frost: 'cold', lyn: 'lightning', torden: 'thunder', gift: 'poison', syre: 'acid',
+  hel: 'heal', heler: 'heal', heling: 'heal', helbred: 'heal', helbrede: 'heal', skade: 'damage', usynlig: 'invisib', usynlighed: 'invisib', flyv: 'fly', flyve: 'fly', lys: 'light',
+  mørke: 'dark', beskyt: 'protect', beskyttelse: 'protect', skjold: 'shield', død: 'dead', døde: 'dead', liv: 'life', dyr: 'beast', tale: 'speak', sprog: 'language', vand: 'water',
+  jord: 'earth', vind: 'wind', luft: 'air', søvn: 'sleep', sove: 'sleep', frygt: 'fright', bange: 'fright', charme: 'charm', hop: 'jump', spring: 'jump', våben: 'weapon',
+  ånd: 'spirit', sten: 'stone', plante: 'plant', planter: 'plant', mad: 'food', hurtig: 'haste', fart: 'speed', spor: 'track', forvandl: 'shape', is: 'ice' };
+// The class whose spell list the character uses (Eldritch Knight and Arcane Trickster use the Wizard's)
+function spkCls(c) {
+  if (CASTERS.includes(c.cls)) return c.cls;
+  if (/eldritch knight|arcane trickster/i.test(String(c.sub || ''))) return 'Wizard';
+  return '';
+}
+// The spells the subclass always gives at the character's level
+function spkSubList(c) {
+  try { const se = subFind(c.cls, c.sub); return se ? subSpells(se, chLevel(c)).list.map(x => x.name) : []; } catch (e) { return []; }
+}
+const spkSubSet = c => new Set(spkSubList(c).map(spkNm));
+function spkItems(c) {
+  const idx = spellIndex();
+  if (!idx) return null;
+  const si = spellInfo(c), have = new Set(spellNames(c).map(spkNm)), cls = spkCls(c);
+  let maxLv = 9, cantrips = true;
+  if (si) { const S = si.slots || []; maxLv = si.pact ? si.pact.lvl : S.reduce((m, n, i) => n > 0 ? i + 1 : m, 0); cantrips = si.cantrips > 0; }
+  const all = [...idx.values()];
+  const base = all.filter(sp => (spkAllCls || !cls || (sp.classes || []).includes(cls)) && spkSrc[spkSrcKind(sp.src)]);
+  const canLv = sp => sp.lvl === 0 ? cantrips : sp.lvl <= maxLv;
+  const pop = new Set((SPK_POP[cls] || []).map(spkNm));
+  return { idx, all, si, have, cls, maxLv, cantrips, base, canLv, pop, sub: spkSubSet(c) };
+}
+// Each word must be in the name, the text or the school; a Danish word also finds its English word
+function spkHit(sp, toks) {
+  if (!toks.length) return true;
+  const hay = spkNm(sp.name) + ' ' + (sp.searchDesc || '') + ' ' + String(sp.school || '').toLowerCase();
+  return toks.every(t => [t, SPK_DA[t]].filter(Boolean).some(a => hay.includes(a)));
+}
+function spkLev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return d[n];
+}
+// Spell names close to what was typed (for typos like "fierball")
+function spkNear(pool, q) {
+  if (q.length < 3) return [];
+  const lim = Math.max(2, Math.floor(q.length / 3));
+  return pool.map(sp => { const n = spkNm(sp.name); return [sp, Math.min(spkLev(q, n), spkLev(q, n.slice(0, q.length + 1)) + 1)]; })
+    .filter(x => x[1] <= lim).sort((a, b) => a[1] - b[1] || a[0].name.localeCompare(b[0].name)).slice(0, 4).map(x => x[0]);
+}
+// ---------- An icon for each spell from what it does (fire, ice, healing, a shield, an eye …), coloured by its damage type ----------
+const SPK_IC = {
+  flame: ['<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.5 2 3 0-3 .5-5.5.5-8z"/>', '#e0662f'],
+  snow: ['<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>', '#5fb4e6'],
+  bolt: ['<path d="M13 2.5 5.5 13.5H11l-1 8 7.5-11H12z"/>', '#e8c43a'],
+  thunder: ['<path d="M3 12h2.5l2-5 3 10 3-14 3 12 1.5-3H21"/>', '#7a8cf0'],
+  sun: ['<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>', '#e9b949'],
+  skull: ['<path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4 2.5 5v3h9v-3c1.2-1 2.5-2.5 2.5-5a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="14.5" cy="10.5" r="1.3"/><path d="M10.5 18v2.5M13.5 18v2.5"/>', '#9a6fc9'],
+  poison: ['<path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z"/><path d="M10 12.5l4 4M14 12.5l-4 4"/>', '#6bbf59'],
+  acid: ['<path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z"/><circle cx="10" cy="15" r="1.4"/><circle cx="14" cy="12" r=".9"/>', '#a5c93a'],
+  spiral: ['<path d="M12 12.5a1 1 0 0 1 0-2 2 2 0 0 1 2 2 3 3 0 0 1-3 3 4 4 0 0 1-4-4 5 5 0 0 1 5-5 6 6 0 0 1 6 6"/>', '#d06fc4'],
+  burst: ['<path d="M12 3l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z"/>', '#9b8cff'],
+  heartplus: ['<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9.5v5M9.5 12h5"/>', '#e05a6a'],
+  plus: ['<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>', '#4fbf7f'],
+  ankh: ['<ellipse cx="12" cy="7" rx="3.5" ry="4"/><path d="M12 11v10M7 13.5h10"/>', '#e9b949'],
+  nosign: ['<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', '#d9534f'],
+  bell: ['<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', '#d8b45a'],
+  sword: ['<path d="M20 4 9.5 14.5M20 4h-4.5M20 4v4.5"/><path d="M6.5 11.5l6 6M9 15l-5 5"/>', '#c0c4cc'],
+  target: ['<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>', '#e06c5a'],
+  arrow: ['<path d="M4 20 19 5M19 5h-5.5M19 5v5.5M4 20l.8-4M4 20l4-.8M7 17l-1.2-3M7 17l3 1.2"/>', '#cfa77a'],
+  ghost: ['<path d="M6 20v-9a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><circle cx="10" cy="11" r=".9"/><circle cx="14" cy="11" r=".9"/>', '#a7b4c8'],
+  swirl: ['<circle cx="12" cy="12" r="8.5"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5M12 17.5A5.5 5.5 0 0 1 6.5 12"/><circle cx="12" cy="12" r="1.5"/>', '#9b8cff'],
+  wing: ['<path d="M3 17c6 0 13-4 18-12-6 1-10 3-13 6M6.5 17c1-3 3-5 5-6M10 17c1-2 2.5-3 4-4"/>', '#8fc7e8'],
+  mask: ['<path d="M3.5 7c3-1.5 14-1.5 17 0 0 6-3 10-8.5 10S3.5 13 3.5 7z"/><path d="M7.5 10.5c1-1 2.5-1 3.5 0M13 10.5c1-1 2.5-1 3.5 0"/>', '#b98ad9'],
+  moon: ['<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>', '#8a9be8'],
+  heart: ['<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', '#e57fb0'],
+  crown: ['<path d="M4 17 3 7l5 4 4-6 4 6 5-4-1 10z"/><path d="M4 20h16"/>', '#e3c25a'],
+  speech: ['<path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>', '#c39be6'],
+  eye: ['<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', '#3fb6a8'],
+  sparkle: ['<path d="M11 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15v5M16.5 17.5h5"/>', '#e3c25a'],
+  star: ['<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z"/>', '#f0b64a'],
+  shieldok: ['<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', '#5b8fd6'],
+  shield: ['<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 3v18"/>', '#6f9ad8'],
+  chain: ['<rect x="2.5" y="9" width="10" height="6" rx="3"/><rect x="11.5" y="9" width="10" height="6" rx="3"/>', '#a7a39a'],
+  leaf: ['<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>', '#6bbf59'],
+  goblet: ['<path d="M7 3h10c0 6-2 9-5 9s-5-3-5-9zM12 12v6M8 21h8"/>', '#d8b45a'],
+  torch: ['<path d="M10 21h4l1-9H9z"/><path d="M12 3c1.5 2 3 3 3 5a3 3 0 0 1-6 0c0-2 1.5-3 3-5z"/>', '#f0b64a'],
+  hand: ['<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-4L4 12.5a1.5 1.5 0 0 1 2.5-1.5L8 13"/>', '#d9b38c'],
+  house: ['<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>', '#c49a6c'],
+  key: ['<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M14.5 8.5l2 2"/>', '#e3c25a'],
+  paw: ['<circle cx="6.5" cy="10" r="1.7"/><circle cx="10" cy="6.3" r="1.7"/><circle cx="14" cy="6.3" r="1.7"/><circle cx="17.5" cy="10" r="1.7"/><path d="M12 11c2.5 0 5 3.5 5 6a2.5 2.5 0 0 1-3 2.3c-1-.2-1.5-.3-2-.3s-1 .1-2 .3A2.5 2.5 0 0 1 7 17c0-2.5 2.5-6 5-6z"/>', '#c08a5a'],
+  hourglass: ['<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>', '#d8b45a'],
+  book: ['<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v13c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13"/>', '#c9a45c'],
+  wave: ['<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>', '#4aa3df'],
+  wind: ['<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>', '#9fc9d9'],
+  mountain: ['<path d="M2.5 20 9 8l4 6 2.5-3.5L21.5 20z"/>', '#b08d5f'],
+  wall: ['<path d="M3 6h18v12H3zM3 10h18M3 14h18M9 6v4M15 6v4M6 10v4M12 10v4M18 10v4M9 14v4M15 14v4"/>', '#a58c6f']
+};
+// The name says most: checked first, in this order
+const SPK_BY_NAME = [
+  [/heal|cure wounds|regenerat/, 'heartplus'],
+  [/restoration|^aid$|warding bond|life transference|aura of vitality|aura of life|beacon of hope/, 'plus'],
+  [/revivify|raise dead|resurrection|reincarnate|spare the dying|gentle repose|death ward|clone/, 'ankh'],
+  [/counterspell|dispel|antimagic|silence|nondetection|remove curse|banishment/, 'nosign'],
+  [/^toll|alarm|thaumaturgy|^shatter$/, 'bell'],
+  [/smite|weapon|blade|sword|shillelagh|spiritual/, 'sword'],
+  [/hunter's mark|^hex$|compelled duel|\bmark\b/, 'target'],
+  [/arrow|thorns|volley|barrage/, 'arrow'],
+  [/invisib|fear|frighten|phantasmal|terror|^weird$/, 'ghost'],
+  [/teleport|misty step|dimension door|plane shift|^gate$|^blink$|word of recall|tree stride|thunder step|far step|transport|etherealness/, 'swirl'],
+  [/^fly$|feather fall|jump|levitate|spider climb|wings/, 'wing'],
+  [/disguise|illusion|mirror image|silent image|major image|seeming|mislead|^blur$|hallucinatory|project image|simulacrum|mirage/, 'mask'],
+  [/sleep|darkness|darkvision|moonbeam|dream|\bnight/, 'moon'],
+  [/charm|friends|animal friendship|calm emotions/, 'heart'],
+  [/dominate|geas|power word|compulsion/, 'crown'],
+  [/command|suggestion|speak|tongues|language|message|sending|comprehend|vicious mockery|zone of truth|enthrall|glibness|hideous laughter/, 'speech'],
+  [/detect|identify|locate|scrying|clairvoyance|see invisib|true seeing|find traps|find the path|augury|divination|commune|legend lore|arcane eye|contact other plane/, 'eye'],
+  [/bless|guidance|^bane$|resistance|virtue|prayer|prestidigitation/, 'sparkle'],
+  [/hero|enhance ability|holy aura|foresight|longstrider/, 'star'],
+  [/protection|sanctuary|\bward|aegis/, 'shieldok'],
+  [/shield|stoneskin|barkskin|armor|globe|sphere|deflect/, 'shield'],
+  [/^hold |^web$|\bbind|chain|snare|imprison|\bmaze|forcecage/, 'chain'],
+  [/\bplant|\bvine|\btree|\bbark|\bgrow|goodberry|druidcraft|entangle|spike growth/, 'leaf'],
+  [/food|drink|feast|purify|create or destroy water/, 'goblet'],
+  [/^light$|daylight|dancing lights|continual flame|faerie fire/, 'torch'],
+  [/mage hand|unseen servant|telekinesis|mending|grasping|arcane hand/, 'hand'],
+  [/\bhut\b|rope trick|mansion|shelter|sanctum|demiplane/, 'house'],
+  [/\block\b|knock/, 'key'],
+  [/animal|beast|familiar|steed|polymorph|shape|giant insect|awaken/, 'paw'],
+  [/haste|^slow$|time stop|expeditious/, 'hourglass'],
+  [/ritual|ceremony|script|glyph|symbol|sigil|secret page/, 'book']
+];
+const SPK_BY_DMG = { fire: 'flame', cold: 'snow', lightning: 'bolt', thunder: 'thunder', radiant: 'sun', necrotic: 'skull', poison: 'poison', acid: 'acid', psychic: 'spiral', force: 'burst', bludgeoning: 'sword', piercing: 'arrow', slashing: 'sword' };
+const SPK_DMG_COL = { fire: '#e0662f', cold: '#5fb4e6', lightning: '#e8c43a', thunder: '#7a8cf0', radiant: '#e9b949', necrotic: '#9a6fc9', poison: '#6bbf59', acid: '#a5c93a', psychic: '#d06fc4', force: '#9b8cff' };
+const SPK_BY_WORD = [[/water|tide|wave|rain|tsunami|fog/, 'wave'], [/wind|gust|tornado|whirlwind|cloud/, 'wind'], [/earth|stone|rock|mold|quake|meld/, 'mountain'], [/wall/, 'wall'], [/summon|conjure|create|^find /, 'swirl']];
+const spkIcCache = new Map();
+function spkIcon(sp, fx) {
+  const k = sp.src + '|' + sp.name;
+  let ic = spkIcCache.get(k);
+  if (!ic) {
+    const nm = spkNm(sp.name), dmg = fx && fx.dmg[0] ? fx.dmg[0].type.toLowerCase() : '';
+    let key = (SPK_BY_NAME.find(([rx]) => rx.test(nm)) || [])[1]
+      || SPK_BY_DMG[dmg]
+      || (SPK_BY_WORD.find(([rx]) => rx.test(nm)) || [])[1];
+    if (!key) { const p = spkPurOf(sp); key = fx && fx.heal ? 'heartplus' : p.has('ctrl') ? 'chain' : p.has('help') ? 'sparkle' : p.has('find') ? 'eye' : ''; }
+    ic = key ? { svg: SPK_IC[key][0], col: SPK_DMG_COL[dmg] || SPK_IC[key][1] } : { svg: ICONS[sp.school] || ICONS.Wondrous, col: `var(--c-${SCHOOLS[sp.school] || 'wondrous'})` };
+    spkIcCache.set(k, ic);
+  }
+  return `<span class="badge spk-ico" style="--k: ${ic.col}" aria-hidden="true"><svg viewBox="0 0 24 24">${ic.svg}</svg></span>`;
+}
+let spkBarParts = { seg: '', opts: '' };   // the level buttons and the "what should it do" list, drawn in the bar that stays on top
+const spkOpen = new Map();   // row key → open, so a row stays open when the list is drawn again
+function spkBtn(sp, have) {
+  return `<button type="button" class="spk-act${have ? ' on' : ''}" data-spk="${esc(sp.name)}" aria-label="${have ? L(`Fjern ${esc(sp.name)} fra arket`, `Remove ${esc(sp.name)} from the sheet`) : L(`Tilføj ${esc(sp.name)} til arket`, `Add ${esc(sp.name)} to the sheet`)}">${have ? `✕ ${L('Fjern', 'Remove')}` : `＋ ${L('Tilføj', 'Add')}`}</button>`;
+}
+// One row: the school's icon, the name with small marks, one grey line, and Tilføj. A tap on the row opens the text.
+function spkCard(c, sp, I) {
+  const nm = spkNm(sp.name), have = I.have.has(nm), key = c.id + ':' + sp.name;
+  const fx = spellEffect(sp, c), what = [];
+  fx.dmg.slice(0, 2).forEach(x => what.push(`${x.expr} ${x.type}`));
+  if (fx.heal) what.push(L(`heler ${fx.heal}`, `heals ${fx.heal}`));
+  if (fx.save) what.push(`${fx.save} save`); else if (fx.attack) what.push('spell attack');
+  const line = [sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`, schoolName(sp.school), what[0] || '']
+    .filter(Boolean).map(esc).join(' · ')
+    + (I.sub.has(nm) ? ` · <span class="spk-ok">${L('altid forberedt', 'always prepared')}</span>` : '')
+    + (!I.canLv(sp) ? ` · <span class="spk-warn">${sp.lvl === 0 ? L('ingen cantrips i din klasse', 'no cantrips in your class') : L('kan først kastes senere', 'not castable yet')}</span>` : '');
+  const marks = (sp.conc ? `<i class="spk-k" title="${L('Koncentration', 'Concentration')}">K</i>` : '')
+    + (sp.ritual ? `<i class="spk-k" title="Ritual">R</i>` : '')
+    + (I.pop.has(nm) ? `<i class="spk-star" title="${L('Mange vælger den tidligt', 'Many pick it early')}">★</i>` : '');
+  const range = typeof daData === 'function' ? daData(sp.range) : sp.range;
+  const body = `<dl class="spk-meta">
+      <div><dt>${L('Tid', 'Time')}</dt><dd>${esc(sp.time)}</dd></div>
+      <div><dt>${L('Rækkevidde', 'Range')}</dt><dd>${esc(range)}</dd></div>
+      <div><dt>${L('Varighed', 'Duration')}</dt><dd>${esc(sp.dur)}</dd></div>
+      <div><dt>Components</dt><dd>${esc(sp.comp)}</dd></div>
+    </dl>
+    ${what.length ? `<p class="spk-short"><b>${L('Kort sagt', 'In short')}:</b> ${esc(what.join(' · '))}${fx.up ? ` · ${esc(fx.up)}` : ''}</p>` : ''}
+    <div class="desc">${md(sp.desc)}${sp.higher ? `<p><b>${L('På højere level', 'At higher levels')}.</b> ${inline(sp.higher)}</p>` : ''}</div>
+    <p class="spk-foot">${esc((sp.classes || []).join(', '))}${(sp.classes || []).length ? ' · ' : ''}${esc(srcName(sp.src))}</p>`;
+  return `<li class="spk-it${have ? ' on' : ''}" data-spk-item="${esc(sp.name)}"><details class="spk-d" data-spk-k="${esc(key)}"${spkOpen.get(key) ? ' open' : ''}><summary>`
+    + spkIcon(sp, fx)
+    + `<span class="spk-main"><span class="spk-nm">${have ? '<i class="spk-tick" aria-hidden="true">✓</i>' : ''}${esc(sp.name)}${marks}</span><span class="spk-ln">${line}</span></span>`
+    + spkBtn(sp, have) + `</summary><div class="spk-body">${body}</div></details></li>`;
+}
+function spkListHTML(c) {
+  const I = spkItems(c);
+  if (!I) { spkBarParts = { seg: '', opts: `<option value="">${L('Hvad skal den gøre?', 'What should it do?')}</option>` }; return `<p class="muted">${L('Henter spell-listen…', 'Loading the spell list…')}</p>`; }
+  const q = spkNm(spkQ.trim()), toks = q.split(/\s+/).filter(Boolean);
+  const hitP = sp => !spkPur || spkPurOf(sp).has(spkPur);
+  const lvPool = I.base.filter(sp => (spkHigh || I.canLv(sp)) && spkHit(sp, toks));
+  const minePool = I.all.filter(sp => I.have.has(spkNm(sp.name)) && spkHit(sp, toks));
+  const lvCnt = k => lvPool.filter(sp => hitP(sp) && (k === 'all' || sp.lvl === k)).length;
+  const lvs = [...new Set(lvPool.map(sp => sp.lvl))].sort((a, b) => a - b);
+  let lv = spkLv;
+  if (lv !== 'all' && lv !== 'mine' && !lvCnt(lv)) lv = 'all';
+  const pool = lv === 'mine' ? minePool : lvPool.filter(sp => lv === 'all' || sp.lvl === lv);
+  const xs = pool.filter(hitP);
+  // Name hits first when searching; otherwise by level, ★ first, then the name
+  const rank = sp => !toks.length ? 0 : spkNm(sp.name).startsWith(q) ? 0 : toks.some(t => spkNm(sp.name).includes(t)) ? 1 : 2;
+  xs.sort((a, b) => rank(a) - rank(b) || a.lvl - b.lvl || (toks.length ? 0 : (I.pop.has(spkNm(b.name)) ? 1 : 0) - (I.pop.has(spkNm(a.name)) ? 1 : 0)) || a.name.localeCompare(b.name));
+  const seg = (v, label, title) => `<button type="button" data-spk-lv="${v}" aria-pressed="${lv === v}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
+  const purN = k => pool.filter(sp => spkPurOf(sp).has(k)).length;
+  spkBarParts = {
+    seg: `<div class="spk-seg" role="group" aria-label="${L('Spell-level', 'Spell level')}">${seg('all', L('Alle', 'All'))}${lvs.map(n => seg(n, n === 0 ? 'Cantrips' : (lvs.length > 4 ? n : 'Level ' + n), n === 0 ? '' : 'Level ' + n)).join('')}${seg('mine', `✓ ${L('Mine', 'Mine')}${minePool.length ? ` (${minePool.length})` : ''}`)}</div>`,
+    opts: `<option value="">${L('Hvad skal den gøre?', 'What should it do?')}</option>`
+      + SPK_PUR.map(([k, da, en]) => { const n = purN(k); return n || spkPur === k ? `<option value="${k}"${spkPur === k ? ' selected' : ''}>${esc(L(da, en))} (${n})</option>` : ''; }).join('')
+  };
+  const bar = '';
+  const own = q && !I.all.some(sp => spkNm(sp.name) === q) ? `<button type="button" class="linkbtn small" data-spk-own="${esc(spkQ.trim())}">${L(`＋ Tilføj "${esc(spkQ.trim())}" som din egen spell`, `＋ Add "${esc(spkQ.trim())}" as your own spell`)}</button>` : '';
+  if (!xs.length) {
+    // The search finds something outside the filters (another class, a higher level, another book): offer to show it
+    const wide = toks.length ? I.all.filter(sp => spkHit(sp, toks)) : [];
+    const wideTxt = wide.length ? `<p>${L(`${wide.length === 1 ? `${esc(wide[0].name)} findes` : `${wide.length} spells passer`}, men ${wide.length === 1 ? 'den' : 'de'} er fra en anden klasse, et højere level eller en anden bog.`, `${wide.length === 1 ? `${esc(wide[0].name)} exists` : `${wide.length} spells match`}, but from another class, a higher level or another book.`)}
+        <button type="button" class="btn small" data-spk-wide>${L('Vis alligevel', 'Show anyway')}</button></p>` : '';
+    // A typo: names that look like what was typed
+    const nearIn = wide.length ? [] : spkNear(I.base, q), nearOut = wide.length || nearIn.length ? [] : spkNear(I.all, q);
+    const nearBtns = [...nearIn.map(sp => [sp, false]), ...nearOut.map(sp => [sp, true])].map(([sp, out]) => `<button type="button" class="spk-pill" data-spk-q="${esc(sp.name)}"${out ? ' data-spk-wide' : ''}>${esc(sp.name)}</button>`).join(' ');
+    return bar + `<div class="spk-none"><p class="muted">${q ? L(`Ingen spells passer til "${esc(spkQ.trim())}"${spkPur ? ' med det valgte filter' : ''} her.`, `No spells match "${esc(spkQ.trim())}" here.`) : L('Ingen spells her.', 'No spells here.')}</p>
+      ${wideTxt}
+      ${nearBtns ? `<p>${L('Mente du', 'Did you mean')}: ${nearBtns}</p>` : ''}
+      ${!wideTxt && !nearBtns && q ? `<p class="muted">${L('Prøv et andet ord, fx heal, fire, sleep, ild eller usynlig.', 'Try another word, like heal, fire or sleep.')}</p>` : ''}
+      ${own}</div>`;
+  }
+  const n = Math.min(spkShowN, xs.length), left = xs.length - n;
+  // A small heading each time the level changes (not when searching, where the best hits come first)
+  let rows = '', last = null;
+  xs.slice(0, n).forEach(sp => {
+    if (!toks.length && sp.lvl !== last) { rows += `<li class="spk-h">${sp.lvl === 0 ? 'Cantrips' : 'Level ' + sp.lvl} <span>${xs.filter(x => x.lvl === sp.lvl).length}</span></li>`; last = sp.lvl; }
+    rows += spkCard(c, sp, I);
+  });
+  return bar + `<p class="spk-info">${L(`${xs.length} spells`, `${xs.length} spells`)}${left ? L(` · viser ${n}`, ` · showing ${n}`) : ''} · ${L('tryk på en spell for at læse den', 'tap a spell to read it')}</p>
+    <ul class="spk-list">${rows}</ul>
+    ${left ? `<button type="button" class="btn small spk-morebtn" data-spk-more>${L(`Vis ${Math.min(spkStep(), left)} mere`, `Show ${Math.min(spkStep(), left)} more`)} <span class="muted">(${L(`${left} tilbage`, `${left} left`)})</span></button>` : ''}
+    ${own ? `<p>${own}</p>` : ''}`;
+}
+// How many cantrips and prepared spells the character has, against what the class normally has
+function spkCountHTML(c) {
+  const si = spellInfo(c), idx = spellIndex();
+  if (!si || !idx) return '';
+  const sub = spkSubSet(c), sps = spellNames(c).map(n => idx.get(n.toLowerCase())).filter(Boolean);
+  const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name))).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
+  const stat = (n, max, da, en) => `<div class="spk-stat${n > max ? ' over' : n === max ? ' full' : ''}">
+      <div class="spk-stat-top"><b>${n}<small> / ${max}</small></b><span>${L(da, en)}</span></div>
+      <div class="spk-fill"><i style="width:${Math.min(100, Math.round(n / Math.max(1, max) * 100))}%"></i></div>
+      <small class="spk-stat-note">${n < max ? L(`${max - n} mere kan vælges`, `${max - n} more to pick`) : n > max ? L(`${n - max} for mange`, `${n - max} too many`) : L('Fuldt ✓', 'Full ✓')}</small></div>`;
+  const stats = (si.cantrips ? stat(nC, si.cantrips, 'Cantrips', 'Cantrips') : '') + stat(nS, si.prepared, 'Forberedte spells', 'Prepared spells');
+  const have = new Set(spellNames(c).map(spkNm)), miss = spkSubList(c).filter(n => !have.has(spkNm(n)));
+  return `<div class="spk-stats">${stats}</div>`
+    + (nSub ? `<p class="spk-note">${L(`+ ${nSub} altid forberedt fra din subclass. De tæller ikke med.`, `+ ${nSub} always prepared from your subclass. They don't count.`)}</p>` : '')
+    + (miss.length ? `<div class="spk-subbox"><span>${L(`Din subclass giver dig altid ${esc(miss.join(', '))}, men ${miss.length === 1 ? 'den' : 'de'} står ikke på arket.`, `Your subclass always gives you ${esc(miss.join(', '))}, but ${miss.length === 1 ? "it isn't" : "they aren't"} on the sheet.`)}</span>
+      <button type="button" class="spk-act" data-spk-sub>＋ ${L(miss.length === 1 ? 'Tilføj' : `Tilføj ${miss.length}`, miss.length === 1 ? 'Add' : `Add ${miss.length}`)}</button></div>` : '');
+}
+function spkOptsHTML(c) {
+  const cls = spkCls(c);
+  return `<div class="spk-books" role="group" aria-label="${L('Bøger', 'Books')}"><span>${L('Bøger', 'Books')}:</span>${SPK_SRC.map(([k, da, en]) => `<button type="button" class="spk-pill" data-spk-src="${k}" aria-pressed="${!!spkSrc[k]}">${spkSrc[k] ? '✓ ' : ''}${esc(L(da, en))}</button>`).join('')}</div>
+    ${cls ? `<label class="check small"><input type="checkbox" data-spk-allcls${spkAllCls ? ' checked' : ''}> ${L(`Vis også spells fra andre klasser end ${esc(cls)} (fx til Magic Initiate)`, `Also show spells from classes other than ${esc(cls)} (e.g. for Magic Initiate)`)}</label>` : ''}
+    <label class="check small"><input type="checkbox" data-spk-high${spkHigh ? ' checked' : ''}> ${L('Vis også spells, figuren ikke kan kaste endnu', "Also show spells the character can't cast yet")}</label>
+    <p class="muted small">${L('"Andre bøger" er gratis lister fra andre udgivere. Spørg din DM, før du bruger dem.', '"Other books" are free lists from other publishers. Ask your DM before using them.')}</p>`;
+}
+function spkDlgHTML(c) {
+  const cls = spkCls(c);
+  return `<div class="fd-head">
+      <div class="fd-title"><h3 id="spkTitle">${L('Vælg spells', 'Pick spells')}</h3>
+        <small class="muted">${c.name ? esc(c.name) + ' · ' : ''}${esc(c.cls || '')}${c.cls ? ` level ${chLevel(c)}` : ''}${cls && cls !== c.cls ? ` · ${L(`${cls}-listen`, `the ${cls} list`)}` : ''}</small></div>
+      <button type="button" class="btn small primary" data-fd-close>${L('Færdig', 'Done')}</button>
+    </div>
+    <div class="fd-body">
+      <div id="spkCount">${spkCountHTML(c)}</div>
+      ${(() => { const list = spkListHTML(c); return `<div class="spk-top">
+        <input type="search" id="spkQ" value="${esc(spkQ)}" autocomplete="off" enterkeyhint="search" aria-label="${L('Søg efter en spell', 'Search for a spell')}" placeholder="🔍 ${L('Søg: navn, ild, heal…', 'Search: name, fire, heal…')}">
+        <select id="spkPur" aria-label="${L('Hvad skal den gøre?', 'What should it do?')}">${spkBarParts.opts}</select>
+        <div id="spkBar">${spkBarParts.seg}</div>
+        <p class="spk-msg" id="spkMsg" role="status">${spkMsg}</p>
+      </div>
+      <div id="spkList">${list}</div>`; })()}
+      <details class="spk-more"><summary>${L('Flere filtre', 'More filters')}</summary><div id="spkOpts">${spkOptsHTML(c)}</div></details>
+      <p class="spk-legend"><i class="spk-k">K</i> ${L('Koncentration', 'Concentration')} <i class="spk-k">R</i> Ritual <i class="spk-star">★</i> ${L('mange vælger den tidligt', 'many pick it early')}</p>
+    </div>`;
+}
+function spkPaintBar() { const b = $('spkBar'), s = $('spkPur'); if (b) b.innerHTML = spkBarParts.seg; if (s) { s.innerHTML = spkBarParts.opts; s.value = spkPur; } }
+function spkPaintList() { const c = chCur(), r = $('spkList'); if (c && r) { r.innerHTML = spkListHTML(c); spkPaintBar(); } }
+function spkPaintAll() {
+  const c = chCur(); if (!c) return;
+  const r = $('spkList'), n = $('spkCount'), o = $('spkOpts');
+  if (r) { r.innerHTML = spkListHTML(c); spkPaintBar(); }
+  if (n) n.innerHTML = spkCountHTML(c);
+  if (o) o.innerHTML = spkOptsHTML(c);
+}
+function spkSay(t) { spkMsg = t; const m = $('spkMsg'); if (m) m.textContent = t; }
+function spkDlgClose() {
+  const dlg = $('spellDlg');
+  if (dlg && dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  document.body.style.overflow = '';
+}
+// Add or take away one spell; the card changes in place, so the list does not jump
+function spkToggle(c, name, btn) {
+  const names = spellNames(c), low = spkNm(name), has = names.some(n => spkNm(n) === low);
+  c.spells = has ? names.filter(n => spkNm(n) !== low).join(', ') : [...names, name].join(', ');
+  chSave('char-' + c.id); rerenderSheet();
+  const I = spkItems(c), sp = I && [...I.idx.values()].find(x => spkNm(x.name) === low), li = btn && btn.closest('.spk-it');
+  if (li && sp) { const tmp = document.createElement('ul'); tmp.innerHTML = spkCard(c, sp, I); const nu = tmp.firstElementChild; nu.classList.add(has ? 'flash-off' : 'flash'); li.replaceWith(nu); }
+  const n = $('spkCount'); if (n) n.innerHTML = spkCountHTML(c);
+  spkSay(has ? L(`${name} er fjernet fra arket.`, `${name} was removed from the sheet.`) : L(`${name} er lagt på arket.`, `${name} was added to the sheet.`));
+  const again = document.querySelector(`#spellDlg [data-spk="${CSS.escape(name)}"]`);
+  if (again) again.focus();
+}
+function spkDlgOpen(q) {
+  if (!chCur()) return;
+  spkQ = q || ''; spkLv = 'all'; spkPur = ''; spkMsg = ''; spkShowN = spkStep();
+  let dlg = $('spellDlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'spellDlg';
+    dlg.className = 'feat-dlg spell-dlg';
+    dlg.setAttribute('aria-labelledby', 'spkTitle');
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', e => {
+      if (e.target === dlg) { spkDlgClose(); return; }   // a tap on the dark edge around the window
+      const b = e.target.closest('button'), c = chCur();
+      if (!b || !c) return;
+      if (b.closest('summary')) e.preventDefault();      // Tilføj on a row adds the spell without opening the row
+      const d = b.dataset;
+      if (d.fdClose !== undefined) spkDlgClose();
+      else if (d.spk !== undefined) spkToggle(c, d.spk, b);
+      else if (d.spkLv !== undefined) { spkLv = /^\d$/.test(d.spkLv) ? Number(d.spkLv) : d.spkLv; spkShowN = spkStep(); spkPaintList(); }
+
+      else if (d.spkMore !== undefined) { spkShowN += spkStep(); spkPaintList(); }
+      else if (d.spkSrc !== undefined) { spkSrc[d.spkSrc] = !spkSrc[d.spkSrc]; spkShowN = spkStep(); spkPaintAll(); }
+      else if (d.spkQ !== undefined || d.spkWide !== undefined) {
+        if (d.spkWide !== undefined) { spkAllCls = true; spkHigh = true; spkSrc = { core: true, witcher: true, other: true }; spkLv = 'all'; spkPur = ''; }
+        if (d.spkQ !== undefined) { spkQ = d.spkQ; const i = $('spkQ'); if (i) i.value = spkQ; }
+        spkShowN = spkStep(); spkPaintAll();
+      }
+      else if (d.spkSub !== undefined) {
+        const names = spellNames(c), have = new Set(names.map(spkNm)), add = spkSubList(c).filter(n => !have.has(spkNm(n)));
+        if (add.length) { c.spells = [...names, ...add].join(', '); chSave('char-' + c.id); rerenderSheet(); }
+        spkPaintAll();
+        spkSay(L(`${add.join(', ')} er lagt på arket.`, `${add.join(', ')} added to the sheet.`));
+      }
+      else if (d.spkOwn !== undefined) {
+        const v = d.spkOwn.trim(), names = spellNames(c);
+        if (v && !names.some(n => spkNm(n) === spkNm(v))) { c.spells = [...names, v].join(', '); chSave('char-' + c.id); rerenderSheet(); }
+        spkSay(L(`${v} er lagt på arket som din egen spell. Arket kender ikke dens tekst.`, `${v} was added as your own spell. The sheet doesn't know its text.`));
+        const n = $('spkCount'); if (n) n.innerHTML = spkCountHTML(c);
+      }
+    });
+    dlg.addEventListener('input', e => { if (e.target.id === 'spkQ') { spkQ = e.target.value; spkShowN = spkStep(); spkPaintList(); } });
+    dlg.addEventListener('change', e => {
+      const d = e.target.dataset || {};
+      if (e.target.id === 'spkPur') { spkPur = e.target.value; spkShowN = spkStep(); spkPaintList(); }
+      else if (d.spkAllcls !== undefined) { spkAllCls = e.target.checked; spkShowN = spkStep(); spkPaintList(); }
+      else if (d.spkHigh !== undefined) { spkHigh = e.target.checked; spkShowN = spkStep(); spkPaintList(); }
+    });
+    dlg.addEventListener('close', () => { document.body.style.overflow = ''; });
+    dlg.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-spk-k]')) spkOpen.set(d.dataset.spkK, d.open); }, true);
+  }
+  dlg.innerHTML = spkDlgHTML(chCur());
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  document.body.style.overflow = 'hidden';
+  const body = dlg.querySelector('.fd-body');
+  if (body) body.scrollTop = 0;
+  if (spkQ) { const i = $('spkQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  // The spell texts are a big file: wait for it, then draw the list
+  if (!spellIndex()) {
+    needSpells();
+    clearInterval(spkWait);
+    const t0 = Date.now();
+    spkWait = setInterval(() => {
+      if (spellIndex() || Date.now() - t0 > 30000 || !dlg.open) { clearInterval(spkWait); spkWait = null; if (dlg.open) spkPaintAll(); }
+    }, 300);
+  }
+}
+
 // ---------- Small helpers for the sheet top and the inventory (list items 61–74) ----------
 // Size and darkvision from the species, when the sheet has no own text for senses
 const SPECIES_SMALL = /halfling|gnome|goblin|kobold|pixie/i;
@@ -10087,10 +10604,12 @@ document.addEventListener('click', e => {
     xpForm.msg = L(`${esc(c.name)} er slettet.`, `${esc(c.name)} was deleted.`);
     chSelect(CH.chars[0] ? CH.chars[0].id : ''); return;
   }
+  if (d.spkOpen !== undefined) { spkDlgOpen(''); return; }
   if (d.spAdd !== undefined) {
     const inp = $('spAdd'), v = (inp && inp.value || '').trim();
-    if (!v) { inp?.focus(); return; }
+    if (!v) { spkDlgOpen(''); return; }
     const idx = spellIndex(), sp = idx && idx.get(v.toLowerCase()), name = sp ? sp.name : v, names = spellNames(c);
+    if (idx && !sp) { if (inp) inp.value = ''; spkDlgOpen(v); return; }
     if (!names.some(n => n.toLowerCase() === name.toLowerCase())) c.spells = [...names, name].join(', ');
     chSave('char-' + c.id); rerenderSheet();
     const note = $('charPage').querySelector('.sp-note');
