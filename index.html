@@ -993,6 +993,13 @@ footer pre.lic {
 .roll-ico svg { width: 1.6rem; height: 1.6rem; }
 .roll-head h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.1; }
 .roll-head p { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+.roll-sum { display: none; }
+/* Phones: a folded roller or encounter builder shows only its heading, with a short status and an arrow */
+#roller.can-fold > .roll-head { cursor: pointer; flex-wrap: nowrap; }
+#roller.can-fold > .roll-head::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: 1.1rem; transition: transform .15s; }
+#roller.can-fold:not(.folded) > .roll-head::after { transform: rotate(180deg); }
+#roller.folded > :not(.roll-head), #roller.folded > .roll-head p { display: none; }
+#roller.folded > .roll-head .roll-sum { display: block; margin-top: .1rem; color: var(--muted); font-size: .85rem; }
 .roll-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
 .roll-controls .chips { flex: 1 1 22rem; }
 /* Phones: helper headings wrap so the title gets the full width, and the list tools line up evenly */
@@ -1131,6 +1138,15 @@ footer pre.lic {
 .sh-sec h4 { font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; }
 .sh-sec h4 small { font-family: var(--body); font-weight: 400; font-size: .8rem; }
 .sh-id { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); align-items: end; }
+/* "Om figuren": a fold on phones only. Wider screens show the section as before, with no extra line */
+.sh-id-sum { cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .55rem .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-id-sum small { margin-left: .3rem; }
+.sh-id-wrap[open] > .sh-id-sum { margin-bottom: .5rem; }
+@media (min-width: 700px) { .sh-id-sum { display: none; } }
+@media (max-width: 699.98px) {
+  /* Phones: attacks first under Kamp, since they are what a player needs in a fight */
+  .sheet[data-tab="kamp"] .sh-grid > .sh-attacks { order: -1; }
+}
 .sh-f { display: grid; gap: .15rem; min-width: 0; }
 .sh-f > span { font-family: var(--display); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .sh-f input, .sh-f select { width: 100%; }
@@ -3986,12 +4002,24 @@ function tableHTML() {
         <p class="muted small">${CH.chars.some(c => !c.table) ? L('Den figur, du vælger, kommer med på bordet.', 'The character you pick goes on the table with you.') : L('Har du ingen figur endnu? Lav den, når du er gået med. Den kommer selv på bordet.', 'No character yet? Make it after you join. It goes on the table by itself.')}</p></div>
       </div>${player ? `<p class="muted small">${SKONLINE ? L("Er du GM? Åbn dit hemmelige GM-link. Så kan du lave bordet her.", 'Are you the GM? Open your secret GM link. Then you can make the table here.') : L('Er du GM? Lav bordet på computeren, hvor bord-appen kører.', 'Are you the GM? Make the table on the computer where the table app runs.')}</p>` : ''}`;
   })();
-  // A player in the table app or online sees the box open while there is a GM table to join
-  return `<details class="tb-box"${tb || tableMsg || (!chDb && nlReady) || (SKLOCAL && !SKLOCAL.gm && tbLocal.length) ? ' open' : ''}><summary>🎲 ${L('Fælles bord', 'Shared table')}${tb ? ` · <b>${esc(tableShow(tb.code))}</b>` : ` <small class="muted">${L('spil sammen på hver jeres telefon', 'play together, each on your own phone')}</small>`}</summary>
+  // A player in the table app or online sees the box open while there is a GM table to join.
+  // A player who already sits at the table sees one line, unless there is a message for them
+  const stray = tb && SKLOCAL && !SKLOCAL.gm && tableInfo[tb.code] && tableInfo[tb.code].gm === false && tbLocal.some(x => x.code !== tb.code);
+  const short = chDb && tb && chIsPlayer() && !stray && !tableMsg ? tb.code : '';
+  const open = short ? tbBoxOpen === short : tb || tableMsg || (!chDb && nlReady) || (SKLOCAL && !SKLOCAL.gm && tbLocal.length);
+  return `<details class="tb-box"${short ? ` data-short="${esc(short)}"` : ''}${open ? ' open' : ''}><summary>🎲 ${short ? `${L('Ved bordet', 'At the table')} <b>${esc(tableShow(tb.code))}</b> ✓ <small class="muted">${L('tryk for mere', 'tap for more')}</small>` : `${L('Fælles bord', 'Shared table')}${tb ? ` · <b>${esc(tableShow(tb.code))}</b>` : ` <small class="muted">${L('spil sammen på hver jeres telefon', 'play together, each on your own phone')}</small>`}`}</summary>
       ${inner}${tableMsg ? `<p class="tb-msg" role="status">${tableMsg}</p>` : ''}${chDb && !SKLOCAL ? nlGmHTML(tb) : ''}${tbGuideHTML(!tb)}
     </details>`;
 }
-function rerenderTable() { const w = $('tableWrap'); if (w) w.innerHTML = tableHTML(); }
+function rerenderTable() {
+  const w = $('tableWrap');
+  if (!w) return;
+  if (chIsPlayer() !== chPlayerShown) { renderChars(); return; }   // joined or left a table: show or hide the GM's tools
+  w.innerHTML = tableHTML();
+}
+// A player who sits at the table sees the box as one line; it stays open once they open it
+let tbBoxOpen = '';
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.tb-box[data-short]')) tbBoxOpen = d.open ? d.dataset.short : ''; }, true);
 // Table app: the address players open, shown on the GM's own PC
 function tbLocalUrlHTML() {
   if (!SKLOCAL || !SKLOCAL.gm) return '';
@@ -4414,6 +4442,10 @@ function chPaint(c) {
 }
 
 /* Rendering */
+// A player's own device: in the table app or online, every device but the GM's; on claude.ai, a party that sits at someone else's table.
+// Players get a shorter Figurer page: no XP box, no party check and no renaming, and the table box shrinks to one line once they sit at it
+const chIsPlayer = () => SKLOCAL ? !SKLOCAL.gm : tbJoined().some(x => x.team === chCurTeam());
+let chPlayerShown = false;
 function renderChars() {
   const el = $('charPage');
   if (!el) return;
@@ -4424,7 +4456,9 @@ function renderChars() {
   }
   let c = chById(chSel) || null;
   if (!c) { c = CH.chars.find(inTeam) || null; chSel = c ? c.id : ''; }   // open the first character instead of an empty page
-  el.innerHTML = `<input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden><div id="teamWrap">${teamBarHTML()}</div><div id="tableWrap">${tableHTML()}</div><div id="xpWrap">${xpBoxHTML()}</div><div id="chkWrap">${chkHTML()}</div>
+  // A player's phone skips the GM's tools (XP box, party check), so the sheet comes sooner
+  chPlayerShown = chIsPlayer();
+  el.innerHTML = `<input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden><div id="teamWrap">${teamBarHTML()}</div><div id="tableWrap">${tableHTML()}</div>${chPlayerShown ? '' : `<div id="xpWrap">${xpBoxHTML()}</div><div id="chkWrap">${chkHTML()}</div>`}
     <div class="ch-pick" id="chPick">${pickHTML()}</div>
     <div id="impWrap">${impHTML()}</div>
     <div id="sheetWrap">${c ? sheetHTML(c) : `<p class="ch-empty">${CH.chars.length ? L('Vælg en figur ovenfor, eller lav en ny.', 'Pick a character above, or make a new one.') : L('Ingen figurer endnu. Tryk <b>+ Ny figur</b> for at lave et figur-ark, <b>Importér PDF</b> for at læse en spillers ark, eller skriv bare spillernes navne i XP-boksen.', 'No characters yet. Press <b>+ New character</b>.')}</p>`}</div>`;
@@ -4556,10 +4590,10 @@ function teamBarHTML() {
       <div class="team-tabs" role="group" aria-label="${L('Hold', 'Parties')}">${T.map(t => `<button type="button" class="team-tab" data-team="${esc(t.id)}" aria-pressed="${t.id === cur}">${esc(teamLabel(t))} <small>${count(t.id)}</small></button>`).join('')}
         <button type="button" class="team-tab team-new" data-team-open>+ ${L('Nyt hold', 'New party')}</button></div>
       ${teamNewOpen ? `<div class="team-tools"><input type="text" id="teamNew" placeholder="${L('Navn, fx Fredagsgruppen', 'Name, e.g. Friday group')}" aria-label="${L('Navn på nyt hold', 'New party name')}"><button type="button" class="btn small primary" data-team-add>${L('Lav holdet', 'Create')}</button><button type="button" class="btn small" data-team-close>${L('Annullér', 'Cancel')}</button></div>` : ''}
-      <details class="team-edit"><summary>${L('Omdøb eller slet holdet', 'Rename or delete the party')}</summary><div class="team-tools">
+      ${chIsPlayer() ? '' : `<details class="team-edit"><summary>${L('Omdøb eller slet holdet', 'Rename or delete the party')}</summary><div class="team-tools">
         <input type="text" id="teamRename" value="${esc((T.find(t => t.id === cur) || {}).name || '')}" aria-label="${L('Holdets navn', 'Party name')}" title="${L('Skriv et nyt navn og tryk Enter', 'Type a new name and press Enter')}">
         ${T.length > 1 ? `<button type="button" class="btn small danger" data-team-del>${L('Slet holdet', 'Delete the party')}</button>` : `<span class="muted small">${L('Det sidste hold kan ikke slettes.', 'The last party can\'t be deleted.')}</span>`}
-      </div></details>
+      </div></details>`}
     </div>`;
 }function xpBoxHTML() {
   const party = CH.chars.filter(inTeam);
@@ -6019,6 +6053,8 @@ document.addEventListener('click', e => {
   const tab = g.dataset.buildGo;
   document.querySelector(`#charPage [data-sheet-tab="${tab}"]`)?.click();
   const sh = $('charPage').querySelector('.sheet'), f = g.dataset.f2 && sh?.querySelector(`[data-f="${g.dataset.f2}"]`);
+  const fold = f && f.closest('details:not([open])');
+  if (fold) fold.open = true;   // the field sits in the folded "Om figuren" on a phone
   // A step with no field of its own (abilities, skills, spells, equipment) scrolls to that part of the sheet. Before, only the tab changed, far down the page, so the button seemed to do nothing
   const to = f || sh?.querySelector(g.dataset.goSel || `.sh-grid > [data-pane="${tab}"]`);
   if (!to) return;
@@ -8924,6 +8960,20 @@ function sheetTabList(c) {
   return T;
 }
 const shTabFor = c => { const keys = sheetTabList(c).map(t => t[0]); return keys.includes(shTabSel) ? shTabSel : 'kamp'; };
+// Phones: class, species, background, XP and level fold into one line ("Om figuren") once they are filled in, so HP and the sheet tabs come sooner.
+// It opens by itself while something is missing, and stays as the player left it. Wider screens always show it.
+const PHONE = '(max-width: 699.98px)';
+const shIdOpen = {};
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.sh-id-wrap') && matchMedia(PHONE).matches) shIdOpen[d.dataset.cid] = d.open; }, true);
+addEventListener('beforeprint', () => document.querySelectorAll('details.sh-id-wrap').forEach(d => { d.open = true; }));
+function shIdOpenTag(c) {
+  const phone = matchMedia(PHONE).matches;
+  if (phone && shIdOpen[c.id] === undefined && !(c.cls && c.species && c.bg)) shIdOpen[c.id] = true;
+  const open = !phone || shIdOpen[c.id];
+  const sub = c.cls && c.sub ? ` (${c.sub})` : '';
+  const what = [c.cls ? c.cls + sub : '', c.species, c.bg, 'level ' + chLevel(c)].filter(Boolean).join(' · ');
+  return `<details class="sh-id-wrap" data-cid="${esc(c.id)}"${open ? ' open' : ''}><summary class="sh-id-sum">📜 <b>${L('Om figuren', 'About the character')}</b> <small class="muted">${esc(what)}</small></summary>`;
+}
 function sheetTabsHTML(c) {
   const cur = shTabFor(c);
   return `<div class="sh-tabs" role="tablist" aria-label="${L('Dele af figur-arket', 'Parts of the sheet')}">${sheetTabList(c).map(([k, l]) => `<button type="button" role="tab" class="sh-tab" data-sheet-tab="${k}" aria-selected="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
@@ -8966,6 +9016,7 @@ function sheetHTML(c) {
     </div>
     ${tbPrivateHTML(c)}${buildGuideHTML(c)}<div class="sh-bar" data-shbar>${shBarHTML(c)}</div>
     ${levelUp}
+    ${shIdOpenTag(c)}
     <section class="sh-sec sh-id">
       ${field(L('Spiller', 'Player'), 'player', c.player)}
       ${listField(L('Klasse', 'Class'), 'cls', c.cls, classOpts)}
@@ -8980,7 +9031,7 @@ function sheetHTML(c) {
       <label class="check sh-usexp"><input type="checkbox" data-fb="useXp"${c.useXp !== false ? ' checked' : ''}> ${L('Level styres af XP', 'Level from XP')}</label>
       <p class="sh-xpnote small" role="status"></p>
       <p class="sh-next muted small" data-calc="next"></p>
-    </section>
+    </section></details>
     ${sheetTabsHTML(c)}
     <div class="sh-grid">
       <section class="sh-sec" data-pane="evner">
@@ -9038,7 +9089,7 @@ function sheetHTML(c) {
         <ul>${skills}</ul>
       </section>
       ${profListHTML(c)}
-      <section class="sh-sec" data-pane="kamp">
+      <section class="sh-sec sh-attacks" data-pane="kamp">
         <h4>${L('Angreb', 'Attacks')}</h4>
         <ul class="sh-ats">${attacks}</ul>
         ${(c.attacks || []).some(a => a.inv) ? `<p class="muted small sh-at-note">${L('⚔ Linjer med farvet kant er våben, der er i brug under Udstyr. Arket regner dem selv ud. Retter du i en, bliver den din egen linje.', '⚔ Lines with a coloured edge are weapons in use under Equipment. The sheet works them out. Edit one and it becomes your own line.')}</p>` : ''}
@@ -13569,7 +13620,7 @@ function renderEncounter() {
   $('roller').innerHTML = `
     <div class="roll-head">
       <span class="roll-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.Swords}</svg></span>
-      <div><h2>${L('Kampbygger', 'Encounter builder')}</h2><p>${L('Vælg jeres gruppe, og tryk <b>+ Kamp</b> på monstre i listen. Eller lad siden foreslå en kamp.', 'Set up your group and press <b>+ Fight</b> on monsters in the list. Or let the page suggest a fight.')}</p></div>
+      <div><h2>${L('Kampbygger', 'Encounter builder')}</h2><p>${L('Vælg jeres gruppe, og tryk <b>+ Kamp</b> på monstre i listen. Eller lad siden foreslå en kamp.', 'Set up your group and press <b>+ Fight</b> on monsters in the list. Or let the page suggest a fight.')}</p><small class="roll-sum">${T.count ? `${T.count} ${L('monstre', 'monsters')} · ${num(T.xp)} XP · ${esc(d.label)}` : L('Ingen monstre endnu', 'No monsters yet')}</small></div>
     </div>
     <div class="enc-party">
       <div class="enc-field"><span>${L('Spillere', 'Players')}</span><div class="stepper"><button type="button" data-enc-size="-1" aria-label="${L('Færre spillere', 'Fewer players')}">−</button><b>${enc.size}</b><button type="button" data-enc-size="1" aria-label="${L('Flere spillere', 'More players')}">+</button></div></div>
@@ -14575,7 +14626,37 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// Phones: the random roller and the encounter builder fold into their heading, so the list comes sooner. A tap on the heading opens or closes it.
+// The choice is kept per tab. "Lav en figur" (origin) has its own Start/Skjul button and is left alone.
+const rollFold = (() => { try { return JSON.parse(localStorage.getItem('sk-roll-fold') || '{}') || {}; } catch (e) { return {}; } })();
+function rollFoldPaint() {
+  const R = $('roller'), V = VIEWS[current];
+  if (!R || !V) return;
+  const can = !!(V.encounter || V.roll) && !V.origin && matchMedia(PHONE).matches;
+  const folded = can && rollFold[current] !== false;
+  R.classList.toggle('can-fold', can);
+  R.classList.toggle('folded', folded);
+  const h = R.querySelector(':scope > .roll-head');
+  if (!h) return;
+  if (can) { h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', String(!folded)); }
+  else { h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-expanded'); }
+}
+function rollFoldToggle() {
+  rollFold[current] = $('roller').classList.contains('folded') ? false : true;
+  try { localStorage.setItem('sk-roll-fold', JSON.stringify(rollFold)); } catch (e) {}
+  rollFoldPaint();
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('#roller.can-fold > .roll-head') || e.target.closest('button, a, input, select, label')) return;
+  rollFoldToggle();
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#roller.can-fold > .roll-head')) { e.preventDefault(); rollFoldToggle(); }
+});
+new MutationObserver(() => rollFoldPaint()).observe($('roller'), { childList: true });
+matchMedia(PHONE).addEventListener('change', () => rollFoldPaint());
 function renderRoller() {
+  rollFoldPaint();
   $('roller').hidden = !VIEWS[current].encounter && !VIEWS[current].roll && !VIEWS[current].origin;
   if (VIEWS[current].encounter) { renderEncounter(); return; }
   if (VIEWS[current].origin) { renderOrigin(); return; }
