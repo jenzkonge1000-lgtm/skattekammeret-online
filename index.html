@@ -1663,6 +1663,8 @@ body.pm #charPage { max-width: 46rem; margin-inline: auto; }
 .sh-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .sh-tab[aria-selected="true"] small { color: inherit; opacity: .8; }
 .sheet:not([data-tab="alle"]) .sh-grid > [data-pane] { display: none; }
+/* Jumps to a part of the sheet land below the sticky tab bar */
+.sheet .sh-grid > [data-pane] { scroll-margin-top: 4.5rem; }
 .sheet[data-tab="kamp"] .sh-grid > [data-pane="kamp"], .sheet[data-tab="evner"] .sh-grid > [data-pane="evner"], .sheet[data-tab="spells"] .sh-grid > [data-pane="spells"],
 .sheet[data-tab="features"] .sh-grid > [data-pane="features"], .sheet[data-tab="udstyr"] .sh-grid > [data-pane="udstyr"], .sheet[data-tab="noter"] .sh-grid > [data-pane="noter"] { display: grid; }
 /* Conditions in the fight */
@@ -5993,7 +5995,7 @@ function buildSteps(c) {
     [L('Klasse', 'Class'), !!c.cls, 'kamp', 'cls'],
     [L('Evner (ability scores)', 'Ability scores'), Object.values(c.abil || {}).some(v => Number(v) !== 10), 'evner', ''],
     [L('HP', 'HP'), n0(c.hpMax) > 0, 'kamp', 'hpMax'],
-    [L('Skills', 'Skills'), Object.values(c.skills || {}).some(Boolean), 'evner', ''],
+    [L('Skills', 'Skills'), Object.values(c.skills || {}).some(Boolean), 'evner', '', '.sh-skills'],
     ...(caster ? [[L('Spells', 'Spells'), !!String(c.spells || '').trim(), 'spells', '']] : []),
     [L('Udstyr', 'Equipment'), invList(c).length > 0 || !!String(c.gear || '').trim(), 'udstyr', ''],
   ];
@@ -6004,7 +6006,7 @@ function buildGuideHTML(c) {
   if (done === S.length) return '';
   const next = S.find(s => !s[1]);
   return `<details class="build-guide"${done < 3 ? ' open' : ''}><summary>🧭 ${L('Byg figuren trin for trin', 'Build the character step by step')} <small class="muted">${done} / ${S.length}</small></summary>
-    <ol class="build-steps">${S.map(([t, ok, tab, f]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓' : '○'} ${esc(t)}</span>${ok ? '' : ` <button type="button" class="linkbtn small" data-build-go="${tab}" data-f2="${f}">${L('Gå til', 'Go to')} →</button>`}</li>`).join('')}</ol>
+    <ol class="build-steps">${S.map(([t, ok, tab, f, sel]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓' : '○'} ${esc(t)}</span>${ok ? '' : ` <button type="button" class="linkbtn small" data-build-go="${tab}" data-f2="${f}" data-go-sel="${sel || ''}">${L('Gå til', 'Go to')} →</button>`}</li>`).join('')}</ol>
     <p class="muted small">${next ? L(`Næste: <b>${esc(next[0])}</b>. Er du i tvivl, så se fanen <b>Figur-valg</b> for arter, baggrunde og klasser.`, `Next: <b>${esc(next[0])}</b>. See the Figur-valg tab for species, backgrounds and classes.`) : ''}</p>
     <button type="button" class="linkbtn small" data-build-hide>${L('Skjul guiden for denne figur', 'Hide the guide for this character')}</button></details>`;
 }
@@ -6014,9 +6016,14 @@ document.addEventListener('click', e => {
   const c = chCur();
   if (!c) return;
   if (g.dataset.buildHide !== undefined) { c.buildHide = true; chSave('char-' + c.id); rerenderSheet(); return; }
-  document.querySelector(`#charPage [data-sheet-tab="${g.dataset.buildGo}"]`)?.click();
-  const f = g.dataset.f2 && document.querySelector(`#charPage [data-f="${g.dataset.f2}"]`);
-  if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+  const tab = g.dataset.buildGo;
+  document.querySelector(`#charPage [data-sheet-tab="${tab}"]`)?.click();
+  const sh = $('charPage').querySelector('.sheet'), f = g.dataset.f2 && sh?.querySelector(`[data-f="${g.dataset.f2}"]`);
+  // A step with no field of its own (abilities, skills, spells, equipment) scrolls to that part of the sheet. Before, only the tab changed, far down the page, so the button seemed to do nothing
+  const to = f || sh?.querySelector(g.dataset.goSel || `.sh-grid > [data-pane="${tab}"]`);
+  if (!to) return;
+  to.scrollIntoView({ block: f ? 'center' : 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  if (f) f.focus({ preventScroll: true });
 });
 // Timeline: sessions, XP and quests for the party, newest first
 function timelineHTML() {
