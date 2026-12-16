@@ -2714,6 +2714,47 @@ body.ts-on { overflow: hidden; }
 :root[data-layout="witcher"] .spk-act.on { border-color: transparent; color: var(--muted); }
 :root[data-layout="witcher"] .spk-seg button[aria-pressed="true"] { background: color-mix(in oklab, var(--gold) 18%, transparent); color: #fff; }
 :root[data-layout="witcher"] .spk-h { font-family: var(--display); letter-spacing: .12em; }
+.spk-stat { display: block; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.spk-stat:hover { border-color: var(--accent); }
+.spk-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.spk-fill, .spk-stat-note { display: block; }
+.spk-stat-go { font-style: normal; margin-left: auto; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+.spk-h { display: flex; align-items: baseline; }
+.spk-slots { margin-left: auto; font-style: normal; font-weight: 700; letter-spacing: .06em; color: color-mix(in oklab, var(--accent) 80%, var(--muted)); cursor: help; }
+.spk-slots.none { color: var(--muted); font-weight: 400; opacity: .8; cursor: default; }
+.spk-t { --t: var(--accent); font-style: normal; display: inline-block; margin-left: .4rem; padding: 0 .32rem; font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.55; border-radius: 3px; vertical-align: 2px; color: var(--t); border: 1px solid color-mix(in oklab, var(--t) 60%, transparent); background: color-mix(in oklab, var(--t) 12%, transparent); white-space: nowrap; }
+.spk-t.r { --t: var(--r-rare); }
+.spk-t.slow { --t: var(--muted); }
+.spk-nm mark { background: color-mix(in oklab, var(--accent) 32%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.spk-msg .spk-undo { margin-left: .3rem; font-weight: 700; }
+.spk-info .spk-clr { font-size: .78rem; }
+.spk-legend .spk-t { margin-left: .6rem; }
+.spk-legend .spk-avg { margin-left: .6rem; color: var(--ink); }
+:root[data-layout="witcher"] .spk-stat:hover { border-color: var(--gold); }
+:root[data-layout="witcher"] .spk-t { border-radius: 2px; }
+:root[data-layout="witcher"] .spk-t:not(.r):not(.slow), :root[data-layout="witcher"] .spk-slots:not(.none) { --t: var(--gold); color: var(--gold); }
+:root[data-layout="witcher"] .spk-nm mark { background: color-mix(in oklab, var(--gold) 30%, transparent); }
+.sp-list .sp-grp { grid-column: 1 / -1; display: flex; align-items: baseline; gap: .6rem; margin: .5rem 0 -.2rem; padding-bottom: .2rem; border-bottom: 1px solid var(--line); font-family: var(--display); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sp-list .sp-grp:first-child { margin-top: 0; }
+.sp-grp small { margin-left: auto; font-family: inherit; font-size: .72rem; letter-spacing: .06em; color: var(--accent); }
+.sp-grp small.out { color: var(--muted); font-weight: 400; }
+.sp-row .sp-head2 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; }
+.sp-ttl { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; }
+.sp-row .sp-head2 .sp-del { margin: 0; align-self: start; min-height: 2.2rem; min-width: 2.2rem; padding: 0 .5rem; }
+.sp-cast { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.sp-up { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--muted); }
+.sp-up-b { font: inherit; font-size: .8rem; font-weight: 700; min-width: 2rem; min-height: 2rem; padding: 0 .4rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.sp-up-b:hover { background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.sp-avg { margin-left: .3rem; color: var(--muted); font-size: .8rem; }
+.sp-sum { font-size: .88rem; color: var(--muted); }
+.sp-count { margin: -.1rem 0 .5rem; font-size: .86rem; }
+.sp-count b { font-weight: 700; }
+.sp-row.sp-gone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; border-style: dashed; opacity: .85; }
+.sp-row .sp-meta { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.sp-row .sp-meta div { display: flex; align-items: baseline; gap: .35rem; }
+.sp-head .spk-t { align-self: center; margin-left: 0; }
+:root[data-layout="witcher"] .sp-grp small:not(.out), :root[data-layout="witcher"] .sp-up-b { color: var(--gold); border-color: var(--gold); }
+:root[data-layout="witcher"] .sp-up-b { border-radius: 2px; }
 .sh-fp-changed { margin: 0 0 .5rem; padding: .45rem .6rem; border-left: 3px solid var(--r-legendary); background: color-mix(in oklab, var(--r-legendary) 9%, transparent); font-size: .92rem; }
 .sh-feat-only .check { display: inline-flex; margin-left: .3rem; }
 </style>
@@ -3896,6 +3937,7 @@ function tableMerge(code, snap) {
 const tableErr = e => (e && e.code === 'invalid_argument'
   ? L('Du har ikke lov til at skrive her. Bed den, der ejer Skattekammeret, om at dele den med dig som <b>Contributor</b>.', 'You may not write here. Ask the owner of Skattekammeret to share it with you as <b>Contributor</b>.')
   : e && e.code === 'quota_exceeded' ? L('Der er ikke mere plads i databasen.', 'The database is full.')
+  : e && e.code === 'not_granted' && SKONLINE && SKLOCAL && SKLOCAL.gm ? L("Databasen kender ikke den her enhed som GM endnu. Åbn dit hemmelige GM-link én gang (genvejen <b>Skattekammeret GM</b>), og prøv igen.", "The database doesn't know this device as the GM yet. Open your secret GM link once (the <b>Skattekammeret GM</b> shortcut) and try again.")
   : e && e.code === 'not_gm' ? (SKONLINE ? L("Kun GM'en kan lave et bord. Åbn dit hemmelige GM-link først.", 'Only the GM can make a table. Open your secret GM link first.') : L("Kun GM'en kan lave et bord, på computeren hvor bord-appen kører.", 'Only the GM can make a table, on the computer where the table app runs.'))
   : L('Det lykkedes ikke. Tjek din forbindelse og prøv igen.', 'That did not work. Check your connection and try again.'));
 // Put one of this viewer's characters on a table: write it there first, then remove the private copy
@@ -4006,8 +4048,12 @@ function tableHTML() {
   // A player who already sits at the table sees one line, unless there is a message for them
   const stray = tb && SKLOCAL && !SKLOCAL.gm && tableInfo[tb.code] && tableInfo[tb.code].gm === false && tbLocal.some(x => x.code !== tb.code);
   const short = chDb && tb && chIsPlayer() && !stray && !tableMsg ? tb.code : '';
-  const open = short ? tbBoxOpen === short : tb || tableMsg || (!chDb && nlReady) || (SKLOCAL && !SKLOCAL.gm && tbLocal.length);
+  // Online table: this browser has the GM mark, but the database doesn't know the device as the GM (app/online.js checks it).
+  // Opening the secret GM link once fixes it; until then the database refuses new tables and the GM's fight on the phones.
+  const gmLink = SKONLINE && SKLOCAL && SKLOCAL.gm && SKLOCAL.gmLink;
+  const open = short ? tbBoxOpen === short : tb || tableMsg || gmLink || (!chDb && nlReady) || (SKLOCAL && !SKLOCAL.gm && tbLocal.length);
   return `<details class="tb-box"${short ? ` data-short="${esc(short)}"` : ''}${open ? ' open' : ''}><summary>🎲 ${short ? `${L('Ved bordet', 'At the table')} <b>${esc(tableShow(tb.code))}</b> ✓ <small class="muted">${L('tryk for mere', 'tap for more')}</small>` : `${L('Fælles bord', 'Shared table')}${tb ? ` · <b>${esc(tableShow(tb.code))}</b>` : ` <small class="muted">${L('spil sammen på hver jeres telefon', 'play together, each on your own phone')}</small>`}`}</summary>
+      ${gmLink ? `<p class="tb-msg" role="status">⚠ ${L("Åbn dit hemmelige GM-link én gang på den her enhed (genvejen <b>Skattekammeret GM</b>). Så ved databasen, at du er GM. Indtil da kan du ikke lave borde, og spillerne ser ikke kampen.", "Open your secret GM link once on this device (the <b>Skattekammeret GM</b> shortcut). Then the database knows you are the GM. Until then you can't make tables, and the players don't see the fight.")}</p>` : ''}
       ${inner}${tableMsg ? `<p class="tb-msg" role="status">${tableMsg}</p>` : ''}${chDb && !SKLOCAL ? nlGmHTML(tb) : ''}${tbGuideHTML(!tb)}
     </details>`;
 }
@@ -4017,6 +4063,8 @@ function rerenderTable() {
   if (chIsPlayer() !== chPlayerShown) { renderChars(); return; }   // joined or left a table: show or hide the GM's tools
   w.innerHTML = tableHTML();
 }
+// app/online.js says this when it has checked whether the database knows this device as the GM
+window.addEventListener('sk-online-gm', () => rerenderTable());
 // A player who sits at the table sees the box as one line; it stays open once they open it
 let tbBoxOpen = '';
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.tb-box[data-short]')) tbBoxOpen = d.open ? d.dataset.short : ''; }, true);
@@ -4701,53 +4749,101 @@ function spellEffect(sp, c) {
   if (up) out.up = L(`+${up[1]} for hver slot-level over ${up[2]}`, `+${up[1]} per slot level above ${up[2]}`);
   return out;
 }
+// ---------- The Spells part of the sheet: the spells in groups by level with the free slots, Kast (or a higher slot to cast it stronger),
+// Som ritual, the average damage, Bonus/Reaktion tags, and a short line on what a spell without damage does. × can be undone. ----------
+let spDelUndo = null;   // { id, spells, n, at }: the list before the last ×, so the removed spell's place can offer Fortryd
+const RITUAL14 = ['Bard', 'Cleric', 'Druid', 'Wizard'];   // with the 2014 rules only these classes cast rituals
 function spellsHTML(c) {
   const names = spellNames(c);
   if (!names.length && !PREP[c.cls]) return '';
   if (names.length || PREP[c.cls]) needSpells();
   const idx = spellIndex(), v = chCalc(c);
-  const dc = v.spellDc, atk = v.spellAtk;
-  const rows = names.map(n => {
-    const sp = idx && idx.get(n.toLowerCase());
-    const del = `<button type="button" class="btn small sp-del" data-sp-del="${esc(n)}" aria-label="${L(`Fjern ${esc(n)}`, `Remove ${esc(n)}`)}">×</button>`;
-    if (!sp) return `<li class="sp-row missing"><div class="sp-head"><b>${esc(n)}</b>${del}</div><p class="muted small">${idx ? L('Ikke fundet i spell-listen. Tjek stavningen (engelsk navn).', 'Not found in the spell list. Check the spelling.') : L('Henter spell-listen…', 'Loading the spell list…')}</p></li>`;
-    const fx = spellEffect(sp, c);
-    const bits = [];
-    fx.dmg.forEach(x => bits.push(`<span class="sp-dmg">${rollBtn(x.expr, x.expr, `${sp.name} (${x.type})`)} <b>${esc(x.type)}</b>${fx.beams > 1 ? ` × ${fx.beams} ${L('stråler', 'beams')}` : ''}</span>`));
-    if (fx.heal) bits.push(`<span class="sp-heal">${L('Heler', 'Heals')} ${rollBtn(fx.heal, fx.heal, `${sp.name} (${L('heling', 'healing')})`)} HP</span>`);
+  const dc = v.spellDc, atk = v.spellAtk, si = spellInfo(c), left = slotsLeft(c);
+  const topLv = si ? Math.max(si.pact ? si.pact.lvl : 0, (si.slots || []).reduce((m, n, i) => n > 0 ? i + 1 : m, 0)) : 0;
+  const canRitual = !(typeof invIs14 === 'function' && invIs14(c)) || RITUAL14.includes(c.cls);
+  const del = n => `<button type="button" class="btn small sp-del" data-sp-del="${esc(n)}" aria-label="${L(`Fjern ${esc(n)}`, `Remove ${esc(n)}`)}">×</button>`;
+  // Kast uses the lowest free slot. When a higher slot is free and the spell gets stronger with it, small buttons cast it at that level.
+  const castHTML = (sp, fx) => {
+    if (sp.lvl === 0 || !si || !si.prepared) return '';
+    const attrs = `data-sp-cast="${sp.lvl}" data-sp-n="${esc(sp.name)}" data-sp-c="${sp.conc ? '1' : ''}" data-sp-d="${esc(sp.dur || '')}"`;
+    const rit = sp.ritual && canRitual ? `<button type="button" class="btn small sp-rit" data-sp-rit ${attrs} title="${L('Tager 10 minutter mere, men bruger ikke et slot. Ikke til kamp.', 'Takes 10 minutes longer, but uses no slot. Not for combat.')}">📜 ${L('Som ritual', 'As a ritual')}</button>` : '';
+    if (topLv < sp.lvl) return rit + `<button type="button" class="btn small" disabled title="${L(`Din figur har ikke slots på level ${sp.lvl} endnu. De kommer, når figuren stiger i level.`, `No level ${sp.lvl} slots yet. They come as the character levels up.`)}">${L(`Kræver level ${sp.lvl}-slots`, `Needs level ${sp.lvl} slots`)}</button>`;
+    if (!canCast(c, sp.lvl)) return rit + `<button type="button" class="btn small" disabled title="${L(`Alle slots på level ${sp.lvl} og højere er brugt. Tag et Long Rest.`, `All slots of level ${sp.lvl} or higher are used. Take a Long Rest.`)}">${L('Ingen slots', 'No slots')}</button>`;
+    const free = left ? left.lv.map((n, i) => (n > 0 && i + 1 >= sp.lvl ? i + 1 : 0)).filter(Boolean) : [];
+    const up = free.length > 1 && (sp.higher || fx.up) ? `<span class="sp-up">${L('eller på level', 'or at level')} ${free.slice(1).map(l => `<button type="button" class="sp-up-b" ${attrs} data-sp-at="${l}" aria-label="${L(`Kast ${esc(sp.name)} med et level ${l}-slot`, `Cast ${esc(sp.name)} with a level ${l} slot`)}" title="${L(`Brug et level ${l}-slot`, `Use a level ${l} slot`)}${fx.up ? ': ' + esc(fx.up) : ''}">${l}</button>`).join('')}</span>` : '';
+    return rit + `<button type="button" class="btn small" ${attrs} title="${L('Marker den laveste frie spell slot som brugt', 'Mark the lowest free slot as used')}">${L('Kast (brug slot)', 'Cast (use slot)')}</button>` + up;
+  };
+  const card = x => {
+    const n = x.n, sp = x.sp;
+    if (x.gone) return `<li class="sp-row sp-gone"><span>${L(`<b>${esc(n)}</b> er fjernet.`, `<b>${esc(n)}</b> was removed.`)}</span><button type="button" class="linkbtn small" data-sp-undo>↶ ${L('Fortryd', 'Undo')}</button></li>`;
+    if (!sp) return `<li class="sp-row missing"><div class="sp-head"><b>${esc(n)}</b>${del(n)}</div><p class="muted small">${idx ? L('Ikke fundet i spell-listen. Tjek stavningen (engelsk navn).', 'Not found in the spell list. Check the spelling.') : L('Henter spell-listen…', 'Loading the spell list…')}</p></li>`;
+    const fx = spellEffect(sp, c), multi = spkMulti(sp, fx), bits = [];
+    const avg = (expr, k) => { const a = spkAvg(expr); return a === null ? '' : `<small class="sp-avg" title="${L('Gennemsnit', 'Average')}">≈${Math.floor(a * k)}${k > 1 ? ' ' + L('i alt', 'total') : ''}</small>`; };
+    fx.dmg.forEach((x2, i) => {
+      const k = i ? 1 : multi;
+      bits.push(`<span class="sp-dmg">${rollBtn(x2.expr, x2.expr, `${sp.name} (${x2.type})`)} <b>${esc(x2.type)}</b>${fx.beams > 1 && !i ? ` × ${fx.beams} ${L('stråler', 'beams')}` : k > 1 ? ` × ${k}` : ''}${avg(x2.expr, k)}</span>`);
+    });
+    if (fx.heal) bits.push(`<span class="sp-heal">${L('Heler', 'Heals')} ${rollBtn(fx.heal, fx.heal, `${sp.name} (${L('heling', 'healing')})`)} HP${avg(fx.heal, 1)}</span>`);
     if (fx.attack) bits.push(`<span>${fx.attack === 'ranged' ? L('Afstands-spell attack', 'Ranged spell attack') : L('Nærkamps-spell attack', 'Melee spell attack')} ${atk !== '—' ? rollBtn('hit:' + Number(String(atk).replace('−', '-')), atk, `${sp.name} attack`) : '—'}</span>`);
     if (fx.save) bits.push(`<span>${esc(fx.save)} save${dc !== '—' ? ` · DC <b>${dc}</b>` : ''}</span>`);
     if (fx.up) bits.push(`<span class="muted">${esc(fx.up)}</span>`);
-    const tags = [sp.conc ? `<span class="tag">${L('Koncentration', 'Concentration')}</span>` : '', sp.ritual ? '<span class="tag">Ritual</span>' : ''].join('');
-    const lvlTxt = sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`;
+    const tm = spkTime(sp);
+    const tags = (tm ? `<i class="spk-t${tm[1]}" title="${esc(tm[2])}">${esc(tm[0])}</i>` : '')
+      + (sp.conc ? `<span class="tag">${L('Koncentration', 'Concentration')}</span>` : '') + (sp.ritual ? '<span class="tag">Ritual</span>' : '');
+    const cast = castHTML(sp, fx);
     return `<li class="sp-row">
-      <div class="sp-head">${spkIcon(sp, fx)}<b>${esc(sp.name)}</b><small>${lvlTxt} · ${esc(sp.school)}</small>${tags}
-        ${sp.lvl > 0 && (spellInfo(c) || {}).prepared ? (canCast(c, sp.lvl)
-          ? `<button type="button" class="btn small" data-sp-cast="${sp.lvl}" data-sp-n="${esc(sp.name)}" data-sp-c="${sp.conc ? '1' : ''}" data-sp-d="${esc(sp.dur || '')}" title="${L('Marker den laveste frie spell slot som brugt', 'Mark the lowest free slot as used')}">${L('Kast (brug slot)', 'Cast (use slot)')}</button>`
-          : `<button type="button" class="btn small" disabled title="${L(`Ingen fri spell slot på level ${sp.lvl} eller højere`, `No free slot of level ${sp.lvl} or higher`)}">${L('Ingen slots', 'No slots')}</button>`) : ''}${del}</div>
+      <div class="sp-head sp-head2">${spkIcon(sp, fx)}<span class="sp-ttl"><b>${esc(sp.name)}</b> <small>${sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`} · ${esc(sp.school)}</small> ${tags}</span>${del(n)}</div>
+      ${cast ? `<div class="sp-cast">${cast}</div>` : ''}
       <dl class="sp-meta">
         <div><dt>${L('Tid', 'Time')}</dt><dd>${esc(sp.time)}</dd></div>
         <div><dt>${L('Rækkevidde', 'Range')}</dt><dd>${esc(typeof daData === 'function' ? daData(sp.range) : sp.range)}</dd></div>
         <div><dt>${L('Varighed', 'Duration')}</dt><dd>${esc(sp.dur)}</dd></div>
         <div><dt>Components</dt><dd>${esc(sp.comp)}</dd></div>
       </dl>
-      ${bits.length ? `<div class="sp-fx">${bits.join('')}</div>` : `<p class="muted small sp-fx">${L('Ingen skade. Se hvad den gør i teksten.', 'No damage. See the text for what it does.')}</p>`}
+      ${bits.length ? `<div class="sp-fx">${bits.join('')}</div>` : `<p class="sp-fx sp-sum">${esc(firstSentence(sp.desc))}</p>`}
       <details class="sp-text"><summary>${L('Læs hele teksten', 'Read the full text')}</summary><div class="desc">${condify(diceify(md(sp.desc)))}${sp.higher ? `<p><b>${L('På højere level', 'At higher levels')}.</b> ${condify(diceify(inline(sp.higher)))}</p>` : ''}</div>
         <button type="button" class="linkbtn small" data-sp-open="${esc(sp.name)}">${L('Vis i Spells-fanen (der kan den oversættes)', 'Show in the Spells tab')} →</button></details>
     </li>`;
-  }).join('');
+  };
+  // Sort by level (cantrips first). Inside a level the spells keep the order they were added in. A spell just removed with × keeps its place for a while.
+  const known = names.map(n => ({ n, sp: idx && idx.get(n.toLowerCase()) }));
+  const u = spDelUndo;
+  if (u && u.id === c.id && Date.now() - u.at < 30000 && !names.includes(u.n)) known.push({ n: u.n, sp: idx && idx.get(u.n.toLowerCase()), gone: true });
+  const lvOf = x => (x.sp ? x.sp.lvl : 99);
+  if (idx) known.sort((a, b) => lvOf(a) - lvOf(b));
+  const grpHead = l => {
+    if (l === 99) return `<li class="sp-grp">${L('Andre', 'Other')}</li>`;
+    if (l === 0) return `<li class="sp-grp">Cantrips <small>${L('gratis', 'free')}</small></li>`;
+    let s = '', out = false;
+    if (left && si) {
+      if (si.pact && l <= si.pact.lvl) { s = L(`${left.pact}/${si.pact.n} pact slots fri`, `${left.pact}/${si.pact.n} pact slots free`); out = left.pact === 0; }
+      else { const n = (si.slots || [])[l - 1] || 0; s = n ? L(`${left.lv[l - 1]}/${n} slots fri`, `${left.lv[l - 1]}/${n} slots free`) : L('ingen slots endnu', 'no slots yet'); out = !n || left.lv[l - 1] === 0; }
+    }
+    return `<li class="sp-grp">Level ${l}${s ? ` <small${out ? ' class="out"' : ''}>${s}</small>` : ''}</li>`;
+  };
+  let rows = '', last = null;
+  known.forEach(x => { const l = lvOf(x); if (idx && l !== last) { rows += grpHead(l); last = l; } rows += card(x); });
+  // How many cantrips and prepared spells are on the sheet, against what the class has (subclass spells don't count)
+  let count = '';
+  if (si && idx) {
+    const sub = spkSubSet(c), sps = names.map(n => idx.get(n.toLowerCase())).filter(Boolean);
+    const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name))).length;
+    const part = (n, max, label) => `<span class="${n > max ? 'spk-warn' : n === max ? 'spk-ok' : ''}">${label} <b>${n}/${max}</b></span>`;
+    count = `<p class="sp-count">${si.cantrips ? part(nC, si.cantrips, 'Cantrips') + ' · ' : ''}${part(nS, si.prepared, L('Forberedte spells', 'Prepared spells'))}${nS > si.prepared ? ` · <span class="spk-warn">${L(`${nS - si.prepared} for mange`, `${nS - si.prepared} too many`)}</span>` : nS < si.prepared ? ` · <span class="muted">${L(`${si.prepared - nS} mere kan vælges`, `${si.prepared - nS} more to pick`)}</span>` : ''}</p>`;
+  }
   const opts = idx ? [...new Set(data.spells.filter(s => !c.cls || !PREP[c.cls] || (s.classes || []).includes(c.cls)).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map(s => s.name))] : [];
   return `<section class="sh-sec sh-spells" data-pane="spells">
       <h4>Spells <small class="muted">${dc !== '—' ? `Spell save DC ${dc} · Spell attack ${atk}` : L('Vælg spellcasting-evne under Magi for at se DC og attack', 'Pick a spellcasting ability to see DC and attack')}</small></h4>
       <div class="sp-pick"><button type="button" class="btn primary" data-spk-open>📖 ${L('Vælg spells fra listen', 'Pick spells from the list')}</button>
         <small class="muted">${L('Eller skriv et navn herunder. Kender arket det ikke, hjælper menuen dig med at finde det.', "Or type a name below. If the sheet doesn't know it, the menu helps you find it.")}</small></div>
+      ${count}
       <div class="sh-row sp-add">
         <input type="text" id="spAdd" list="dl-spells" placeholder="${c.cls && PREP[c.cls] ? L(`Tilføj en ${esc(c.cls)}-spell, fx ${esc(c.cls === 'Paladin' ? 'Bless' : 'Fire Bolt')}`, 'Add a spell') : L('Tilføj en spell (engelsk navn)', 'Add a spell')}" aria-label="${L('Spell at tilføje', 'Spell to add')}" autocomplete="off">
         <datalist id="dl-spells">${opts.map(o => `<option value="${esc(o)}"></option>`).join('')}</datalist>
         <button type="button" class="btn small" data-sp-add>+ ${L('Tilføj', 'Add')}</button>
         <span class="sp-note muted small" role="status"></span>
       </div>
-      ${names.length ? `<ul class="sp-list">${rows}</ul>` : `<p class="muted">${L('Ingen spells endnu. Skriv et navn ovenfor.', 'No spells yet.')}</p>`}
+      ${known.length ? `<ul class="sp-list">${rows}</ul>` : `<p class="muted">${L('Ingen spells endnu. Skriv et navn ovenfor.', 'No spells yet.')}</p>`}
       <details class="sp-raw"><summary>${L('Redigér listen som tekst', 'Edit the list as text')}</summary>
         <textarea data-f="spells" rows="3" placeholder="${L('Navne adskilt med komma', 'Names separated by commas')}">${esc(c.spells)}</textarea></details>
     </section>`;
@@ -5410,7 +5506,7 @@ function attackAll(c, i) {
   let ammo = '';
   const x = a.inv ? invList(c).find(y => invAtkKey(y) === a.inv) : null, A = x ? invAmmoFor(c, x) : null;
   if (A) {
-    if (A.item) { A.item.qty = n0(A.item.qty) - 1; ammo = ` · ${L(`1 ${A.item.n} brugt, ${A.item.qty} tilbage`, `1 ${A.item.n} used, ${A.item.qty} left`)}`; chSave('char-' + c.id); }
+    if (A.item) { A.item.qty = n0(A.item.qty) - 1; ammo = ` · ${L(`1 ${esc(A.item.n)} brugt, ${A.item.qty} tilbage`, `1 ${esc(A.item.n)} used, ${A.item.qty} left`)}`; chSave('char-' + c.id); }
     else ammo = ` · <b class="fumble">${L('Ingen ammunition tilbage!', 'No ammunition left!')}</b>`;
   }
   diceLogAdd(`<span class="dl-what">${esc(c.name || '')} · ${esc(a.n || L('Angreb', 'Attack'))}</span> ${L('For at ramme', 'To hit')}: d20 (${txt}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = <strong>${r + b}</strong>${crit ? ` · <b class="crit">${L('KRITISK!', 'CRITICAL!')}</b>` : miss1 ? ` · <b class="fumble">${L('Natural 1: forbi', 'Natural 1: miss')}</b>` : ''}${dmg}${ammo}`);
@@ -5830,11 +5926,13 @@ function ruleCardsHTML() {
       <p class="muted small">${L('Kort sagt med vores egne ord. Spørg din DM, hvilke regler I bruger.', 'In short, in our own words. Ask your DM which rules you use.')}</p></details>`;
 }
 // A picture of the character: made small (160 × 160) and kept with the character, so it also shows on the table and in the fight
-const chImgOk = c => c && typeof c.img === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(c.img) ? c.img : '';
+// The whole text must be a picture (only base64 letters after the comma): a character from another phone could
+// otherwise carry a quote mark and some code into the page
+const chImgOk = c => c && typeof c.img === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(c.img) ? c.img : '';
 function portraitHTML(c) {
   const img = chImgOk(c);
   return `<span class="sh-pic-wrap"><label class="sh-pic" title="${img ? L('Skift billede', 'Change picture') : L('Tilføj et billede af figuren', 'Add a picture of the character')}">
-      ${img ? `<img src="${img}" alt="${esc(c.name || '')}">` : `<span aria-hidden="true">${esc((c.name || '?').trim().charAt(0).toUpperCase() || '?')}</span><small>${L('Billede', 'Picture')}</small>`}
+      ${img ? `<img src="${esc(img)}" alt="${esc(c.name || '')}">` : `<span aria-hidden="true">${esc((c.name || '?').trim().charAt(0).toUpperCase() || '?')}</span><small>${L('Billede', 'Picture')}</small>`}
       <input type="file" accept="image/*" data-ch-img hidden></label>${img ? `<button type="button" class="linkbtn small sh-pic-del" data-ch-img-del aria-label="${L('Fjern billedet', 'Remove the picture')}">×</button>` : ''}</span>`;
 }
 async function imgToSmall(file) {
@@ -8473,7 +8571,8 @@ const SPK_DA = { ild: 'fire', brand: 'fire', flamme: 'flame', flammer: 'flame', 
   hel: 'heal', heler: 'heal', heling: 'heal', helbred: 'heal', helbrede: 'heal', skade: 'damage', usynlig: 'invisib', usynlighed: 'invisib', flyv: 'fly', flyve: 'fly', lys: 'light',
   mørke: 'dark', beskyt: 'protect', beskyttelse: 'protect', skjold: 'shield', død: 'dead', døde: 'dead', liv: 'life', dyr: 'beast', tale: 'speak', sprog: 'language', vand: 'water',
   jord: 'earth', vind: 'wind', luft: 'air', søvn: 'sleep', sove: 'sleep', frygt: 'fright', bange: 'fright', charme: 'charm', hop: 'jump', spring: 'jump', våben: 'weapon',
-  ånd: 'spirit', sten: 'stone', plante: 'plant', planter: 'plant', mad: 'food', hurtig: 'haste', fart: 'speed', spor: 'track', forvandl: 'shape', is: 'ice' };
+  ånd: 'spirit', sten: 'stone', plante: 'plant', planter: 'plant', mad: 'food', hurtig: 'haste', fart: 'speed', spor: 'track', forvandl: 'shape', is: 'ice',
+  reaktion: 'reaction' };
 // The class whose spell list the character uses (Eldritch Knight and Arcane Trickster use the Wizard's)
 function spkCls(c) {
   if (CASTERS.includes(c.cls)) return c.cls;
@@ -8497,10 +8596,10 @@ function spkItems(c) {
   const pop = new Set((SPK_POP[cls] || []).map(spkNm));
   return { idx, all, si, have, cls, maxLv, cantrips, base, canLv, pop, sub: spkSubSet(c) };
 }
-// Each word must be in the name, the text or the school; a Danish word also finds its English word
+// Each word must be in the name, the text, the school or the casting time; a Danish word also finds its English word
 function spkHit(sp, toks) {
   if (!toks.length) return true;
-  const hay = spkNm(sp.name) + ' ' + (sp.searchDesc || '') + ' ' + String(sp.school || '').toLowerCase();
+  const hay = spkNm(sp.name) + ' ' + (sp.searchDesc || '') + ' ' + String(sp.school || '').toLowerCase() + ' ' + String(sp.time || '').toLowerCase();
   return toks.every(t => [t, SPK_DA[t]].filter(Boolean).some(a => hay.includes(a)));
 }
 function spkLev(a, b) {
@@ -8517,6 +8616,52 @@ function spkNear(pool, q) {
   const lim = Math.max(2, Math.floor(q.length / 3));
   return pool.map(sp => { const n = spkNm(sp.name); return [sp, Math.min(spkLev(q, n), spkLev(q, n.slice(0, q.length + 1)) + 1)]; })
     .filter(x => x[1] <= lim).sort((a, b) => a[1] - b[1] || a[0].name.localeCompare(b[0].name)).slice(0, 4).map(x => x[0]);
+}
+// ---------- Small helpers for the rows: the average of a roll, darts and rays, the casting time, the search word in the name ----------
+// The average of a roll like 8d6 or 1d4+1, rounded down like in the books
+function spkAvg(expr) {
+  const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(String(expr || ''));
+  return m ? Number(m[1]) * (Number(m[2]) + 1) / 2 + Number(m[3] || 0) : null;
+}
+const SPK_NUM = { two: 2, three: 3, four: 4, five: 5 };
+// How many darts or rays the spell makes at once (Magic Missile 3, Scorching Ray 3; Eldritch Blast gets more beams at higher level)
+function spkMulti(sp, fx) {
+  if (fx.beams > 1) return fx.beams;
+  const m = /\b(two|three|four|five) (?:\w+ )?(?:darts|rays)\b/i.exec(String(sp.desc || ''));
+  return m ? SPK_NUM[m[1].toLowerCase()] : 1;
+}
+// "3 × 1d4+1 Force ≈10"
+function spkRollTxt(expr, type, n) {
+  const a = spkAvg(expr);
+  return `${n > 1 ? n + ' × ' : ''}${expr}${type ? ' ' + type : ''}${a !== null ? ' ≈' + Math.floor(a * n) : ''}`;
+}
+// A small tag when the spell is not a normal action: Bonus, Reaktion, or one that takes minutes
+function spkTime(sp) {
+  const t = String(sp.time || '').toLowerCase();
+  if (/bonus/.test(t)) return ['Bonus', '', L('Bonus action: kastes ved siden af din action', 'Bonus action: cast next to your action')];
+  if (/reaction/.test(t)) return [L('Reaktion', 'Reaction'), ' r', L('Reaktion: du kaster den, når noget sker, også i de andres tur', 'Reaction: cast when something happens, even on other turns')];
+  const m = /^(\d+) (minute|hour)s?/.exec(t);
+  if (m) return [`${m[1]} ${m[2] === 'hour' ? (m[1] === '1' ? L('time', 'hour') : L('timer', 'hours')) : 'min'}`, ' slow', L('Tager lang tid at kaste. Ikke til kamp.', 'Takes a long time to cast. Not for combat.')];
+  return null;
+}
+// The name with the search words marked
+function spkHl(name, toks) {
+  const low = spkNm(name), on = new Array(name.length).fill(false);
+  toks.filter(t => t.length > 1).forEach(t => { let i = low.indexOf(t); while (i >= 0) { for (let j = i; j < i + t.length; j++) on[j] = true; i = low.indexOf(t, i + t.length); } });
+  let out = '', run = '', cur = false;
+  for (let i = 0; i <= name.length; i++) {
+    const v = i < name.length && on[i];
+    if (i === name.length || v !== cur) { if (run) out += cur ? `<mark>${esc(run)}</mark>` : esc(run); run = ''; cur = v; }
+    if (i < name.length) run += name[i];
+  }
+  return out;
+}
+// How many slots the character has for a spell level (shown in the level headings)
+function spkSlots(si, lv) {
+  if (!si || lv === 0) return null;
+  if (si.pact) return lv <= si.pact.lvl ? [`${si.pact.n} pact slots`, L(`Du har ${si.pact.n} pact slots. De kommer igen efter et short rest.`, `You have ${si.pact.n} pact slots. They come back after a short rest.`)] : [L('ingen slots endnu', 'no slots yet'), ''];
+  const n = (si.slots || [])[lv - 1] || 0;
+  return n ? [`${n} slots`, L(`Du har ${n} slots på level ${lv}. Hver spell, du kaster, bruger et slot. De kommer igen efter et long rest.`, `You have ${n} level ${lv} slots. Each spell you cast uses one. They come back after a long rest.`)] : [L('ingen slots endnu', 'no slots yet'), ''];
 }
 // ---------- An icon for each spell from what it does (fire, ice, healing, a shield, an eye …), coloured by its damage type ----------
 const SPK_IC = {
@@ -8625,16 +8770,18 @@ function spkBtn(sp, have) {
 }
 // One row: the school's icon, the name with small marks, one grey line, and Tilføj. A tap on the row opens the text.
 function spkCard(c, sp, I) {
-  const nm = spkNm(sp.name), have = I.have.has(nm), key = c.id + ':' + sp.name;
-  const fx = spellEffect(sp, c), what = [];
-  fx.dmg.slice(0, 2).forEach(x => what.push(`${x.expr} ${x.type}`));
-  if (fx.heal) what.push(L(`heler ${fx.heal}`, `heals ${fx.heal}`));
+  const nm = spkNm(sp.name), have = I.have.has(nm), key = c.id + ':' + sp.name, toks = spkNm(spkQ.trim()).split(/\s+/).filter(Boolean);
+  const fx = spellEffect(sp, c), what = [], multi = spkMulti(sp, fx);
+  fx.dmg.slice(0, 2).forEach((x, i) => what.push(spkRollTxt(x.expr, x.type, i ? 1 : multi)));
+  if (fx.heal) what.push(L(`heler ${spkRollTxt(fx.heal, '', 1)}`, `heals ${spkRollTxt(fx.heal, '', 1)}`));
   if (fx.save) what.push(`${fx.save} save`); else if (fx.attack) what.push('spell attack');
-  const line = [sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`, schoolName(sp.school), what[0] || '']
+  const line = [sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`, what[0] || '', schoolName(sp.school)]
     .filter(Boolean).map(esc).join(' · ')
     + (I.sub.has(nm) ? ` · <span class="spk-ok">${L('altid forberedt', 'always prepared')}</span>` : '')
     + (!I.canLv(sp) ? ` · <span class="spk-warn">${sp.lvl === 0 ? L('ingen cantrips i din klasse', 'no cantrips in your class') : L('kan først kastes senere', 'not castable yet')}</span>` : '');
-  const marks = (sp.conc ? `<i class="spk-k" title="${L('Koncentration', 'Concentration')}">K</i>` : '')
+  const tm = spkTime(sp);
+  const marks = (tm ? `<i class="spk-t${tm[1]}" title="${esc(tm[2])}">${esc(tm[0])}</i>` : '')
+    + (sp.conc ? `<i class="spk-k" title="${L('Koncentration', 'Concentration')}">K</i>` : '')
     + (sp.ritual ? `<i class="spk-k" title="Ritual">R</i>` : '')
     + (I.pop.has(nm) ? `<i class="spk-star" title="${L('Mange vælger den tidligt', 'Many pick it early')}">★</i>` : '');
   const range = typeof daData === 'function' ? daData(sp.range) : sp.range;
@@ -8649,7 +8796,7 @@ function spkCard(c, sp, I) {
     <p class="spk-foot">${esc((sp.classes || []).join(', '))}${(sp.classes || []).length ? ' · ' : ''}${esc(srcName(sp.src))}</p>`;
   return `<li class="spk-it${have ? ' on' : ''}" data-spk-item="${esc(sp.name)}"><details class="spk-d" data-spk-k="${esc(key)}"${spkOpen.get(key) ? ' open' : ''}><summary>`
     + spkIcon(sp, fx)
-    + `<span class="spk-main"><span class="spk-nm">${have ? '<i class="spk-tick" aria-hidden="true">✓</i>' : ''}${esc(sp.name)}${marks}</span><span class="spk-ln">${line}</span></span>`
+    + `<span class="spk-main"><span class="spk-nm">${have ? '<i class="spk-tick" aria-hidden="true">✓</i>' : ''}${toks.length ? spkHl(sp.name, toks) : esc(sp.name)}${marks}</span><span class="spk-ln">${line}</span></span>`
     + spkBtn(sp, have) + `</summary><div class="spk-body">${body}</div></details></li>`;
 }
 function spkListHTML(c) {
@@ -8677,6 +8824,9 @@ function spkListHTML(c) {
   };
   const bar = '';
   const own = q && !I.all.some(sp => spkNm(sp.name) === q) ? `<button type="button" class="linkbtn small" data-spk-own="${esc(spkQ.trim())}">${L(`＋ Tilføj "${esc(spkQ.trim())}" som din egen spell`, `＋ Add "${esc(spkQ.trim())}" as your own spell`)}</button>` : '';
+  // One tap takes away the search, the "what should it do" choice and the level button
+  const clr = q || spkPur || lv !== 'all' ? `<button type="button" class="linkbtn small spk-clr" data-spk-clear>✕ ${L('Ryd filtre', 'Clear filters')}</button>` : '';
+  if (!xs.length && lv === 'mine' && !q && !spkPur) return `<div class="spk-none"><p>${L('Du har ingen spells på arket endnu. Tryk <b>Alle</b> og så <b>＋ Tilføj</b> ved en spell.', 'No spells on the sheet yet. Tap <b>All</b> and then <b>＋ Add</b> on a spell.')}</p></div>`;
   if (!xs.length) {
     // The search finds something outside the filters (another class, a higher level, another book): offer to show it
     const wide = toks.length ? I.all.filter(sp => spkHit(sp, toks)) : [];
@@ -8689,16 +8839,21 @@ function spkListHTML(c) {
       ${wideTxt}
       ${nearBtns ? `<p>${L('Mente du', 'Did you mean')}: ${nearBtns}</p>` : ''}
       ${!wideTxt && !nearBtns && q ? `<p class="muted">${L('Prøv et andet ord, fx heal, fire, sleep, ild eller usynlig.', 'Try another word, like heal, fire or sleep.')}</p>` : ''}
+      ${clr ? `<p>${clr}</p>` : ''}
       ${own}</div>`;
   }
   const n = Math.min(spkShowN, xs.length), left = xs.length - n;
-  // A small heading each time the level changes (not when searching, where the best hits come first)
+  // A small heading each time the level changes (not when searching, where the best hits come first), with the slots for that level
   let rows = '', last = null;
   xs.slice(0, n).forEach(sp => {
-    if (!toks.length && sp.lvl !== last) { rows += `<li class="spk-h">${sp.lvl === 0 ? 'Cantrips' : 'Level ' + sp.lvl} <span>${xs.filter(x => x.lvl === sp.lvl).length}</span></li>`; last = sp.lvl; }
+    if (!toks.length && sp.lvl !== last) {
+      const s = lv === 'mine' ? null : spkSlots(I.si, sp.lvl);
+      rows += `<li class="spk-h">${sp.lvl === 0 ? 'Cantrips' : 'Level ' + sp.lvl} <span>${xs.filter(x => x.lvl === sp.lvl).length}</span>${s ? `<em class="spk-slots${s[1] ? '' : ' none'}"${s[1] ? ` title="${esc(s[1])}"` : ''}>${esc(s[0])}</em>` : ''}</li>`;
+      last = sp.lvl;
+    }
     rows += spkCard(c, sp, I);
   });
-  return bar + `<p class="spk-info">${L(`${xs.length} spells`, `${xs.length} spells`)}${left ? L(` · viser ${n}`, ` · showing ${n}`) : ''} · ${L('tryk på en spell for at læse den', 'tap a spell to read it')}</p>
+  return bar + `<p class="spk-info">${L(`${xs.length} spells`, `${xs.length} spells`)}${left ? L(` · viser ${n}`, ` · showing ${n}`) : ''}${clr ? ' · ' + clr : ' · ' + L('tryk på en spell for at læse den', 'tap a spell to read it')}</p>
     <ul class="spk-list">${rows}</ul>
     ${left ? `<button type="button" class="btn small spk-morebtn" data-spk-more>${L(`Vis ${Math.min(spkStep(), left)} mere`, `Show ${Math.min(spkStep(), left)} more`)} <span class="muted">(${L(`${left} tilbage`, `${left} left`)})</span></button>` : ''}
     ${own ? `<p>${own}</p>` : ''}`;
@@ -8709,10 +8864,11 @@ function spkCountHTML(c) {
   if (!si || !idx) return '';
   const sub = spkSubSet(c), sps = spellNames(c).map(n => idx.get(n.toLowerCase())).filter(Boolean);
   const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name))).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
-  const stat = (n, max, da, en) => `<div class="spk-stat${n > max ? ' over' : n === max ? ' full' : ''}">
-      <div class="spk-stat-top"><b>${n}<small> / ${max}</small></b><span>${L(da, en)}</span></div>
-      <div class="spk-fill"><i style="width:${Math.min(100, Math.round(n / Math.max(1, max) * 100))}%"></i></div>
-      <small class="spk-stat-note">${n < max ? L(`${max - n} mere kan vælges`, `${max - n} more to pick`) : n > max ? L(`${n - max} for mange`, `${n - max} too many`) : L('Fuldt ✓', 'Full ✓')}</small></div>`;
+  // Each counter is a button: a tap shows the character's own spells (✓ Mine)
+  const stat = (n, max, da, en) => `<button type="button" class="spk-stat${n > max ? ' over' : n === max ? ' full' : ''}" data-spk-lv="mine" title="${L('Tryk for at se dine spells', 'Tap to see your spells')}">
+      <span class="spk-stat-top"><b>${n}<small> / ${max}</small></b><span>${L(da, en)}</span><i class="spk-stat-go" aria-hidden="true">›</i></span>
+      <span class="spk-fill"><i style="width:${Math.min(100, Math.round(n / Math.max(1, max) * 100))}%"></i></span>
+      <small class="spk-stat-note">${n < max ? L(`${max - n} mere kan vælges`, `${max - n} more to pick`) : n > max ? L(`${n - max} for mange · tryk og fjern ${n - max === 1 ? 'en' : 'nogle'}`, `${n - max} too many · tap to remove some`) : L('Fuldt ✓', 'Full ✓')}</small></button>`;
   const stats = (si.cantrips ? stat(nC, si.cantrips, 'Cantrips', 'Cantrips') : '') + stat(nS, si.prepared, 'Forberedte spells', 'Prepared spells');
   const have = new Set(spellNames(c).map(spkNm)), miss = spkSubList(c).filter(n => !have.has(spkNm(n)));
   return `<div class="spk-stats">${stats}</div>`
@@ -8744,39 +8900,66 @@ function spkDlgHTML(c) {
       </div>
       <div id="spkList">${list}</div>`; })()}
       <details class="spk-more"><summary>${L('Flere filtre', 'More filters')}</summary><div id="spkOpts">${spkOptsHTML(c)}</div></details>
-      <p class="spk-legend"><i class="spk-k">K</i> ${L('Koncentration', 'Concentration')} <i class="spk-k">R</i> Ritual <i class="spk-star">★</i> ${L('mange vælger den tidligt', 'many pick it early')}</p>
+      <p class="spk-legend"><i class="spk-k">K</i> ${L('Koncentration', 'Concentration')} <i class="spk-k">R</i> Ritual <i class="spk-star">★</i> ${L('mange vælger den tidligt', 'many pick it early')} <i class="spk-t">Bonus</i> bonus action <i class="spk-t r">${L('Reaktion', 'Reaction')}</i> ${L('kastes i de andres tur', 'cast on other turns')} <b class="spk-avg">≈</b> ${L('gennemsnit', 'average')}</p>
     </div>`;
 }
 function spkPaintBar() { const b = $('spkBar'), s = $('spkPur'); if (b) b.innerHTML = spkBarParts.seg; if (s) { s.innerHTML = spkBarParts.opts; s.value = spkPur; } }
-function spkPaintList() { const c = chCur(), r = $('spkList'); if (c && r) { r.innerHTML = spkListHTML(c); spkPaintBar(); } }
+function spkPaintList() { const c = chCur(), r = $('spkList'); if (c && r) { r.innerHTML = spkListHTML(c); spkPaintBar(); spkWatchMore(); } }
 function spkPaintAll() {
   const c = chCur(); if (!c) return;
   const r = $('spkList'), n = $('spkCount'), o = $('spkOpts');
   if (r) { r.innerHTML = spkListHTML(c); spkPaintBar(); }
   if (n) n.innerHTML = spkCountHTML(c);
   if (o) o.innerHTML = spkOptsHTML(c);
+  spkWatchMore();
 }
-function spkSay(t) { spkMsg = t; const m = $('spkMsg'); if (m) m.textContent = t; }
+// More spells come by themselves when "Vis mere" scrolls into view (the button still works with a tap or the keyboard)
+let spkIO = null;
+function spkWatchMore() {
+  if (spkIO) { spkIO.disconnect(); spkIO = null; }
+  const dlg = $('spellDlg'), b = dlg && dlg.querySelector('[data-spk-more]');
+  if (!b || typeof IntersectionObserver !== 'function') return;
+  spkIO = new IntersectionObserver(es => {
+    if (!es.some(x => x.isIntersecting) || !dlg.open) return;
+    spkIO.disconnect(); spkIO = null;
+    spkShowN += spkStep(); spkPaintList();
+  }, { root: dlg.querySelector('.fd-body'), rootMargin: '0px 0px 250px 0px' });
+  spkIO.observe(b);
+}
+// The line under the search. After Fjern it has a Fortryd button.
+function spkSay(t, undo) {
+  spkMsg = t; const m = $('spkMsg'); if (!m) return;
+  m.textContent = t;
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn small spk-undo'; b.dataset.spkUndo = ''; b.textContent = '↶ ' + L('Fortryd', 'Undo'); m.append(' ', b); }
+}
+let spkUndo = null;   // the spells before the last Fjern, so Fortryd puts them back in the same order
 function spkDlgClose() {
   const dlg = $('spellDlg');
   if (dlg && dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   document.body.style.overflow = '';
 }
-// Add or take away one spell; the card changes in place, so the list does not jump
-function spkToggle(c, name, btn) {
-  const names = spellNames(c), low = spkNm(name), has = names.some(n => spkNm(n) === low);
-  c.spells = has ? names.filter(n => spkNm(n) !== low).join(', ') : [...names, name].join(', ');
+// Save, then change the spell's row in place (so the list does not jump), the counters and the "✓ Mine (n)" button
+function spkAfter(c, name, added) {
   chSave('char-' + c.id); rerenderSheet();
-  const I = spkItems(c), sp = I && [...I.idx.values()].find(x => spkNm(x.name) === low), li = btn && btn.closest('.spk-it');
-  if (li && sp) { const tmp = document.createElement('ul'); tmp.innerHTML = spkCard(c, sp, I); const nu = tmp.firstElementChild; nu.classList.add(has ? 'flash-off' : 'flash'); li.replaceWith(nu); }
+  const low = spkNm(name), I = spkItems(c), sp = I && [...I.idx.values()].find(x => spkNm(x.name) === low);
+  const li = sp && document.querySelector(`#spellDlg [data-spk-item="${CSS.escape(sp.name)}"]`);
+  if (li) { const tmp = document.createElement('ul'); tmp.innerHTML = spkCard(c, sp, I); const nu = tmp.firstElementChild; nu.classList.add(added ? 'flash' : 'flash-off'); li.replaceWith(nu); }
   const n = $('spkCount'); if (n) n.innerHTML = spkCountHTML(c);
-  spkSay(has ? L(`${name} er fjernet fra arket.`, `${name} was removed from the sheet.`) : L(`${name} er lagt på arket.`, `${name} was added to the sheet.`));
-  const again = document.querySelector(`#spellDlg [data-spk="${CSS.escape(name)}"]`);
+  if (I) { spkListHTML(c); spkPaintBar(); }
+  const again = document.querySelector(`#spellDlg [data-spk="${CSS.escape(sp ? sp.name : name)}"]`);
   if (again) again.focus();
+}
+// Add or take away one spell
+function spkToggle(c, name) {
+  const names = spellNames(c), low = spkNm(name), has = names.some(n => spkNm(n) === low);
+  spkUndo = has ? { id: c.id, spells: c.spells, name } : null;
+  c.spells = has ? names.filter(n => spkNm(n) !== low).join(', ') : [...names, name].join(', ');
+  spkAfter(c, name, !has);
+  spkSay(has ? L(`${name} er fjernet fra arket.`, `${name} was removed from the sheet.`) : L(`${name} er lagt på arket.`, `${name} was added to the sheet.`), has);
 }
 function spkDlgOpen(q) {
   if (!chCur()) return;
-  spkQ = q || ''; spkLv = 'all'; spkPur = ''; spkMsg = ''; spkShowN = spkStep();
+  spkQ = q || ''; spkLv = 'all'; spkPur = ''; spkMsg = ''; spkUndo = null; spkShowN = spkStep();
   let dlg = $('spellDlg');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -8791,9 +8974,18 @@ function spkDlgOpen(q) {
       if (b.closest('summary')) e.preventDefault();      // Tilføj on a row adds the spell without opening the row
       const d = b.dataset;
       if (d.fdClose !== undefined) spkDlgClose();
-      else if (d.spk !== undefined) spkToggle(c, d.spk, b);
+      else if (d.spk !== undefined) spkToggle(c, d.spk);
+      else if (d.spkUndo !== undefined) {
+        const u = spkUndo; spkUndo = null;
+        if (u && u.id === c.id) { c.spells = u.spells; spkAfter(c, u.name, true); spkSay(L(`${u.name} er lagt tilbage på arket.`, `${u.name} is back on the sheet.`)); }
+      }
       else if (d.spkLv !== undefined) { spkLv = /^\d$/.test(d.spkLv) ? Number(d.spkLv) : d.spkLv; spkShowN = spkStep(); spkPaintList(); }
-
+      else if (d.spkClear !== undefined) {
+        spkQ = ''; spkPur = ''; spkLv = 'all'; spkShowN = spkStep();
+        const i = $('spkQ'); if (i) i.value = '';
+        spkPaintList();
+        if (i) i.focus({ preventScroll: true });
+      }
       else if (d.spkMore !== undefined) { spkShowN += spkStep(); spkPaintList(); }
       else if (d.spkSrc !== undefined) { spkSrc[d.spkSrc] = !spkSrc[d.spkSrc]; spkShowN = spkStep(); spkPaintAll(); }
       else if (d.spkQ !== undefined || d.spkWide !== undefined) {
@@ -8815,6 +9007,12 @@ function spkDlgOpen(q) {
       }
     });
     dlg.addEventListener('input', e => { if (e.target.id === 'spkQ') { spkQ = e.target.value; spkShowN = spkStep(); spkPaintList(); } });
+    // In the search: Enter puts the phone's keyboard away so the list can be seen; Esc empties the search before it closes the window
+    dlg.addEventListener('keydown', e => {
+      if (e.target.id !== 'spkQ') return;
+      if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+      else if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; spkQ = ''; spkShowN = spkStep(); spkPaintList(); }
+    });
     dlg.addEventListener('change', e => {
       const d = e.target.dataset || {};
       if (e.target.id === 'spkPur') { spkPur = e.target.value; spkShowN = spkStep(); spkPaintList(); }
@@ -8829,6 +9027,7 @@ function spkDlgOpen(q) {
   document.body.style.overflow = 'hidden';
   const body = dlg.querySelector('.fd-body');
   if (body) body.scrollTop = 0;
+  spkWatchMore();
   if (spkQ) { const i = $('spkQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   // The spell texts are a big file: wait for it, then draw the list
   if (!spellIndex()) {
@@ -10703,19 +10902,35 @@ document.addEventListener('click', e => {
     if (note) note.textContent = sp ? L(`${sp.name} er tilføjet.`, `${sp.name} added.`) : L(`${v} er tilføjet, men findes ikke i spell-listen.`, `${v} added, but it isn't in the spell list.`);
     $('spAdd')?.focus(); return;
   }
-  if (d.spDel !== undefined) { c.spells = spellNames(c).filter(n => n !== d.spDel).join(', '); chSave('char-' + c.id); rerenderSheet(); return; }
+  if (d.spDel !== undefined) {
+    spDelUndo = { id: c.id, spells: c.spells, n: d.spDel, at: Date.now() };
+    c.spells = spellNames(c).filter(n => n !== d.spDel).join(', '); chSave('char-' + c.id); rerenderSheet();
+    const back = $('charPage').querySelector('.sp-gone [data-sp-undo]'); if (back) back.focus({ preventScroll: true });
+    return;
+  }
+  if (d.spUndo !== undefined) {
+    const was = spDelUndo; spDelUndo = null;
+    if (was && was.id === c.id) { c.spells = was.spells; chSave('char-' + c.id); rerenderSheet(); toast(L(`${was.n} er lagt tilbage.`, `${was.n} is back.`)); }
+    return;
+  }
   if (d.spOpen !== undefined) { const S = state('spells'); S.q = d.spOpen; S.cat = 'all'; location.hash = 'spells'; window.scrollTo({ top: 0 }); return; }
   if (d.spCast !== undefined) {
-    const need = Number(d.spCast), si = spellInfo(c);
-    let msg = L(`Ingen fri spell slot på level ${need} eller højere. Tag et Long Rest.`, `No free slot of level ${need} or higher.`);
+    // Kast: the lowest free slot of the spell's level or higher. A small level button (data-sp-at) uses exactly that level.
+    // Som ritual (data-sp-rit) uses no slot.
+    const need = Number(d.spCast), at = Number(d.spAt) || 0, rit = d.spRit !== undefined, si = spellInfo(c);
+    let msg = L(`Ingen fri spell slot på level ${at || need}${at ? '' : ' eller højere'}. Tag et Long Rest.`, `No free slot of level ${at || need}${at ? '' : ' or higher'}.`);
     c.slotsUsed = c.slotsUsed || {};
     const slots = (si && si.slots) || [];
     let done = false;
-    for (let lv = need; lv <= slots.length && !done; lv++) {
+    if (rit) { done = true; msg = L(`${d.spN} er kastet som ritual. Det tager 10 minutter mere, og der er ikke brugt et slot.`, `${d.spN} was cast as a ritual: 10 minutes longer, no slot used.`); }
+    for (let lv = at || need; !done && lv <= (at || slots.length); lv++) {
       const u = n0(c.slotsUsed[lv]);
-      if (u < slots[lv - 1]) { c.slotsUsed[lv] = u + 1; done = true; msg = L(`Brugte en level ${lv} slot. ${slots[lv - 1] - u - 1} tilbage på level ${lv}.`, `Used a level ${lv} slot.`); }
+      if (u < slots[lv - 1]) {
+        c.slotsUsed[lv] = u + 1; done = true;
+        msg = L(`Brugte en level ${lv} slot${lv > need ? ` (${d.spN} bliver stærkere)` : ''}. ${slots[lv - 1] - u - 1} tilbage på level ${lv}.`, `Used a level ${lv} slot.`);
+      }
     }
-    if (!done && si && si.pact && si.pact.lvl >= need && n0(c.pactUsed) < si.pact.n) { c.pactUsed = n0(c.pactUsed) + 1; done = true; msg = L(`Brugte en Pact Magic-slot (level ${si.pact.lvl}).`, `Used a Pact Magic slot.`); }
+    if (!done && !at && si && si.pact && si.pact.lvl >= need && n0(c.pactUsed) < si.pact.n) { c.pactUsed = n0(c.pactUsed) + 1; done = true; msg = L(`Brugte en Pact Magic-slot (level ${si.pact.lvl}).`, `Used a Pact Magic slot.`); }
     // A spell that lasts (not "instantaneous") shows as a buff on the sheet, the GM screen and in the fight.
     // A new Concentration spell ends the old one.
     const name = d.spN, dur = String(d.spD || '');
@@ -10724,7 +10939,7 @@ document.addEventListener('click', e => {
       c.active = [...chActive(c).filter(a => a.n !== name && !(conc && a.conc)), { n: name, conc }];
       msg += ' ' + L(`${name} er aktiv${conc ? ' (Concentration)' : ''}.`, `${name} is active${conc ? ' (Concentration)' : ''}.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : '');
     }
-    if (done && slotsOut(c)) msg += ' ' + L('Nu er der ingen spell slots tilbage.', 'No spell slots left now.');
+    if (done && !rit && slotsOut(c)) msg += ' ' + L('Nu er der ingen spell slots tilbage.', 'No spell slots left now.');
     chSave('char-' + c.id); rerenderSheet();
     const note = $('charPage').querySelector('.sp-note'); if (note) note.textContent = msg;
     toast(`${c.name}: ${msg}`);
@@ -11236,7 +11451,9 @@ function impKeep(c, p) {
   const gmXpHigher = n0(c.xp) > n0(p.xp);
   return {
     xp: imp.keepXp !== undefined ? imp.keepXp : gmXpHigher,
-    hp: imp.keepHp !== undefined ? imp.keepHp : n0(c.hpMax) > 0 && n0(c.hp) < n0(c.hpMax)
+    hp: imp.keepHp !== undefined ? imp.keepHp : n0(c.hpMax) > 0 && n0(c.hp) < n0(c.hpMax),
+    // The character's own notes stay, and the sheet's text goes at the bottom (unless the GM unticks it)
+    notes: imp.keepNotes !== undefined ? imp.keepNotes : !!String(c.notes || '').trim()
   };
 }
 function impDiffHTML(c, p) {
@@ -11254,13 +11471,23 @@ function impDiffHTML(c, p) {
   if (Object.keys(p.skills).length) add('Skills', list(c.skills), list(p.skills));
   if (p.spells) add('Spells', spellNames(c).join(', '), spellNames({ spells: p.spells }).join(', '));
   if (p.attacks.length) add(L('Angreb', 'Attacks'), (c.attacks || []).map(a => a.n).filter(Boolean).join(', '), p.attacks.map(a => a.n).filter(Boolean).join(', '));
+  // The texts the sheet replaces are shown too, so nothing is swapped without a word
+  const lines = s => { const n = String(s || '').split('\n').filter(x => x.trim()).length; return n ? L(`${n} ${n === 1 ? 'linje' : 'linjer'}`, `${n} ${n === 1 ? 'line' : 'lines'}`) : ''; };
+  const swapped = L(' (erstattes)', ' (replaced)');
+  if (p.features && String(p.features).trim() !== String(c.features || '').trim()) add('Features', lines(c.features), lines(p.features) + swapped);
+  if (p.gear && String(p.gear).trim() !== String(c.gear || '').trim()) add(L('Udstyr (tekst)', 'Gear (text)'), lines(c.gear), lines(p.gear) + swapped);
+  const coinTxt = o => ['pp', 'gp', 'ep', 'sp', 'cp'].filter(x => n0((o || {})[x])).map(x => `${n0(o[x])} ${x}`).join(' ');
+  if (Object.keys(p.coins || {}).length) add(L('Mønter', 'Coins'), coinTxt(c.coins), coinTxt({ ...c.coins, ...p.coins }));
   const k = impKeep(c, p), xpLvl = levelForXp(c.xp);
+  const notesNow = String(c.notes || '').trim(), notesPdf = String(p.notesText || '').trim(), notesNew = notesPdf && !notesNow.includes(notesPdf);
+  if (notesNew) add(L('Noter', 'Notes'), lines(notesNow), notesNow && k.notes ? L('+ arkets tekst nederst', "+ the sheet's text at the bottom") : lines(notesPdf) + (notesNow ? swapped : ''));
   const warn = p.level && k.xp && xpLvl > p.level ? `<p class="imp-msg">${L(`Din XP giver level ${xpLvl}, men arket er level ${p.level}. Spilleren mangler måske at gå op i level i D&amp;D Beyond. Bagefter viser figur-arket, hvad der mangler.`, `Your XP gives level ${xpLvl}, but the sheet is level ${p.level}.`)}</p>` : '';
   return `<div class="imp-diff">
       <b>${L(`Det ændrer sig på ${esc(c.name)}`, `What changes on ${esc(c.name)}`)}</b>
       ${rows.length ? `<table class="gm-table imp-table"><tbody>${rows.join('')}</tbody></table>` : `<p class="muted">${L('Intet ændrer sig i tallene.', 'Nothing changes in the numbers.')}</p>`}
       <label class="check"><input type="checkbox" data-imp-opt="keepXp"${k.xp ? ' checked' : ''}> ${L(`Behold din XP (${num(n0(c.xp))}) i stedet for arkets`, `Keep your XP (${num(n0(c.xp))}) instead of the sheet's`)}</label>
       <label class="check"><input type="checkbox" data-imp-opt="keepHp"${k.hp ? ' checked' : ''}> ${L(`Behold HP lige nu (${n0(c.hp)}), så skaden ikke forsvinder`, `Keep current HP (${n0(c.hp)})`)}</label>
+      ${notesNew && notesNow ? `<label class="check"><input type="checkbox" data-imp-opt="keepNotes"${k.notes ? ' checked' : ''}> ${L('Behold figurens noter, og sæt arkets tekst nederst', "Keep the character's notes and add the sheet's text at the bottom")}</label>` : ''}
       ${warn}
     </div>`;
 }function applyImport() {
@@ -11283,7 +11510,12 @@ function impDiffHTML(c, p) {
   if (p.useXp === false) { c.useXp = false; c.level = p.level; } else if (p.level) c.useXp = true;
   ['spells', 'features', 'gear'].forEach(k => { if (p[k]) c[k] = p[k]; });
   if (p.invEq && p.invEq.length) { c.invPdf = p.invEq; if (!invList(c).length) { delete c.inv; delete c.invBuilt; } }   // the inventory is built from it when the sheet is drawn
-  if (p.notesText) c.notes = p.notesText;
+  if (p.notesText) {
+    // Keep the notes the character already has; the sheet's text goes at the bottom (once)
+    const now = String(c.notes || '').trim(), extra = String(p.notesText).trim();
+    if (!o.notes || !now) c.notes = p.notesText;
+    else if (!now.includes(extra)) c.notes = `${now}\n\n— ${L('Fra PDF', 'From the PDF')} ${String(imp.file || '').slice(0, 80)} —\n${extra}`;
+  }
   if (!c.spellAbil && CLASS_INFO[c.cls] && CLASS_INFO[c.cls].cast) c.spellAbil = CLASS_INFO[c.cls].cast;
   if (o.xp && oldXp) { c.xp = oldXp.xp; c.useXp = oldXp.useXp; c.level = oldXp.level; }   // the GM's own XP wins
   if (o.hp) c.hp = Math.min(oldHp, n0(c.hpMax) || oldHp);                              // keep the damage taken right now
@@ -12415,7 +12647,7 @@ function monsterView() {
     },
     rowExtra: it => encAddBtn(it),
     detail(it) {
-      const kind = `${L(SIZE_DA[it.size] || it.size, it.size)} ${L(mtypeName(it.type).toLowerCase(), it.type.toLowerCase())}${it.sub ? ` (${esc(it.sub)})` : ''}${it.align ? ', ' + esc(alignText(it.align)) : ''}`;
+      const kind = `${esc(L(SIZE_DA[it.size] || it.size || '', it.size || ''))} ${esc(L(mtypeName(it.type).toLowerCase(), String(it.type || '').toLowerCase()))}${it.sub ? ` (${esc(it.sub)})` : ''}${it.align ? ', ' + esc(alignText(it.align)) : ''}`;
       return `<p class="meta">${kind}<br>${L('Fra', 'From')}: ${esc(srcFull(it.src))}</p>
         <div class="detail-btns"><button type="button" class="btn small show-btn" data-show="${it.id}">👁 ${L('Vis til spillere', 'Show to players')}</button></div>
         <div data-lore-for="${it.id}">${loreBlock(it)}</div>
@@ -14163,7 +14395,9 @@ function fightStatIdx() {
 function fightLoreHTML(m) {
   const txt = String(lang === 'da' && m.da ? m.da : (m.lore || '')).trim();
   const P = picUrl(m), pic = P.url, canUp = picAssets && hbDb && hbCanEdit;
-  const parts = txt.split(/(?<=[.!?])\s+(?=[A-ZÆØÅ])/), lead = parts.slice(0, 2).join(' '), more = parts.slice(2).join(' ');
+  // The sentences: cut after . ! or ? when a capital letter comes next. No look-behind in this regex: iPhones on iOS 15
+  // and older can't read one, and then the whole page stays blank.
+  const parts = txt.replace(/([.!?])\s+(?=[A-ZÆØÅ])/g, '$1\u0001').split('\u0001'), lead = parts.slice(0, 2).join(' '), more = parts.slice(2).join(' ');
   // Picture + "show to players" right in the fight; without a picture, where to find one (and upload, for editors)
   const q = encodeURIComponent(m.name.replace(/\s*\(witcher\)/i, ''));
   const find = pic || m.src === 'witcher' ? '' : `<span class="f-find">${L('Find billede', 'Find a picture')}: <a href="https://www.dndbeyond.com/monsters?filter-search=${q}" target="_blank" rel="noopener noreferrer">D&amp;D Beyond ↗</a> · <a href="https://www.bing.com/images/search?q=${q}%20D%26D%205e" target="_blank" rel="noopener noreferrer">${L('Billedsøgning', 'Image search')} ↗</a></span>`;
@@ -14269,7 +14503,7 @@ function fightHTML() {
     })() : '';
     return `<li class="f-row${i === fight.turn ? ' turn' : ''}${down ? ' down' : ''}${f.pc ? ' pc' : ''}${f.hide ? ' f-hidden' : ''}">
       <input class="f-init" type="text" inputmode="numeric" value="${esc(String(f.init))}" data-fi="${i}" aria-label="${L('Initiativ', 'Initiative')}" placeholder="?">
-      <div class="f-name">${chImgOk(ch) ? `<img class="f-pic" src="${chImgOk(ch)}" alt="">` : ''}${f.k && !f.pc ? `<button type="button" class="f-peek" data-fpeek="${i}" title="${L('Vis stats', 'Show stats')}" aria-expanded="${i === fightStatIdx()}">${esc(f.name)}</button>` : `<b>${esc(f.name)}</b>`}<small>${sub}${ch && slotsOut(ch) ? ` · <span class="f-noslot">${L('ingen spell slots', 'no spell slots')}</span>` : ''}</small>${conds || buffs ? `<div class="f-conds">${conds}${buffs}</div>` : ''}${cc}${ds}</div>
+      <div class="f-name">${chImgOk(ch) ? `<img class="f-pic" src="${esc(chImgOk(ch))}" alt="">` : ''}${f.k && !f.pc ? `<button type="button" class="f-peek" data-fpeek="${i}" title="${L('Vis stats', 'Show stats')}" aria-expanded="${i === fightStatIdx()}">${esc(f.name)}</button>` : `<b>${esc(f.name)}</b>`}<small>${sub}${ch && slotsOut(ch) ? ` · <span class="f-noslot">${L('ingen spell slots', 'no spell slots')}</span>` : ''}</small>${conds || buffs ? `<div class="f-conds">${conds}${buffs}</div>` : ''}${cc}${ds}</div>
       ${hasHp ? `<div class="f-hp"><button type="button" data-fd="${i}" data-v="-1" aria-label="${L('Mindre HP', 'Less HP')}">−</button><input type="text" inputmode="numeric" value="${esc(String(hp))}" data-fh="${i}" aria-label="HP" title="${L('Skriv -7 for skade eller +5 for heling', 'Type -7 for damage or +5 for healing')}"><span>/ ${esc(String(max))}</span><button type="button" data-fd="${i}" data-v="1" aria-label="${L('Mere HP', 'More HP')}">+</button>${pct != null ? `<span class="f-bar${band}" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}</div>` : '<span></span>'}
       <div class="f-side">
         ${f.pc ? '' : `<button type="button" class="btn small f-hide" data-fhide="${i}" aria-pressed="${!!f.hide}" title="${L('Skjulte monstre kan spillerne ikke se på deres telefon', 'Players cannot see hidden monsters on their phones')}">${f.hide ? '🙈 ' + L('Skjult', 'Hidden') : '👁 ' + L('Synlig', 'Visible')}</button>`}
@@ -14771,6 +15005,28 @@ function rebuild(key, quiet) {
 }
 
 let hbDb = null, hbCanEdit = false;
+// Homebrew comes from the shared database, which other devices can write to. Keep only the fields the form makes,
+// each as the right kind (text, number, list), so a broken or made-up entry can't stop a list or put code into the page.
+const hbStr = v => typeof v === 'string' ? v.slice(0, 20000) : '';
+const hbNum = (v, d, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const hbEntries = v => Array.isArray(v) ? v.filter(e => e && typeof e === 'object').slice(0, 60).map(e => ({ n: hbStr(e.n), d: hbStr(e.d) })) : [];
+function hbClean(view, r) {
+  if (!r || typeof r !== 'object' || typeof r.name !== 'string' || !r.name.trim()) return null;
+  const name = r.name.trim().slice(0, 200);
+  if (view === 'genstande') return { name, type: hbStr(r.type), rarity: hbStr(r.rarity), attune: hbStr(r.attune), desc: hbStr(r.desc) };
+  if (view === 'spells') return { name, lvl: Math.round(hbNum(r.lvl, 0, 0, 9)), school: hbStr(r.school),
+    classes: Array.isArray(r.classes) ? r.classes.filter(c => CORE_CLASSES.includes(c)) : [],
+    time: hbStr(r.time), range: hbStr(r.range), comp: hbStr(r.comp), dur: hbStr(r.dur), conc: r.conc === true, ritual: r.ritual === true,
+    desc: hbStr(r.desc), higher: hbStr(r.higher) };
+  if (view !== 'monstre') return null;
+  const cr = CR_XP[r.cr] !== undefined ? Number(r.cr) : 0;
+  const abil = [0, 1, 2, 3, 4, 5].map(i => Math.round(hbNum(Array.isArray(r.abil) ? r.abil[i] : 10, 10, 1, 30)));
+  const out = { name, cr, xp: CR_XP[cr] || 0, ac: Math.round(hbNum(r.ac, 10, 1, 40)), hp: Math.round(hbNum(r.hp, 1, 1, 9999)), abil };
+  ['size', 'type', 'sub', 'align', 'acNote', 'hd', 'speed', 'saves', 'skills', 'vuln', 'res', 'imm', 'cimm', 'senses', 'langs', 'legDesc', 'lore']
+    .forEach(k => { out[k] = hbStr(r[k]); });
+  ['traits', 'actions', 'bonus', 'reactions', 'legendary'].forEach(k => { out[k] = hbEntries(r[k]); });
+  return out;
+}
 (async () => {
   if (!window.claude || !claude.use) return;
   const [db, user] = await Promise.all([claude.use('db').catch(() => null), claude.use('user').catch(() => null)]);
@@ -14782,12 +15038,12 @@ let hbDb = null, hbCanEdit = false;
   db.collection('homebrew').onSnapshot(snap => {
     const next = { genstande: [], spells: [], monstre: [] };
     snap.docs.forEach(d => {
-      const v = d.data();
-      if (v && next[v.view] && v.rec && v.rec.name) next[v.view].push({ ...v.rec, src: 'egen', _doc: d.id });
+      const v = d.data(), rec = v && HB_VIEWS.includes(v.view) ? hbClean(v.view, v.rec) : null;
+      if (rec) next[v.view].push({ ...rec, src: 'egen', _doc: d.id });
     });
     const changed = HB_VIEWS.filter(k => JSON.stringify(next[k]) !== JSON.stringify(homebrew[k]));
     homebrew = next;
-    changed.forEach(rebuild);
+    changed.forEach(k => rebuild(k));   // not forEach(rebuild): that would pass the place in the list as "quiet"
   }, () => {});
 })();
 function syncHbButton() {
@@ -14995,8 +15251,8 @@ async function saveForm(e) {
     if (formDoc) await hbDb.doc('homebrew/' + formDoc).set(body); else await hbDb.collection('homebrew').add(body);
     closeForm();
   } catch (err) {
-    msg.textContent = err && err.code === 'invalid_argument'
-      ? L('Du har ikke lov til at gemme her. Kun ejeren af siden kan tilføje homebrew.', 'You are not allowed to save here. Only the page owner can add homebrew.')
+    msg.textContent = err && (err.code === 'invalid_argument' || err.code === 'not_granted')   // claude.ai / the online table
+      ? L('Du har ikke lov til at gemme her. Kun ejeren af siden (GM\'en) kan tilføje homebrew.', 'You are not allowed to save here. Only the page owner (the GM) can add homebrew.')
       : err && err.code === 'quota_exceeded'
         ? L('Der er ikke plads til mere homebrew. Slet noget, du ikke bruger.', 'There is no room for more homebrew. Delete something you no longer use.')
         : L('Kunne ikke gemme. Tjek din forbindelse og prøv igen.', 'Could not save. Check your connection and try again.');
@@ -15638,6 +15894,7 @@ show(location.hash.slice(1));
 setTimeout(prefetchAll, 2500);
 samplePromise.then(() => { if (sampleOff && lang === 'da') document.querySelectorAll('.desc-wrap').forEach(el => { const it = data[current]?.[Number(el.dataset.vid)]; if (it) el.innerHTML = descInner(it, el.dataset.kind); }); });
 </script>
+
 
 
 

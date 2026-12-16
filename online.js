@@ -10,18 +10,27 @@
   table.urls = [location.origin + location.pathname];
 
   // GM: the GM opens the site once with the secret GM link (…#gm=<key>). This browser keeps a hash of the key, never the key.
+  // The database must also know the device as the GM (app/firestore.rules): the link saves the device's id as gm/<id>,
+  // together with the key, which the rules check against the same hash. Only that device can read its own gm/<id>.
   const GM_KEY = 'skattekammeret-gm';
   let mine = null;
   try { mine = localStorage.getItem(GM_KEY); } catch (e) {}
   table.gm = !!(cfg.gmHash && mine === cfg.gmHash);
+  let gmSave = null;   // set further down, once Firebase is there
   const m = /^#gm=([\w-]{16,80})$/.exec(location.hash);
   if (m) {
     history.replaceState(null, '', location.pathname + location.search);   // keep the key out of the address bar
     if (window.crypto && crypto.subtle) {
-      crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1])).then(buf => {
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1])).then(async buf => {
         const h = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
         if (h !== cfg.gmHash) return;
         try { localStorage.setItem(GM_KEY, h); } catch (e) {}
+        // Save the device as the GM before a reload (waiting at most 10 seconds for the database)
+        if (gmSave) {
+          const ok = await Promise.race([gmSave(m[1]).then(() => true, e => { console.warn('Skattekammeret: could not save this device as the GM', e); return false; }),
+            new Promise(r => setTimeout(() => r(false), 10000))]);
+          if (ok && table.gmLink) { table.gmLink = false; window.dispatchEvent(new Event('sk-online-gm')); }
+        }
         if (!table.gm) location.reload();
       }).catch(() => {});
     }
@@ -46,6 +55,24 @@
       auth.signInAnonymously().catch(e => { console.error('Skattekammeret: sign-in failed. Is Anonymous sign-in turned on in Firebase?', e); resolve(null); });
     });
   });
+  // The GM link: save this device as the GM in the database
+  gmSave = async key => {
+    const u = await signedIn;
+    if (!u) throw new Error('not signed in');
+    await fs.doc('gm/' + u.uid).set({ k: key, t: Date.now() });
+  };
+  // A browser with the GM mark: check that the database knows this device as the GM. If it doesn't, the page asks
+  // the GM to open the GM link once (table.gmLink).
+  if (table.gm && !m) {
+    signedIn.then(async u => {
+      if (!u) return;
+      const s = await fs.doc('gm/' + u.uid).get();
+      if (s.exists) return;
+      table.gmLink = true;
+      console.warn('Skattekammeret: this browser has the GM mark, but the database does not know it as the GM. Open the GM link once.');
+      window.dispatchEvent(new Event('sk-online-gm'));
+    }).catch(() => {});
+  }
   // Firebase's error codes, in the words the page knows
   const fail = e => {
     if (e && typeof e.code === 'string' && /^[a-z_]+$/.test(e.code)) return e;   // already one of ours
@@ -108,6 +135,8 @@
   const mkCol = path => ({
     path,
     doc: id => mkDoc(path + '/' + (id || newId())),
+    // A new document with a made-up id (the page uses it for new homebrew)
+    add: async data => { const d = mkDoc(path + '/' + newId()); await d.set(data); return d; },
     get: () => call(async () => wrapCol(await ref('col', path).get())),
     onSnapshot: listen('col', path, wrapCol)
   });
