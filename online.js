@@ -46,13 +46,25 @@
   } catch (e) { console.error(e); return; }
 
   // Every device signs in by itself, with no name or password (anonymous sign-in). The id stays in this browser.
+  // With no connection (a phone with no signal the first time), sign-in tries again when the device is back online
+  // or after a while, and the page starts sharing then. Before, the page stayed "this device only" until a reload.
   const signedIn = new Promise(resolve => {
-    let asked = false;
+    let asked = false, wait = 0;
+    const retryable = e => /network-request-failed|internal-error|too-many-requests|timeout/.test(String((e && e.code) || ''));
+    const tryIn = () => auth.signInAnonymously().catch(e => {
+      if (!retryable(e)) { console.error('Skattekammeret: sign-in failed. Is Anonymous sign-in turned on in Firebase?', e); resolve(null); return; }
+      console.warn('Skattekammeret: could not sign in yet (no connection?). Trying again soon.', e);
+      wait = Math.min(60000, (wait || 5000) * 2);
+      let tm = 0;
+      const again = () => { window.removeEventListener('online', again); clearTimeout(tm); tryIn(); };
+      tm = setTimeout(again, wait);
+      window.addEventListener('online', again);
+    });
     auth.onAuthStateChanged(u => {
       if (u) { resolve(u); return; }
       if (asked) return;
       asked = true;
-      auth.signInAnonymously().catch(e => { console.error('Skattekammeret: sign-in failed. Is Anonymous sign-in turned on in Firebase?', e); resolve(null); });
+      tryIn();
     });
   });
   // The GM link: save this device as the GM in the database
