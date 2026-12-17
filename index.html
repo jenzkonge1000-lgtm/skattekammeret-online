@@ -1939,6 +1939,10 @@ details.xp-box[open] > summary { margin-bottom: .6rem; }
 kbd { font: .85rem/1 ui-monospace, Consolas, monospace; padding: .2rem .45rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); color: var(--ink); }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 1.2rem); transform: translateX(-50%); z-index: 960; max-width: min(30rem, calc(100% - 2rem)); background: var(--ink); color: var(--surface); padding: .55rem 1rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: .95rem; animation: fade .15s ease both; }
 .toast[hidden] { display: none !important; }
+.sk-upd { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + .6rem); transform: translateX(-50%); z-index: 970; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: center;
+  width: min(34rem, calc(100% - 1.5rem)); box-sizing: border-box; padding: .55rem .8rem; border-radius: 10px; border: 1px solid rgba(217, 180, 90, .6); background: var(--panel); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.sk-upd > span { flex: 1 1 12rem; }
+.sk-upd-x { background: none; border: 0; color: inherit; font-size: 1.3rem; line-height: 1; padding: 0 .2rem; cursor: pointer; }
 .feat-ddb { border-left: 3px solid var(--accent); padding: .45rem .7rem; background: var(--panel); border-radius: 4px; }
 
 /* ================= Layouts: Klassisk (default), Witcher 3, Pergament, Sidepanel, Kompakt ================= */
@@ -16422,6 +16426,42 @@ function roll() {
   })();
 }
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The online table (GitHub Pages): browsers keep the page up to 10 minutes and a tab can stay open for hours, so the GM and the
+// players could play on an old version. Now and then the page fetches itself again and compares its own script with the
+// one on the site; when they differ, a bar offers the new version. Only on the online site (claude.ai updates by itself).
+const skFp = doc => { let h = 5381, n = 0;
+  doc.querySelectorAll('script:not([src])').forEach(s => { const t = s.textContent; if (t.length < 20000) return; n += t.length; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; });
+  return n + ':' + h; };
+let skUpdMine = '', skUpdLast = 0, skUpdShown = false;
+async function skUpdCheck(force) {
+  if (!window.__ONLINE_CFG || skUpdShown || (!force && Date.now() - skUpdLast < 60000) || navigator.onLine === false) return;
+  skUpdLast = Date.now();
+  try {
+    if (!skUpdMine) skUpdMine = skFp(document);
+    const r = await fetch(location.pathname, { cache: 'reload' });   // 'reload' also puts the new page in the browser's cache, so the reload below gets it
+    if (!r.ok) return;
+    const fp = skFp(new DOMParser().parseFromString(await r.text(), 'text/html'));
+    if (fp.startsWith('0:') || fp === skUpdMine) return;
+    skUpdShown = true;
+    const bar = document.createElement('div');
+    bar.className = 'sk-upd'; bar.setAttribute('role', 'status');
+    bar.innerHTML = `<span>✨ ${L('Der er kommet en ny version af Skattekammeret.', 'A new version of Skattekammeret is out.')}</span><button type="button" class="btn small primary" data-sk-upd="go">${L('Hent den nu', 'Get it now')}</button><button type="button" class="sk-upd-x" data-sk-upd="later" aria-label="${L('Senere', 'Later')}">×</button>`;
+    document.body.appendChild(bar);
+  } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sk-upd]');
+  if (!b) return;
+  if (b.dataset.skUpd === 'go') { location.reload(); return; }
+  b.closest('.sk-upd')?.remove();   // later: asked again in 15 minutes
+  setTimeout(() => { skUpdShown = false; skUpdCheck(true); }, 15 * 60000);
+});
+if (window.__ONLINE_CFG) {
+  setTimeout(() => skUpdCheck(true), 20000);
+  setInterval(() => skUpdCheck(), 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') skUpdCheck(); });   // the phone is picked up again
+}
+
 let moreOpen = !matchMedia('(max-width: 760px)').matches;
 
 /* ---------- Witcher pack and homebrew ---------- */
