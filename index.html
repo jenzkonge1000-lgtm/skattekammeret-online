@@ -646,6 +646,15 @@ details.cond-orig .desc { margin-top: .4rem; }
 .loot-chance { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .9rem; margin: 0 0 .3rem; }
 .loot-chance select { width: auto; }
 .loot-fit { color: var(--r-uncommon); font-weight: 700; }
+.loot-for { font-size: .85rem; margin: .15rem 0 .1rem; }
+.loot-items > li { margin-bottom: .45rem; }
+.loot-ideas { margin: .5rem 0; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .7rem; background: var(--surface); }
+.loot-ideas > summary { cursor: pointer; font-weight: 700; }
+.loot-idea-list { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.loot-idea-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; }
+.loot-idea ul { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
+.loot-idea-btns { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; vertical-align: middle; }
+.loot-wheel .lw-note { margin: 0; text-align: center; }
 .loot-wheel { display: grid; gap: .6rem; justify-items: center; margin: .6rem 0; padding: .9rem; border: 1px solid rgba(217, 180, 90, .4); border-radius: 10px; background: radial-gradient(circle at 50% 38%, rgba(217, 180, 90, .14), transparent 62%), var(--panel); }
 .loot-wheel svg { width: min(340px, 82vw); height: auto; overflow: visible; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .55)); }
 .loot-wheel .lw-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; width: 100%; }
@@ -15037,9 +15046,11 @@ function lootFits(mons, gearList) {
   return it => { const n = String(it.name).toLowerCase(), ty = String(it.type || it.cat || '');
     return names.some(w => n.includes(w)) || (caster && /wand|staff|rod|scroll|ring/i.test(ty)); };
 }
-function lootOneItem(pool, maxCr, fits) {
-  const rk = pickRarity(maxCr); let choices = pool.filter(it => it.rk === rk);
-  if (choices.length < 3) choices = pool.filter(it => it.rk === 'uncommon');   // the 2024 rules have almost no common items
+function lootOneItem(pool, maxCr, fits, cap = lootCap()) {
+  let rk = pickRarity(maxCr);
+  if (RANK[rk] > RANK[cap]) rk = cap;   // never above the highest rarity (the party's level, or the GM's choice)
+  let choices = pool.filter(it => it.rk === rk);
+  if (choices.length < 3) choices = pool.filter(it => it.rk === (RANK[cap] >= RANK.uncommon ? 'uncommon' : 'common'));   // the 2024 rules have almost no common items
   const fit = fits ? choices.filter(fits) : [];
   if (fit.length && rollD(100) <= 70) choices = fit;
   return pickRandom(choices);
@@ -15059,13 +15070,119 @@ function lootRollItems(pool, maxCr, rich, lair, fits) {
   return items;
 }
 const lootWho = () => CH.chars.filter(inTeam);
+// ---------- Loot that fits the players: the highest rarity (from the party's level, or the GM's choice), who each item
+// fits (the same test as "Gaver til dit hold"), and a few ideas for each player that the GM can give or add to the loot ----------
+let lootMax = 'auto';
+try { lootMax = localStorage.getItem('sk-loot-max') || 'auto'; } catch (e) {}
+const LOOT_MAXES = ['auto', 'common', 'uncommon', 'rare', 'very rare', 'legendary'];
+const lootPartyLvl = () => { const t = lootWho(); return t.length ? Math.max(1, Math.round(t.reduce((s, c) => s + chLevel(c), 0) / t.length)) : 0; };
+// Auto: the usual rule of thumb for the party's level (1–4 uncommon, 5–10 rare, 11–16 very rare, 17+ legendary).
+// Before, only the monsters' CR counted, so a level 1 party could find a rare item.
+const lootCap = () => LOOT_MAXES.includes(lootMax) && lootMax !== 'auto' ? lootMax : lootPartyLvl() ? GIFT_TIER(lootPartyLvl())[1] : 'legendary';
+// Who in the party an item fits, best first: [[character, [score, why]], ...]
+const lootFitWho = it => lootWho().map(c => [c, giftFit(c, it)]).filter(([, f]) => f[0] > 0).sort((a, b) => b[1][0] - a[1][0]);
+function lootForHTML(it) {
+  const team = lootWho(), f = lootFitWho(it);
+  if (!team.length) return '';
+  const all = f.length === team.length && new Set(f.map(([, x]) => x[1])).size === 1;
+  const who = !f.length ? L('passer ikke rigtig til nogen på holdet', 'does not really fit anyone in the party')
+    : all ? `${L('alle på holdet', 'everyone in the party')} <span class="muted">(${esc(f[0][1][1])})</span>`
+    : f.map(([c, x], i) => `${i ? '' : '<b>'}${esc(c.name || '?')}${i ? '' : '</b>'} <span class="muted">(${esc(x[1])})</span>`).join(', ');
+  return `<div class="loot-for">👤 ${L('Passer til', 'Fits')}: ${who}</div>`;
+}
+// A new wheel for an item: those it does not fit start off the wheel (when it fits someone); a tap on a name takes them in
+function lootWheelFor(name, gm) {
+  const it = (data.genstande || []).find(x => x.name === name), fitIds = it ? lootFitWho(it).map(([c]) => c.id) : [];
+  return { item: name, angle: 0, gm: !!gm, skip: new Set(fitIds.length ? lootWho().filter(c => !fitIds.includes(c.id)).map(c => c.id) : []) };
+}
+// On the wheel: everyone who is not switched off, and for this item only those it fits (the GM can tap others in)
+const lootIn = c => !lootOff.has(c.id) && !(lootWheel && lootWheel.skip && lootWheel.skip.has(c.id));
+// When the items are rolled again, what was given of the old ones is forgotten (the gear that was given stays given)
+function lootForgetItems() {
+  if (!lastLoot) return;
+  lastLoot.given = {};
+  const g = lootDone().given; Object.keys(g).forEach(k => { if (k.startsWith('m|')) delete g[k]; });
+  lootIdeas = null;
+}
+// Ideas for each player: up to 3 items of different kinds that fit the character's class, level and gear, never above the highest rarity.
+// No cursed items and no Potion of Poison: they are fine as loot, but not as a gift that "fits" a player.
+const lootBad = it => /\bcurse[._*]|(?:is|also|this|the) cursed\b|\bcursed (?:armou?r|item|weapon)\b/.test(it.searchDesc || '') || /potion of poison/i.test(it.name);
+let lootIdeas = null, lootIdeasOpen = true;
+try { lootIdeasOpen = localStorage.getItem('sk-loot-ideas-open') !== '0'; } catch (e) {}
+const lootIdeaPool = () => data.genstande ? onePerName(data.genstande.filter(it => (lootSrc !== '2024' || it.src === 'srd52') && RANK[it.rk] != null && RANK[it.rk] <= RANK.legendary
+  && !lootBad(it) && (gift.mood === 'all' || !GIFT_OFF.test(it.name)))) : null;
+function lootIdeaRoll(c, pool, taken) {
+  const cap = lootCap();
+  let tier = GIFT_TIER(chLevel(c)).filter(k => RANK[k] <= RANK[cap]);
+  if (!tier.length) tier = [cap];
+  const cands = pool.filter(it => tier.includes(it.rk) && !taken.has(it.search)).map(it => { const [w, why] = giftFit(c, it); return { it, w, why }; }).filter(x => x.w > 0);
+  const out = [], kinds = new Set();
+  while (out.length < 3 && cands.length) {
+    // Weighted: a good fit comes more often, but the ideas still change each time
+    const sum = cands.reduce((t, x) => t + x.w * x.w, 0);
+    let r = Math.random() * sum, k = 0;
+    while (k < cands.length - 1 && (r -= cands[k].w * cands[k].w) > 0) k++;
+    const p = cands.splice(k, 1)[0];
+    if (kinds.has(p.it.cat) && cands.some(x => !kinds.has(x.it.cat))) continue;   // three different kinds, when there are
+    kinds.add(p.it.cat); taken.add(p.it.search);
+    out.push({ name: p.it.name, why: p.why });
+  }
+  return out;
+}
+function lootIdeasRoll(only) {
+  const pool = lootIdeaPool(), team = lootWho(), taken = new Set();
+  if (!pool) return;
+  if (!lootIdeas || !only) lootIdeas = {};
+  team.forEach(c => { if (only && only !== c.id) (lootIdeas[c.id] || []).forEach(p => taken.add(p.name.toLowerCase())); });
+  team.forEach(c => { if (!only || only === c.id) lootIdeas[c.id] = lootIdeaRoll(c, pool, taken); });
+}
+function lootIdeasHTML(T) {
+  const team = lootWho();
+  if (!team.length || !data.genstande) return '';
+  if (!lootIdeas || team.some(c => !lootIdeas[c.id])) lootIdeasRoll();
+  const byName = new Map((lootIdeaPool() || []).map(it => [it.name, it]));
+  const given = n => (T.given && T.given[n]) || lootDone().given[lootKey('m', n)];
+  const row = c => {
+    const ideas = (lootIdeas && lootIdeas[c.id]) || [];
+    const li = p => {
+      const it = byName.get(p.name), to = given(p.name), inLoot = T.items.some(x => x.name === p.name);
+      return `<li><button type="button" class="linkbtn" data-loot-item="${esc(p.name)}">${esc(p.name)}</button> <span class="muted">(${esc(it ? rarityText(it.rarity) : '')} · ${esc(p.why)})</span>
+        ${to ? `<span class="loot-given">✓ ${esc(to)}</span>`
+          : `<span class="loot-idea-btns"><button type="button" class="btn small" data-loot-idea-give="${esc(c.id)}" data-name="${esc(p.name)}">🎁 ${L(`Giv til ${esc(c.name || '?')}`, `Give to ${esc(c.name || '?')}`)}</button>${inLoot ? ` <small class="loot-fit">✓ ${L('i loot', 'in the loot')}</small>` : ` <button type="button" class="btn small" data-loot-idea-add="${esc(p.name)}">+ ${L('Læg i loot', 'Add to the loot')}</button>`}</span>`}</li>`;
+    };
+    return `<li class="loot-idea"><div class="loot-idea-head"><b>${esc(c.name || '?')}</b> <small class="muted">${esc(c.cls || '')} ${L('level', 'level')} ${chLevel(c)}</small>
+      <button type="button" class="linkbtn small" data-loot-idea-re="${esc(c.id)}">↻ ${L('Andre', 'Others')}</button></div>
+      ${ideas.length ? `<ul>${ideas.map(li).join('')}</ul>` : `<p class="muted small">${L('Intet, der passer, i den sjældenhed.', 'Nothing that fits at this rarity.')}</p>`}</li>`;
+  };
+  return `<details class="loot-ideas"${lootIdeasOpen ? ' open' : ''}><summary>👀 ${L('Hvad passer til hver spiller?', 'What fits each player?')}</summary>
+    <p class="muted small">${L(`Ideer efter klasse, level og udstyr, højst ${esc(giftRarity(lootCap()))}. Giv en direkte, eller læg den i loot og spin om den.`, `Ideas by class, level and gear, at most ${esc(giftRarity(lootCap()))}. Give one directly, or add it to the loot and spin for it.`)}</p>
+    <ul class="loot-idea-list">${team.map(row).join('')}</ul></details>`;
+}
+function lootIdeaClick(t) {
+  const T = lastLoot, b = t.closest('[data-loot-idea-re], [data-loot-idea-give], [data-loot-idea-add]');
+  if (!b || !T) return false;
+  const repaint = () => { const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); };
+  if (b.dataset.lootIdeaRe !== undefined) { lootIdeasRoll(b.dataset.lootIdeaRe); repaint(); return true; }
+  const name = b.dataset.name || b.dataset.lootIdeaAdd, it = (lootIdeaPool() || []).find(x => x.name === name);
+  if (!it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); return true; }
+  if (b.dataset.lootIdeaAdd !== undefined) { if (!T.items.some(x => x.name === name)) T.items.push(it); repaint(); return true; }
+  const c = chById(b.dataset.lootIdeaGive);
+  if (!c) return true;
+  invAdd(c, invFromRow('m', it, name), 1, 'pack');
+  chSave('char-' + c.id);
+  (T.given ||= {})[name] = c.name; lootDone().given[lootKey('m', name)] = c.name;
+  repaint();
+  toast(L(`${name} er lagt i ${c.name}s rygsæk`, `${name} put in ${c.name}'s backpack`));
+  return true;
+}
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.loot-ideas')) { lootIdeasOpen = e.target.open; try { localStorage.setItem('sk-loot-ideas-open', lootIdeasOpen ? '1' : '0'); } catch (err) {} } }, true);
 // The wheel: wood and gold like an old tavern game, deep fantasy colours, names that read from the hub outwards
 const WHEEL_COL = ['#9b2c2c', '#2f6b45', '#2b4f86', '#6a3d8f', '#a8742a', '#2b7272', '#8a3b5c', '#4f6b2a'];
 const wheelCol = (i, n) => WHEEL_COL[(n > 1 && i === n - 1 && i % WHEEL_COL.length === 0) ? 3 : i % WHEEL_COL.length];
 function lootWheelHTML(where) {
   const W = lootWheel, T = lastLoot;
   if (!W || (W.gm ? where !== 'gm' : !T || where === 'gm')) return '';   // the GM tools' magic loot has its own wheel box
-  const all = lootWho(), on = all.filter(c => !lootOff.has(c.id)), n = on.length, seg = 360 / Math.max(1, n);
+  const all = lootWho(), on = all.filter(lootIn), n = on.length, seg = 360 / Math.max(1, n);
   const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; };
   const short = s => { s = String(s || '?'); return s.length > 12 ? s.slice(0, 11) + '…' : s; };
   const fs = n <= 4 ? 12 : n <= 6 ? 10.5 : n <= 9 ? 9 : 7.5;
@@ -15099,6 +15216,7 @@ function lootWheelHTML(where) {
     </svg>
     <div class="chips" role="group" aria-label="${L('Hvem er med?', 'Who is in?')}">${all.map(c => { const k = on.indexOf(c);
       return `<button type="button" class="chip lw-chip" data-lw-who="${esc(c.id)}" aria-pressed="${k >= 0}"${W.spinning ? ' disabled' : ''}><span class="lw-dot" style="background:${k >= 0 ? wheelCol(k, n) : 'transparent'}"></span>${esc(c.name || '?')}</button>`; }).join('')}</div>
+    ${W.skip && W.skip.size ? `<p class="muted small lw-note">${L('Dem, den ikke passer til, starter uden for hjulet. Tryk på et navn for at tage dem med.', 'Those it does not fit start off the wheel. Tap a name to add them.')}</p>` : ''}
     <p class="lw-res${win ? ' lw-pop' : ''}" aria-live="polite">${win ? `🎉 ${L(`<b>${esc(win.name)}</b> får ${esc(W.item)}!`, `<b>${esc(win.name)}</b> gets ${esc(W.item)}!`)}` : n ? (W.spinning ? L('Hjulet drejer…', 'Spinning…') : L('Tryk på navnene for at slå spillere til og fra.', 'Tap the names to switch players on and off.')) : L('Slå mindst én spiller til.', 'Switch at least one player on.')}</p>
     <div class="sh-row">${win ? `<button type="button" class="btn primary" data-lw-give>${L(`Giv den til ${esc(win.name)}`, `Give it to ${esc(win.name)}`)}</button>` : ''}
       <button type="button" class="btn${win ? '' : ' primary'}" data-lw-spin${!n || W.spinning ? ' disabled' : ''}>🎡 ${win ? L('Spin igen', 'Spin again') : L('Spin hjulet', 'Spin the wheel')}</button></div>
@@ -15108,7 +15226,7 @@ const lootWheelPaint = () => { const b = $('lootWheelBox'), g = $('gmLootWheelBo
 // The spin: about five turns in five seconds, slowing down at the end, and the pointer clicks each time a peg passes.
 // It always spins (the player asked for it), even when the computer has "fewer animations" on.
 function lootSpin() {
-  const W = lootWheel, on = lootWho().filter(c => !lootOff.has(c.id));
+  const W = lootWheel, on = lootWho().filter(lootIn);
   if (!W || W.spinning || !on.length) return;
   const seg = 360 / on.length, w = Math.floor(Math.random() * on.length), mid = w * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.7;
   const cur = W.angle || 0, target = cur + 360 * 5 + ((((-mid - cur) % 360) + 360) % 360);
@@ -15133,12 +15251,12 @@ function lootSpin() {
 }
 function lootWheelClick(t) {
   const o = t.closest('[data-lw-open]');
-  if (o) { lootWheel = { item: o.dataset.lwOpen, angle: 0 }; lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return true; }
+  if (o) { lootWheel = lootWheelFor(o.dataset.lwOpen); lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return true; }
   if (!lootWheel) return false;
   if (t.closest('[data-lw-close]')) { lootWheel = null; lootWheelPaint(); return true; }
   if (t.closest('[data-lw-spin]')) { lootSpin(); return true; }
   const w = t.closest('[data-lw-who]');
-  if (w) { const id = w.dataset.lwWho; if (lootOff.has(id)) lootOff.delete(id); else lootOff.add(id); try { localStorage.setItem('sk-loot-off', JSON.stringify([...lootOff])); } catch (e) {} lootWheel.winner = null; lootWheelPaint(); return true; }
+  if (w) { const id = w.dataset.lwWho, sk = lootWheel.skip; if (sk && sk.has(id)) { sk.delete(id); lootOff.delete(id); } else if (lootOff.has(id)) lootOff.delete(id); else lootOff.add(id); try { localStorage.setItem('sk-loot-off', JSON.stringify([...lootOff])); } catch (e) {} lootWheel.winner = null; lootWheelPaint(); return true; }
   if (t.closest('[data-lw-give]')) {
     const c = chById(lootWheel.winner), name = lootWheel.item, it = (data.genstande || []).find(x => x.name === name);
     if (!c || !it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); return true; }
@@ -15187,7 +15305,7 @@ function rollLoot() {
   const fits = lootFits(mons, gearList), itemCr = maxCr || Math.max(0, ...mons.map(m => m.cr));
   const reItems = () => lootRollItems(pool, itemCr, rich.length > 0, lair, fits);   // again when the GM changes the chance
   const items = reItems();
-  lootWheel = null;
+  lootWheel = null; lootIdeas = null;
   const place = lootPlaceFinds(maxCr, mons), placeGold = place.reduce((s, f) => s + n0(f.gp), 0);
   gold += placeGold;
   lastLoot = { place, placeGold, gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, reItems, fits, given: {}, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
@@ -15201,7 +15319,7 @@ function lootHTML() {
   const gearLink = nm => `<button type="button" class="linkbtn" data-loot-gear="${esc(nm)}" title="${L('Se i Udstyr', 'See in Equipment')}">${esc(nm)}</button>`;
   const gear = gearRows.map(g => `<li><b>${g.n} × ${gearLink(g.name)}</b>${lootWear ? ` <span class="gear-state ${g.state}">${GEAR_STATE[g.state]()}</span>` : ''}${lootGiveHTML('u', g.name, g.n, lootWear ? g.state : '')}</li>`).join('')
     + (T.ammo || []).map(a => `<li><b>${a.n} × ${gearLink(a.name)}</b> <span class="muted">(${L('kan samles op', 'can be picked up')})</span></li>`).join('');
-  const items = T.items.map(it => `<li><button type="button" class="linkbtn" data-loot-item="${esc(it.name)}">${esc(it.name)}</button> <span class="muted">(${esc(rarityText(it.rarity))})</span>${T.fits && T.fits(it) ? ` <small class="loot-fit">⚔ ${L('passer til kampen', 'fits the fight')}</small>` : ''}${T.given && T.given[it.name] ? ` <span class="loot-given">✓ ${esc(T.given[it.name])}</span>` : `${lootWho().length ? ` <button type="button" class="btn small primary" data-lw-open="${esc(it.name)}">🎡 ${L('Spin om den', 'Spin for it')}</button>` : ''}${lootGiveHTML('m', it.name, 1)}`}</li>`).join('');
+  const items = T.items.map(it => `<li><button type="button" class="linkbtn" data-loot-item="${esc(it.name)}">${esc(it.name)}</button> <span class="muted">(${esc(rarityText(it.rarity))})</span>${T.fits && T.fits(it) ? ` <small class="loot-fit">⚔ ${L('passer til kampen', 'fits the fight')}</small>` : ''}${T.given && T.given[it.name] ? ` <span class="loot-given">✓ ${esc(T.given[it.name])}</span>` : `${lootWho().length ? ` <button type="button" class="btn small primary" data-lw-open="${esc(it.name)}">🎡 ${L('Spin om den', 'Spin for it')}</button>` : ''}${lootGiveHTML('m', it.name, 1)}`}${lootForHTML(it)}</li>`).join('');
   return `<div class="loot">
     <div class="loot-head"><h3>🎁 ${L('Loot', 'Loot')}</h3><button type="button" class="btn small" id="lootRoll2">${L('Slå igen', 'Roll again')}</button></div>
     <div class="chips loot-src" role="group" aria-label="${L('Hvor kommer loot fra?', 'Where does the loot come from?')}">
@@ -15219,7 +15337,9 @@ function lootHTML() {
     ${parts ? `<h4>${L('Monsterdele', 'Monster parts')}</h4><ul>${parts}</ul>` : ''}
     <h4>${L('Magisk genstand', 'Magic item')}</h4>
     <label class="loot-chance">${L('Chance for en magisk genstand', 'Chance of a magic item')} <select id="lootChance">${LOOT_CHANCES.map(k => `<option value="${k}"${lootChance === k ? ' selected' : ''}>${k === 'auto' ? L('Auto (efter monstrenes CR)', 'Auto (from the monsters\' CR)') : k === '100' ? L('100 % (altid mindst én)', '100 % (always at least one)') : k + ' %'}</option>`).join('')}</select></label>
-    ${items ? `<ul>${items}</ul>` : `<p class="muted">${T.noItems ? L('Genstandene er ikke hentet endnu. Tryk Slå igen om et øjeblik.', 'The items have not loaded yet. Press Roll again in a moment.') : L('Ingen denne gang.', 'None this time.')}</p>`}
+    <label class="loot-chance">${L('Højeste sjældenhed', 'Highest rarity')} <select id="lootMax">${LOOT_MAXES.map(k => `<option value="${k}"${lootMax === k ? ' selected' : ''}>${k === 'auto' ? (lootPartyLvl() ? L(`Auto (holdet er level ${lootPartyLvl()}: højst ${giftRarity(lootCap())})`, `Auto (the party is level ${lootPartyLvl()}: at most ${giftRarity(lootCap())})`) : L('Auto (efter holdets level)', 'Auto (from the party\'s level)')) : esc(giftRarity(k))}</option>`).join('')}</select></label>
+    ${items ? `<ul class="loot-items">${items}</ul>` : `<p class="muted">${T.noItems ? L('Genstandene er ikke hentet endnu. Tryk Slå igen om et øjeblik.', 'The items have not loaded yet. Press Roll again in a moment.') : L('Ingen denne gang.', 'None this time.')}</p>`}
+    ${lootIdeasHTML(T)}
     <div id="lootWheelBox">${lootWheelHTML()}</div>
     <p class="muted small">${L('Monsterdele kan sælges eller bruges til witcher-olier og -drikke. Guld og genstande er en hjælp til dig: ret gerne til, så det passer til din kampagne.', 'Monster parts can be sold or used for witcher oils and potions. Gold and items are a suggestion: adjust them to fit your campaign.')}</p>
   </div>`;
@@ -15241,7 +15361,7 @@ function gmLootRoll() {
   }
   const pool = onePerName(data.genstande.filter(it => lootSrc !== '2024' || it.src === 'srd52'));
   const lvl = S.tier === 'auto' ? gmLootLvl() : Number(S.tier) || 1, out = [];
-  for (let i = 0; i < 30 && out.length < S.n; i++) { const it = lootOneItem(pool, lvl, null); if (it && !out.some(x => x.name === it.name)) out.push(it); }
+  for (let i = 0; i < 30 && out.length < S.n; i++) { const it = lootOneItem(pool, lvl, null, 'legendary'); if (it && !out.some(x => x.name === it.name)) out.push(it); }
   S.items = out.map(it => ({ name: it.name, rarity: it.rarity, rk: it.rk }));
   S.given = {};
   if (lootWheel && lootWheel.gm) lootWheel = null;
@@ -15269,6 +15389,7 @@ function gmLootHTML() {
     const it = byName.get(x.name), to = S.given[x.name], rk = String(x.rk || x.rarity || '').toLowerCase().replace(/[^a-z]/g, '');
     return `<li class="gml-it r-${esc(rk)}">
       <p class="gml-top"><button type="button" class="linkbtn" data-gm-loot-open="${esc(x.name)}" title="${L('Se i Magiske genstande', 'See in Magic items')}">${esc(x.name)}</button> <span class="muted">(${esc(rarityText(x.rarity || ''))})</span>${to ? ` <span class="loot-given">✓ ${esc(to)}</span>` : ''}</p>
+      ${it ? lootForHTML(it) : ''}
       ${it && it.desc ? `<details class="gift-more"><summary>${esc(giftSum(it.desc))}</summary><div class="desc">${md(it.desc)}</div></details>` : ''}
       ${!to && who.length ? `<div class="sh-row"><button type="button" class="btn small primary" data-gm-loot-spin="${esc(x.name)}">🎡 ${L('Spin om den', 'Spin for it')}</button><select class="loot-give" data-gm-loot-give="${esc(x.name)}" aria-label="${L(`Giv ${esc(x.name)} til en figur`, `Give ${esc(x.name)} to a character`)}"><option value="">→ ${L('Giv til…', 'Give to…')}</option>${who.map(c => `<option value="${esc(c.id)}">${esc(c.name || '?')}</option>`).join('')}</select></div>` : ''}
     </li>`;
@@ -15292,7 +15413,7 @@ document.addEventListener('click', e => {
   if (d.gmLootRoll !== undefined) { gmLootRoll(); return; }
   if (d.gmLootSrc) { lootSrc = d.gmLootSrc; try { localStorage.setItem('sk-loot-src', lootSrc); } catch (err) {} if (gmLootSt().items.length) gmLootRoll(); else gmToolsPaint(); return; }
   if (d.gmLootOpen) { const S = state('genstande'); S.q = d.gmLootOpen; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
-  if (d.gmLootSpin) { lootWheel = { item: d.gmLootSpin, angle: 0, gm: true }; lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return; }
+  if (d.gmLootSpin) { lootWheel = lootWheelFor(d.gmLootSpin, true); lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return; }
   if (d.lwGive !== undefined) { if (lootWheel && lootWheel.gm && lootWheel.winner) gmLootGive(lootWheel.winner, lootWheel.item); return; }
   lootWheelClick(t);   // close, spin and who is in: the same as the wheel after a fight
 });
@@ -16955,6 +17076,7 @@ $('roller').addEventListener('click', e => {
   const li = t.closest('[data-loot-item]');
   if (li) { const S = state('genstande'); S.q = li.dataset.lootItem; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
   if (lootWheelClick(t)) return;
+  if (lootIdeaClick(t)) return;
   const lw = t.closest('[data-loot-where]');
   if (lw) { lootWhere = lw.dataset.lootWhere; try { localStorage.setItem('sk-loot-where', lootWhere); } catch (e) {} rollLoot(); return; }
   const ls = t.closest('[data-loot-src]');
@@ -17004,7 +17126,8 @@ $('roller').addEventListener('change', e => {
   if (e.target.id === 'rollSrc') { state(current).roll.src = e.target.value; updateRollNote(); }
   if (e.target.id === 'encLevel') { enc.level = Number(e.target.value); delete enc.levels; saveEnc(); renderEncounter(); }
   if (e.target.id === 'encSrc') { enc.src = e.target.value; saveEnc(); }
-  if (e.target.id === 'lootChance') { lootChance = e.target.value; try { localStorage.setItem('sk-loot-chance', lootChance); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lastLoot.given = {}; lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
+  if (e.target.id === 'lootChance') { lootChance = e.target.value; try { localStorage.setItem('sk-loot-chance', lootChance); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
+  if (e.target.id === 'lootMax') { lootMax = e.target.value; try { localStorage.setItem('sk-loot-max', lootMax); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
   if (e.target.id === 'lootWear') { lootWear = e.target.checked; try { localStorage.setItem('sk-loot-wear', lootWear ? '1' : '0'); } catch (err) {} const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
   if (e.target.id === 'encCr') { enc.cr = e.target.value; saveEnc(); }
   if (e.target.id === 'encDiff') { enc.diff = e.target.value; saveEnc(); }
