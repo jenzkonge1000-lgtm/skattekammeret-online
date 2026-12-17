@@ -642,6 +642,7 @@ details.cond-orig .desc { margin-top: .4rem; }
 .lore-text .pic-find { margin: .7rem 0 0; font-weight: 500; }
 .gear-state { display: inline-block; font-size: .8rem; font-weight: 700; padding: 0 .45rem; border-radius: 99px; border: 1px solid currentColor; }
 .loot-src { margin: .5rem 0 .2rem; }
+.loot-where { display: grid; gap: .3rem; margin: .4rem 0 .2rem; }
 .loot-wear { display: flex; gap: .4rem; align-items: flex-start; margin: .5rem 0 0; font-size: .88rem; cursor: pointer; } .loot-wear input { margin-top: .2rem; }
 .gear-state.fine { color: var(--r-uncommon); } .gear-state.damaged { color: var(--r-legendary); } .gear-state.broken { color: var(--r-artifact); }
 
@@ -1090,6 +1091,8 @@ footer pre.lic {
   .bar-more .tools { gap: .5rem .9rem; align-items: center; }
   .bar-more .tools .check { flex: 1 1 auto; }
   .bar-more .tools .btn { flex: 1 1 5.5rem; justify-content: center; text-align: center; white-space: nowrap; padding-inline: .4rem; }
+  /* What a button scrolls to lands under the sticky search bar, not behind it */
+  #ledger, #fightBox { scroll-margin-top: 4.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1297,10 +1300,16 @@ body:has(#diceLog:not([hidden])) .to-top { bottom: calc(env(safe-area-inset-bott
   /* Death-save dots: a bigger dot, and an invisible edge around it that also counts as a tap (44 px high) */
   .sh-dot { width: 1.6rem; height: 1.6rem; margin-left: .45rem; position: relative; }
   .sh-dot::after { content: ''; position: absolute; inset: -10px -4px; }
+  /* The sheet's dice (saves and skills were about 20 px) and the fight's HP − and +: a bit bigger, plus an invisible edge that also counts */
+  #charPage button.roll { min-width: 2.2rem; min-height: 1.9rem; position: relative; }
+  #charPage button.roll::after { content: ''; position: absolute; inset: -6px -3px; }
+  .f-hp button { width: 2.6rem; height: 2.6rem; font-size: 1.1rem; }
 }
 .list-extras { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin: .6rem 0 .2rem; }
 .fav-only .n { margin-left: .3rem; opacity: .75; font-variant-numeric: tabular-nums; }
-.fav-row { display: flex; justify-content: flex-end; margin: 0 0 -.4rem; }
+.fav-row { display: flex; justify-content: flex-end; padding: .75rem 1rem 0; }
+.fav-row + .detail { padding-top: .45rem; }
+@media (max-width: 760px) { .fav-row { padding: .6rem .8rem 0; } }
 .fav-btn { font: inherit; font-size: .88rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
 .fav-btn.on { color: #b8860b; border-color: #d4a72c; background: color-mix(in srgb, #d4a72c 12%, transparent); }
 .fav-mark { color: #d4a72c; }
@@ -2599,6 +2608,9 @@ body.ts-on { overflow: hidden; }
 /* The feat pop-up: the whole screen on a phone, a big window on a computer */
 .feat-dlg { box-sizing: border-box; width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); font: inherit; }
 .feat-dlg[open] { display: flex; flex-direction: column; }
+/* Safari before 15.4 has no <dialog>: the page sets open itself, so the closed window must hide and the open one cover the page */
+.feat-dlg:not([open]) { display: none; }
+.feat-dlg.dlg-fb { position: fixed; inset: 0; z-index: 1000; overflow: auto; }
 .feat-dlg::backdrop { background: rgba(0, 0, 0, .65); }
 .fd-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 1rem; padding-top: max(.7rem, env(safe-area-inset-top)); background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
 .fd-title { min-width: 0; }
@@ -2771,6 +2783,46 @@ body.ts-on { overflow: hidden; }
 .sp-head .spk-t { align-self: center; margin-left: 0; }
 :root[data-layout="witcher"] .sp-grp small:not(.out), :root[data-layout="witcher"] .sp-up-b { color: var(--gold); border-color: var(--gold); }
 :root[data-layout="witcher"] .sp-up-b { border-radius: 2px; }
+.gift-wrap { margin: 0 0 1rem; }
+.gift-box { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.gift-box > summary { list-style: none; display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; cursor: pointer; }
+.gift-box > summary::-webkit-details-marker { display: none; }
+.gift-box > summary::after { content: ''; margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s ease; flex: none; }
+.gift-box[open] > summary::after { transform: rotate(-135deg); }
+.gift-ico { font-size: 1.6rem; line-height: 1; }
+.gift-sum { display: grid; gap: .1rem; }
+.gift-sum b { font-family: var(--display); font-size: 1.1rem; color: var(--accent); }
+.gift-sum small { color: var(--muted); font-size: .86rem; }
+.gift-body { padding: 0 .9rem .9rem; }
+.gift-opts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .2rem 0 .4rem; }
+.gift-help { margin: .3rem 0 .7rem; }
+:root[data-layout="witcher"] .chip[aria-pressed="true"] { background: var(--k); }
+.gift-top .badge { width: 2.2rem; height: 2.2rem; font-size: 1rem; }
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .7rem; }
+.gift-ch { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; background: color-mix(in oklab, var(--bg) 40%, var(--surface)); }
+.gift-ch header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.gift-ch header b { font-size: 1.05rem; }
+.gift-ch header small { color: var(--muted); }
+.gift-tier { margin: .2rem 0 .4rem; font-size: .8rem; color: var(--muted); }
+.gift-tier span { font-weight: 700; color: var(--rc, var(--ink)); }
+.gift-ch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.gift-it { display: grid; gap: .3rem; padding: .5rem 0 0; border-top: 1px dashed var(--line); }
+.gift-top { display: flex; align-items: center; gap: .55rem; }
+.gift-top .badge { flex: none; }
+.gift-nm { display: grid; gap: .05rem; min-width: 0; }
+.gift-nm b { line-height: 1.2; }
+.gift-nm small { font-size: .78rem; color: var(--muted); }
+.gift-nm small i { font-style: normal; color: var(--ok, #3a8f4d); }
+.gift-more summary { cursor: pointer; font-size: .86rem; line-height: 1.4; }
+.gift-more .desc { font-size: .88rem; margin: .3rem 0 0; }
+.gift-give { justify-self: start; }
+.gift-it.r-uncommon .gift-nm b { color: var(--r-uncommon); }
+.gift-it.r-rare .gift-nm b { color: var(--r-rare); }
+.gift-it.r-veryrare .gift-nm b { color: var(--r-veryrare); }
+.gift-it.r-legendary .gift-nm b { color: var(--r-legendary); }
+.gift-tier .r-common { --rc: var(--r-common); } .gift-tier .r-uncommon { --rc: var(--r-uncommon); } .gift-tier .r-rare { --rc: var(--r-rare); } .gift-tier .r-veryrare { --rc: var(--r-veryrare); } .gift-tier .r-legendary { --rc: var(--r-legendary); }
+:root[data-layout="witcher"] .gift-box, :root[data-layout="witcher"] .gift-ch { border-radius: 2px; border-color: #4a4132; }
+:root[data-layout="witcher"] .gift-sum b { color: var(--gold); }
 .sh-fp-changed { margin: 0 0 .5rem; padding: .45rem .6rem; border-left: 3px solid var(--r-legendary); background: color-mix(in oklab, var(--r-legendary) 9%, transparent); font-size: .92rem; }
 .sh-feat-only .check { display: inline-flex; margin-left: .3rem; }
 </style>
@@ -2812,6 +2864,7 @@ body.ts-on { overflow: hidden; }
   <section class="panel" id="panel" aria-label="Filtre"></section>
 
   <section class="roller" id="roller" aria-label="Tilfældig"></section>
+  <section class="gift-wrap" id="giftWrap" aria-label="Gaver til holdet" hidden></section>
 
   <section class="chars" id="charPage" aria-label="Figurer" hidden></section>
   <section class="chars gm" id="gmPage" aria-label="GM-skærm" hidden></section>
@@ -3870,12 +3923,21 @@ function chFocusBack(box, k) {
   if (!n || n === document.activeElement) return;
   try { n.focus({ preventScroll: true }); if (k.st != null && n.setSelectionRange) n.setSelectionRange(k.st, k.en); } catch (e) {}
 }
+// A fight field (HP, initiative, rounds) with something typed that is not used yet: a repaint would throw it away,
+// so the repaint waits until the field loses focus (focusout below), however long the GM takes
+function chUnsentField(box) {
+  const a = document.activeElement;
+  return !!(a && box && box.contains(a) && a.tagName === 'INPUT' && a.matches('[data-fh], [data-gm-hp], [data-fi], [data-fcondr], [data-fn]') && a.value !== a.defaultValue);
+}
 function chRepaint() {
+  if (typeof shPreSync === 'function') shPreSync();
   fightInitCheck();
   rollFeedCheck();
-  const fig = current === 'figurer', gm = current === 'bord', box = fig ? $('charPage') : gm ? $('gmPage') : null;
+  const fig = current === 'figurer', gm = current === 'bord', mon = !fig && !gm && fight.on && current === 'monstre';
+  const box = fig ? $('charPage') : gm ? $('gmPage') : mon ? $('fightBox') : null;
   const wait = box && chTyping(box) ? CH_TYPE_HOLD - (Date.now() - chTypedAt) : 0;
   clearTimeout(chRepaintTimer);
+  if (chUnsentField(box)) { chRepaintLater = true; chPaintStatus(); return; }
   if (wait > 0) { chRepaintLater = true; chRepaintTimer = setTimeout(() => { if (chRepaintLater) chRepaint(); }, wait + 50); chPaintStatus(); return; }
   chRepaintLater = false;
   const keep = chFocusKey(box);
@@ -4366,9 +4428,14 @@ function fightPublishSoon() {
 }
 function fightPublish() {
   if (!chDb || typeof fight === 'undefined') return;
+  // Only the GM's fight goes on the table: a player who tries the encounter builder on the phone must not replace it
+  // (the table app and the online table know the GM device; on claude.ai a table this device joined is someone else's)
+  if (SKLOCAL && !SKLOCAL.gm) return;
+  const joined = SKLOCAL ? new Set() : new Set(tbJoined().map(tb => tb.code));
   const codes = new Set(fight.on ? fight.list.filter(f => f.pc).map(f => (fightCh(f) || {}).table).filter(Boolean) : []);
   Object.keys(fightPubLast).forEach(code => codes.add(code));   // a table that had the fight gets told it is over
   codes.forEach(code => {
+    if (joined.has(code)) return;
     const inIt = fight.on && fight.list.some(f => f.pc && (fightCh(f) || {}).table === code);
     const V = fightVis(), S = inIt ? {
       on: true, round: fight.round, turn: V.turn, wait: V.wait, by: chUid,
@@ -4491,22 +4558,32 @@ function chCalc(c) {
   out.hd = ci ? `${lvl}d${ci.hd}` : `${lvl} ${L('stk.', '')}`;
   if (ci) {
     const con = modOf(c.abil.con), fixed = ci.hd / 2 + 1;
-    out.hpSuggest = Math.max(1, ci.hd + con + (lvl - 1) * Math.max(1, fixed + con)) + (c.featList || []).reduce((s, x) => s + n0(x.ap && x.ap.hpMax), 0) + hpLvlBonus(c) * lvl;
+    out.hpSuggest = Math.max(1, ci.hd + con + (lvl - 1) * Math.max(1, fixed + con)) + (c.featList || []).reduce((s, x) => s + n0(x.ap && x.ap.hpMax), 0) + hpBonusAt(c, lvl);
   } else out.hpSuggest = '';
   out.next = lvl >= 20 ? L('Højeste level', 'Max level')
     : c.useXp === false ? L('Level styres af GM (milestone)', 'Level set by the GM (milestone)')
     : L(`${num(XP_LEVELS[lvl] - n0(c.xp))} XP til level ${lvl + 1}`, `${num(XP_LEVELS[lvl] - n0(c.xp))} XP to level ${lvl + 1}`);
   return out;
 }
-// +1 HP per level: Dwarven Toughness (2024 Dwarf, 2014 Hill Dwarf) and Draconic Resilience (Draconic Sorcerer).
-// The suggested HP, "Tag fast HP" at level-up and going down in level all use it, so they agree.
-function hpLvlBonus(c) {
-  const dwarf = /dwarf/i.test(c.species || '') && (!invIs14(c) || /hill/i.test(c.species || ''));
-  const drac = c.cls === 'Sorcerer' && /draconic/i.test(c.sub || '');
-  return (dwarf ? 1 : 0) + (drac ? 1 : 0);
+// Extra HP from Dwarven Toughness (+1 per level: the 2024 Dwarf and the 2014 Hill Dwarf, not the Mountain Dwarf) and
+// Draconic Resilience (2014 Draconic Bloodline: +1 per level from level 1; 2024 Draconic Sorcery: +3 at level 3, then +1
+// per level, so as many as the level from level 3 on). The suggested HP, "Tag fast HP" at level-up and going down in level
+// all use the total at a level, so they agree (before, going from level 2 to 3 gave a 2024 Draconic Sorcerer only +1).
+function hpBonusParts(c) {
+  const sp = c.species || '', sub = c.sub || '';
+  const dwarf = /dwarf/i.test(sp) && !/mountain/i.test(sp) && (!invIs14(c) || /hill/i.test(sp));
+  const drac = c.cls === 'Sorcerer' && /draconic/i.test(sub);
+  return { dwarf, drac, drac14: drac && /bloodline/i.test(sub) };
 }
-// The HP one new level gives with the fixed amount: half the Hit Die + 1 + Con (at least 1), plus the bonus above
-const hpFixedPer = (c, ci) => Math.max(1, ci.hd / 2 + 1 + modOf(c.abil.con)) + hpLvlBonus(c);
+function hpBonusAt(c, lvl) {
+  const p = hpBonusParts(c);
+  return (p.dwarf ? lvl : 0) + (p.drac && (p.drac14 || lvl >= 3) ? lvl : 0);
+}
+const hpBonusNames = c => { const p = hpBonusParts(c); return [p.dwarf && 'Dwarven Toughness', p.drac && 'Draconic Resilience'].filter(Boolean); };
+// The HP one new level gives with the fixed amount: half the Hit Die + 1 + Con (at least 1)
+const hpFixedPer = (c, ci) => Math.max(1, ci.hd / 2 + 1 + modOf(c.abil.con));
+// The fixed HP from one level to another, with the extra HP above
+const hpFixedGain = (c, ci, from, to) => (to - from) * hpFixedPer(c, ci) + hpBonusAt(c, to) - hpBonusAt(c, from);
 function rollBtn(expr, text, label) {
   return `<button type="button" class="roll" data-roll="${esc(expr)}" data-roll-label="${esc(label)}">${esc(text)}</button>`;
 }
@@ -4755,12 +4832,22 @@ function spellIndex() {
   data.spells.forEach(it => { const k = it.name.toLowerCase(), b = spellIdx.get(k); if (!b || prio(it) < prio(b)) spellIdx.set(k, it); });
   return spellIdx;
 }
+// A list that arrives later redraws the sheet, but not under the player's fingers: while a field on the sheet has focus,
+// the redraw waits until the focus leaves the sheet's fields (before, the phone's keyboard closed and open parts folded up)
+let sheetLate = false;
+const sheetTyping = () => { const a = document.activeElement, box = $('charPage'); return !!(a && box && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+function rerenderSheetSoon() {
+  if (current !== 'figurer') return;
+  if (sheetTyping()) { sheetLate = true; return; }
+  sheetLate = false; rerenderSheet();
+}
+document.addEventListener('focusout', () => { if (sheetLate) setTimeout(() => { if (sheetLate && !sheetTyping()) rerenderSheetSoon(); }, 0); });
 function needSpells() {
   if (full.spells || spWait) return;
   load('spells');
   const t0 = Date.now();
   spWait = setInterval(() => {
-    if (full.spells || Date.now() - t0 > 30000) { clearInterval(spWait); spWait = null; spellIdx = null; if (current === 'figurer') rerenderSheet(); }
+    if (full.spells || Date.now() - t0 > 30000) { clearInterval(spWait); spWait = null; spellIdx = null; rerenderSheetSoon(); }
   }, 300);
 }
 const spellNames = c => [...new Set(String(c.spells || '').split(/[,;\n]+/).map(s => s.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim()).filter(s => s && s !== '--'))];
@@ -4865,6 +4952,7 @@ function spellsHTML(c) {
     let s = '', out = false;
     if (left && si) {
       if (si.pact && l <= si.pact.lvl) { s = L(`${left.pact}/${si.pact.n} pact slots fri`, `${left.pact}/${si.pact.n} pact slots free`); out = left.pact === 0; }
+      else if (arcLevels(c).includes(l)) { out = !arcFree(c, l); s = out ? L('Mystic Arcanum: brugt, kommer igen ved Long Rest', 'Mystic Arcanum: used, back at a Long Rest') : L('Mystic Arcanum: 1 gang pr. Long Rest', 'Mystic Arcanum: once per Long Rest'); }
       else { const n = (si.slots || [])[l - 1] || 0; s = n ? L(`${left.lv[l - 1]}/${n} slots fri`, `${left.lv[l - 1]}/${n} slots free`) : L('ingen slots endnu', 'no slots yet'); out = !n || left.lv[l - 1] === 0; }
     }
     return `<li class="sp-grp">Level ${l}${s ? ` <small${out ? ' class="out"' : ''}>${s}</small>` : ''}</li>`;
@@ -4875,11 +4963,11 @@ function spellsHTML(c) {
   let count = '';
   if (si && idx) {
     const sub = spkSubSet(c), sps = names.map(n => idx.get(n.toLowerCase())).filter(Boolean);
-    const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name))).length;
+    const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length;
     const part = (n, max, label) => `<span class="${n > max ? 'spk-warn' : n === max ? 'spk-ok' : ''}">${label} <b>${n}/${max}</b></span>`;
     count = `<p class="sp-count">${si.cantrips ? part(nC, si.cantrips, 'Cantrips') + ' · ' : ''}${part(nS, si.prepared, L('Forberedte spells', 'Prepared spells'))}${nS > si.prepared ? ` · <span class="spk-warn">${L(`${nS - si.prepared} for mange`, `${nS - si.prepared} too many`)}</span>` : nS < si.prepared ? ` · <span class="muted">${L(`${si.prepared - nS} mere kan vælges`, `${si.prepared - nS} more to pick`)}</span>` : ''}</p>`;
   }
-  const opts = idx ? [...new Set(data.spells.filter(s => !c.cls || !PREP[c.cls] || (s.classes || []).includes(c.cls)).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map(s => s.name))] : [];
+  const opts = idx ? [...new Set(data.spells.filter(s => { const cl = spkCls(c) || c.cls; return !cl || !PREP[cl] || (s.classes || []).includes(cl); }).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map(s => s.name))] : [];
   return `<section class="sh-sec sh-spells" data-pane="spells">
       <h4>Spells <small class="muted">${dc !== '—' ? `Spell save DC ${dc} · Spell attack ${atk}` : L('Vælg spellcasting-evne under Magi for at se DC og attack', 'Pick a spellcasting ability to see DC and attack')}</small></h4>
       <div class="sp-pick"><button type="button" class="btn primary" data-spk-open>📖 ${L('Vælg spells fra listen', 'Pick spells from the list')}</button>
@@ -4906,7 +4994,16 @@ function slotsLeft(c) {
   return { lv, pact, pactLvl: si.pact ? si.pact.lvl : 0, total: lv.reduce((s, n) => s + n, 0) + pact, max };
 }
 const slotsOut = c => { const s = slotsLeft(c); return !!s && s.max > 0 && s.total === 0; };
-const canCast = (c, need) => { const s = slotsLeft(c); return !!s && (s.lv.some((n, i) => i + 1 >= need && n > 0) || (s.pact > 0 && s.pactLvl >= need)); };
+// Mystic Arcanum (Warlock level 11, 13, 15 and 17): one spell of level 6, 7, 8 and 9, cast once per Long Rest without a slot.
+// They are not prepared spells and use no Pact Magic slot (before, the spell menu hid them and the count said "too many").
+const ARC_AT = [[11, 6], [13, 7], [15, 8], [17, 9]];
+function arcLevels(c) {
+  if (!c || c.cls !== 'Warlock') return [];
+  const si = spellInfo(c), l = chLevel(c);
+  return si && si.pact ? ARC_AT.filter(([a]) => l >= a).map(([, s]) => s) : [];
+}
+const arcFree = (c, l) => arcLevels(c).includes(l) && !(c.arcUsed && c.arcUsed[l]);
+const canCast = (c, need) => { const s = slotsLeft(c); return (!!s && (s.lv.some((n, i) => i + 1 >= need && n > 0) || (s.pact > 0 && s.pactLvl >= need))) || arcFree(c, need); };
 // Spells that are running on the character (buffs). Only one can be a Concentration spell at a time.
 const chActive = c => (Array.isArray(c.active) ? c.active : []);
 const activeChips = (c, xAttr) => chActive(c).map(a => `<span class="f-cond sp-buff${a.conc ? ' conc' : ''}"><span class="cond">🔮 ${esc(a.n)}${a.conc ? ` <small>Conc.</small>` : ''}</span>${xAttr ? `<button type="button" class="f-cond-x" ${xAttr} data-n="${esc(a.n)}" aria-label="${L(`Afslut ${esc(a.n)}`, `End ${esc(a.n)}`)}">×</button>` : ''}</span>`).join('');
@@ -4961,7 +5058,7 @@ function needRules() {
   load('regelbog');
   load('figurvalg');   // subclasses written in our own words from the user's books
   const t0 = Date.now();
-  rulesWait = setInterval(() => { if ((data.regelbog && data.figurvalg) || Date.now() - t0 > 30000) { clearInterval(rulesWait); rulesWait = null; if (current === 'figurer') { rerenderSheet(); rerenderChk(); } } }, 300);
+  rulesWait = setInterval(() => { if ((data.regelbog && data.figurvalg) || Date.now() - t0 > 30000) { clearInterval(rulesWait); rulesWait = null; if (current === 'figurer') { rerenderSheetSoon(); rerenderChk(); } } }, 300);
 }
 function levelFeatures(c, from, to) {
   if (!data.regelbog || !data.figurvalg) return null;
@@ -5245,17 +5342,20 @@ function levelUpHTML(c) {
   if (!hpDue && !featDue) return '';
   const from = Math.min(hpFrom, featFrom), items = [];
   if (hpDue) {
-    const gain = (lvl - hpFrom) * (ci ? hpFixedPer(c, ci) : 0), bon = hpLvlBonus(c);
-    const bonTxt = bon ? L(` (+${bon} pr. level fra ${/dwarf/i.test(c.species || '') ? 'Dwarven Toughness' : 'Draconic Resilience'}${bon > 1 ? ' og Draconic Resilience' : ''})`, ` (+${bon} per level from ${/dwarf/i.test(c.species || '') ? 'Dwarven Toughness' : 'Draconic Resilience'}${bon > 1 ? ' and Draconic Resilience' : ''})`) : '';
-    items.push(`<li><b>HP</b> ${ci ? L(`Slå ${rollBtn(`1d${ci.hd}`, `1d${ci.hd}`, 'Hit Die')} + Con (${sgn(modOf(c.abil.con))}) for hvert nyt level, eller tag fast ${ci.hd / 2 + 1} + Con${bonTxt}.`, `Roll 1d${ci.hd} + Con per level, or take ${ci.hd / 2 + 1} + Con${bonTxt}.`) : L('Husk at give figuren flere Hit Points.', 'Remember to add Hit Points.')}
-      <div class="sh-row">${ci ? `<button type="button" class="btn small primary" data-hp-fixed>${L(`Tag fast HP (+${gain})`, `Take fixed HP (+${gain})`)}</button>` : ''}<button type="button" class="btn small" data-hp-done>${L('Jeg har selv skrevet HP', 'I updated HP myself')}</button></div></li>`);
+    const gain = ci ? hpFixedGain(c, ci, hpFrom, lvl) : 0, bon = hpBonusAt(c, lvl) - hpBonusAt(c, hpFrom), bn = hpBonusNames(c);
+    const bonTxt = bon ? L(` (plus ${bon} i alt fra ${bn.join(' og ')})`, ` (plus ${bon} in all from ${bn.join(' and ')})`) : '';
+    items.push(`<li><b>HP</b> ${ci ? luHpLine(c, ci, lvl - hpFrom, bonTxt) : L('Husk at give figuren flere Hit Points.', 'Remember to add Hit Points.')}
+      <div class="sh-row">${ci ? luHpBtn(c, ci, lvl - hpFrom) + `<button type="button" class="btn small" data-hp-fixed>${L(`Tag fast HP (+${gain})`, `Take fixed HP (+${gain})`)}</button>` : ''}<button type="button" class="btn small" data-hp-done>${L('Jeg har selv skrevet HP', 'I updated HP myself')}</button></div></li>`);
   }
   if (profFor(lvl) > profFor(from)) items.push(`<li><b>Proficiency Bonus</b> ${L(`stiger til ${sgn(profFor(lvl))}. Siden regner det selv ud.`, `rises to ${sgn(profFor(lvl))}. The page works it out.`)}</li>`);
-  const s0 = spellInfoAt(c, from), s1 = spellInfoAt(c, lvl);
+  // A character who casts for the first time (an Eldritch Knight or Arcane Trickster at level 3) counts from nothing
+  const s1 = spellInfoAt(c, lvl), s0 = spellInfoAt(c, from) || (s1 ? { cantrips: 0, prepared: 0, slots: [] } : null);
   if (s0 && s1) {
     const bits = [];
-    if (s1.cantrips > s0.cantrips) bits.push(L(`${s1.cantrips - s0.cantrips} ny cantrip`, `${s1.cantrips - s0.cantrips} new cantrip`));
-    if (s1.prepared > s0.prepared) bits.push(L(`${s1.prepared - s0.prepared} flere prepared spells (nu ${s1.prepared})`, `${s1.prepared - s0.prepared} more prepared spells (now ${s1.prepared})`));
+    if (c.cls === 'Warlock') ARC_AT.filter(([a]) => from < a && lvl >= a).forEach(([, sl]) => bits.push(L(`Mystic Arcanum: vælg en level ${sl} spell`, `Mystic Arcanum: pick a level ${sl} spell`)));
+    const dc = s1.cantrips - s0.cantrips, dp = s1.prepared - s0.prepared;
+    if (dc > 0) bits.push(L(dc > 1 ? `${dc} nye cantrips` : '1 ny cantrip', dc > 1 ? `${dc} new cantrips` : '1 new cantrip'));
+    if (dp > 0) bits.push(L(`${dp} ${dp > 1 ? 'flere prepared spells' : 'prepared spell mere'} (nu ${s1.prepared})`, `${dp} more prepared spell${dp > 1 ? 's' : ''} (now ${s1.prepared})`));
     const sl0 = s0.slots || [], sl1 = s1.slots || [];
     if (sl1.length > sl0.length) bits.push(L(`spell slots på level ${sl1.length} for første gang`, `level ${sl1.length} spell slots for the first time`));
     else if (sl1.join() !== sl0.join()) bits.push(L('flere spell slots', 'more spell slots'));
@@ -5267,7 +5367,7 @@ function levelUpHTML(c) {
   if (featDue && c.cls && CLASS_INFO[c.cls]) {
     feats = levelFeatures(c, featFrom, lvl);
     if (!feats) { needRules(); items.push(`<li class="muted">${L('Henter regelbogen for at finde de nye features…', 'Loading the Rulebook…')}</li>`); }
-    else if (feats.length) items.push(...feats.map(x => /^ability score improvement/i.test(x.name) ? (luAsiHTML(c, x.lvl) || `<li class="lu-feat"><b>Level ${x.lvl}: ${esc(x.name)}</b> ✓</li>`) : `<li class="lu-feat"><b>Level ${x.lvl}: ${esc(x.name)}</b>${x.src !== c.cls ? ` <small class="muted">(${esc(x.src)})</small>` : ''} <span>${esc(featShort(x.body))}</span></li>`));
+    else if (feats.length) items.push(...feats.map(x => /^ability score improvement/i.test(x.name) ? (luAsiHTML(c, x.lvl) || `<li class="lu-feat"><b>Level ${x.lvl}: Feat</b> ✓ <span>${esc(luAsiPicked(c, x.lvl))}</span></li>`) : `<li class="lu-feat"><b>Level ${x.lvl}: ${esc(x.name)}</b>${x.src !== c.cls ? ` <small class="muted">(${esc(x.src)})</small>` : ''} <span>${esc(featShort(x.body))}</span></li>`));
     else items.push(`<li class="muted">${L('Ingen nye features på dette level i de gratis regler.', 'No new features at this level in the free rules.')}</li>`);
   } else if (featDue && !c.cls) items.push(`<li class="muted">${L('Vælg en klasse for at se de nye features.', 'Pick a class to see the new features.')}</li>`);
   return `<div class="sh-levelup" role="status">
@@ -5300,7 +5400,7 @@ function witcherHTML(c) {
   const has = invList(c).some(isWitcherItem);
   if (!c.witcher) return has ? `<section class="sh-sec sh-wit" data-pane="kamp"><p class="muted small">🐺 ${L('Figuren har witcher-ting.', 'The character has witcher items.')} <label class="check"><input type="checkbox" data-wit-on> ${L('Figuren er en witcher (viser Signs, og witcher-drikke er ikke giftige)', 'The character is a witcher (shows Signs; witcher potions are safe)')}</label></p></section>` : '';
   // Draw again only when the Signs really came (otherwise each drawing would ask again, round and round)
-  if (!(witcherData && witcherData.spells)) loadWitcher().then(() => { if (witcherData && witcherData.spells && current === 'figurer') rerenderSheet(); });
+  if (!(witcherData && witcherData.spells)) loadWitcher().then(() => { if (witcherData && witcherData.spells) rerenderSheetSoon(); });
   const { dc, ab } = witDc(c), text = n => ((witcherData && witcherData.spells) || []).find(s => s.name === n);
   const cards = Object.entries(WIT_SIGNS).map(([n, s]) => {
     const full = text(n);
@@ -5365,27 +5465,37 @@ function witBomb(c, x) {
 function luAsiHTML(c, lvl) {
   const done = new Set((c.asiLv || []).map(Number));
   if (done.has(lvl)) return '';
-  const opt = sel => ABIL.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${ABIL_EN[a]} (${n0(c.abil[a]) || 10})</option>`).join('');
-  return `<li class="lu-asi"><b>Level ${lvl}: Ability Score Improvement</b> ${L('Vælg +2 til én evne, eller +1 til to forskellige (højst 20). Eller tag en feat i stedet under fanen Features.', 'Pick +2 to one score, or +1 to two different ones (max 20). Or take a feat on the Features tab instead.')}
+  const opt = sel => ABIL.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${ABIL_EN[a]} (${abilReal(c, a)})</option>`).join('');
+  return `<li class="lu-asi"><b>Level ${lvl}: ${L('Vælg en feat', 'Pick a feat')}</b> ${L('I 2024-reglerne får du en feat på dette level. De fleste tager <b>Ability Score Improvement</b>: +2 til én evne, eller +1 til to forskellige (højst 20). Du kan også vælge en anden feat, fx Great Weapon Master eller War Caster.', 'In the 2024 rules you get a feat at this level. Most take <b>Ability Score Improvement</b>: +2 to one score, or +1 to two (max 20). You may pick another feat instead.')}
     <div class="sh-row lu-asi-row">
       <label><span class="sh-lbl">+1</span><select data-lu-a="${lvl}">${opt('str')}</select></label>
       <label><span class="sh-lbl">+1</span><select data-lu-b="${lvl}">${opt('str')}</select></label>
-      <button type="button" class="btn small primary" data-lu-asi="${lvl}">${L('Læg på arket', 'Add to the sheet')}</button>
-      <button type="button" class="btn small" data-lu-asifeat="${lvl}">${L('Jeg tager en feat', 'I take a feat')}</button>
+      <button type="button" class="btn small primary" data-lu-asi="${lvl}">${L('Tag Ability Score Improvement', 'Take Ability Score Improvement')}</button>
+      <button type="button" class="btn small" data-lu-asifeat="${lvl}">${L('Vælg en anden feat…', 'Pick another feat…')}</button>
     </div>
     <small class="muted">${L('Samme evne i begge felter giver +2.', 'The same score in both gives +2.')}</small></li>`;
 }
+// What the character took at a feat level (kept in c.asiPick; sheets from before only know it was done)
+function luAsiPicked(c, lvl) {
+  const p = c.asiPick && c.asiPick[lvl];
+  return p || L('Valgt (Ability Score Improvement eller en anden feat, se fanen Features)', 'Done (Ability Score Improvement or another feat, see the Features tab)');
+}
+let luFeatLv = null;   // the level whose feat is being picked in the feat window
 function luAsiApply(c, lvl, a, b) {
   const add = {};
   add[a] = (add[a] || 0) + 1; add[b] = (add[b] || 0) + 1;
   const parts = [];
   Object.entries(add).forEach(([k, v]) => {
-    const old = n0(c.abil[k]) || 10, nv = Math.min(20, old + v);
+    // The real score: under a magic item that sets it (Gauntlets of Ogre Power) the item's number is what the sheet shows
+    const shown = n0(c.abil[k]) || 10, old = abilReal(c, k), nv = Math.min(20, old + v);
     if (nv === old) return;
-    c.abil[k] = nv; parts.push(`${ABIL_EN[k]} ${old} → ${nv}`);
-    if (k === 'con' && n0(c.hpMax)) { const d = (modOf(nv) - modOf(old)) * chLevel(c); if (d) { c.hpMax = n0(c.hpMax) + d; c.hp = Math.min(c.hpMax, n0(c.hp) + d); parts.push(`max HP +${d}`); } }
+    abilAdd(c, k, nv - old);
+    const now = n0(c.abil[k]) || 10;
+    parts.push(`${ABIL_EN[k]} ${old} → ${nv}${now !== nv ? L(` (${now} med den magiske genstand)`, ` (${now} with the magic item)`) : ''}`);
+    if (k === 'con' && n0(c.hpMax)) { const d = (modOf(now) - modOf(shown)) * chLevel(c); if (d) { c.hpMax = n0(c.hpMax) + d; c.hp = Math.min(c.hpMax, n0(c.hp) + d); parts.push(`max HP +${d}`); } }
   });
   c.asiLv = [...new Set([...(c.asiLv || []).map(Number), lvl])];
+  (c.asiPick ||= {})[lvl] = 'Ability Score Improvement' + (parts.length ? ` (${parts.join(', ')})` : '');
   return parts.length ? parts.join(' · ') : L('Ingen ændring (allerede 20).', 'No change (already 20).');
 }
 // ---------- Medium items 21–35: packs, Bag of Holding, charges, ammunition, one-tap attacks, Advantage, Exhaustion, coins, languages ----------
@@ -5688,8 +5798,9 @@ function spellCanCast(it, id) {
   const c = chById(id);
   if (!c) return true;
   const si = spellInfo(c);
-  if (!si || !(it.classes || []).includes(c.cls)) return false;
-  return it.lvl === 0 ? si.cantrips > 0 : it.lvl <= spellMaxLvl(si);
+  // Eldritch Knights and Arcane Tricksters cast from the Wizard's list (spkCls), Warlocks also their Mystic Arcanum
+  if (!si || !(it.classes || []).includes(spkCls(c) || c.cls)) return false;
+  return it.lvl === 0 ? si.cantrips > 0 : it.lvl <= spellMaxLvl(si) || arcLevels(c).includes(it.lvl);
 }
 const spellCasterOpts = () => [['', L('Alle', 'All')], ...CH.chars.filter(c => prepOf(c)).map(c => [c.id, `${c.name} (${c.cls} ${chLevel(c)})`])];
 // Danish words → English, so "helbredelse" finds Healing and "ulv" finds Wolf. Whole phrases first, then word by word.
@@ -5742,24 +5853,115 @@ function backupData() {
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sk-') && k !== 'sk-chars') ls[k] = localStorage.getItem(k); } } catch (e) {}
   return { app: 'skattekammeret', v: 1, t: Date.now(), ch: { chars: CH.chars, party: CH.party, notes: CH.notes }, ls };
 }
+// A character as a code: SK1: is the JSON packed small (deflate-raw) in base64. Browsers that cannot pack (Safari before
+// 16.4, so iPhones that stop at iOS 15) make an SK0: code instead (the same JSON, not packed), and read SK1: codes with
+// inflateRaw below. Before, the button failed there with an error.
+const charCodeRx = /^SK[01]:/;
 async function packChar(c) {
-  const s = new Blob([JSON.stringify(c)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-  const buf = new Uint8Array(await new Response(s).arrayBuffer());
+  const txt = JSON.stringify(c);
+  let buf, pre = 'SK1:';
+  if (typeof CompressionStream === 'function') {
+    try { buf = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (e) { buf = null; }
+  }
+  if (!buf) { buf = new TextEncoder().encode(txt); pre = 'SK0:'; }
   let bin = '';
-  buf.forEach(b => { bin += String.fromCharCode(b); });
-  return 'SK1:' + btoa(bin);
+  for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+  return pre + btoa(bin);
 }
 async function unpackChar(code) {
-  const bin = atob(code.trim().slice(4).replace(/\s/g, '')), buf = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  code = code.trim();
+  const bin = atob(code.slice(4).replace(/\s/g, '')), buf = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  if (code.startsWith('SK0:')) return JSON.parse(new TextDecoder().decode(buf));
+  if (typeof DecompressionStream !== 'function') return JSON.parse(new TextDecoder().decode(inflateRaw(buf)));
   const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return JSON.parse(await new Response(s).text());
+}
+// Unpacks raw DEFLATE data (RFC 1951): stored, fixed and dynamic Huffman blocks. Only used where the browser has no
+// DecompressionStream. Huffman codes are read one bit at a time against the count of codes of each length.
+function inflateRaw(src) {
+  let pos = 0, acc = 0, nb = 0;
+  const out = [];
+  const get = n => {
+    while (nb < n) { if (pos >= src.length) throw new Error('inflate: end of data'); acc |= src[pos++] << nb; nb += 8; }
+    const v = acc & ((1 << n) - 1); acc >>>= n; nb -= n; return v;
+  };
+  const table = lens => {
+    const count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(lens.length);
+    lens.forEach(l => { count[l]++; });
+    count[0] = 0;
+    for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    lens.forEach((l, s) => { if (l) sym[offs[l]++] = s; });
+    return { count, sym };
+  };
+  const decode = t => {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len < 16; len++) {
+      code |= get(1);
+      const c = t.count[len];
+      if (code - c < first) return t.sym[index + (code - first)];
+      index += c; first = (first + c) << 1; code <<= 1;
+    }
+    throw new Error('inflate: bad code');
+  };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  const LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  const DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  const codes = (lt, dt) => {
+    for (;;) {
+      let s = decode(lt);
+      if (s < 256) { out.push(s); continue; }
+      if (s === 256) return;
+      s -= 257;
+      if (s >= 29) throw new Error('inflate: bad length');
+      const len = LB[s] + get(LX[s]), d = decode(dt);
+      if (d >= 30) throw new Error('inflate: bad distance');
+      const dist = DB[d] + get(DX[d]);
+      if (dist > out.length) throw new Error('inflate: distance too far');
+      for (let i = 0; i < len; i++) out.push(out[out.length - dist]);
+    }
+  };
+  const ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  let last;
+  do {
+    last = get(1);
+    const type = get(2);
+    if (type === 0) {
+      acc = 0; nb = 0;   // a stored block starts on a whole byte
+      if (pos + 4 > src.length) throw new Error('inflate: end of data');
+      const len = src[pos] | (src[pos + 1] << 8), nlen = src[pos + 2] | (src[pos + 3] << 8);
+      pos += 4;
+      if (len !== (~nlen & 0xffff) || pos + len > src.length) throw new Error('inflate: bad stored block');
+      for (let i = 0; i < len; i++) out.push(src[pos++]);
+    } else if (type === 1) {
+      const l = [];
+      for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+      codes(table(l), table(new Array(30).fill(5)));
+    } else if (type === 2) {
+      const nlen = get(5) + 257, ndist = get(5) + 1, ncode = get(4) + 4, cl = new Array(19).fill(0), lens = [];
+      for (let i = 0; i < ncode; i++) cl[ORDER[i]] = get(3);
+      const ct = table(cl);
+      while (lens.length < nlen + ndist) {
+        const s = decode(ct);
+        if (s < 16) { lens.push(s); continue; }
+        let v = 0, n;
+        if (s === 16) { if (!lens.length) throw new Error('inflate: bad repeat'); v = lens[lens.length - 1]; n = 3 + get(2); }
+        else if (s === 17) n = 3 + get(3);
+        else n = 11 + get(7);
+        while (n--) lens.push(v);
+      }
+      if (lens.length > nlen + ndist) throw new Error('inflate: bad lengths');
+      codes(table(lens.slice(0, nlen)), table(lens.slice(nlen)));
+    } else throw new Error('inflate: bad block');
+  } while (!last);
+  return new Uint8Array(out);
 }
 const newCharId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // Read a backup file or a character code. A character always comes in as a new character (its own id), never over one you have.
 async function backupImport(text) {
   text = String(text || '').trim();
   if (!text) throw new Error(L('Der er ikke noget at indlæse.', 'Nothing to load.'));
-  if (text.startsWith('SK1:')) {
+  if (charCodeRx.test(text)) {
     const c = await unpackChar(text);
     if (!c || typeof c !== 'object' || !c.name) throw new Error(L('Koden er ikke en figur.', 'The code is not a character.'));
     c.id = newCharId(); delete c.table; c.team = chCurTeam(); c.created = Date.now();
@@ -5773,8 +5975,9 @@ async function backupImport(text) {
   (B.ch.chars || []).forEach(c => {
     if (!c || !c.id) return;
     // A character on a shared table lives on the table: an old copy from the backup would overwrite everyone's newer edits
-    if (c.table) { onTable++; return; }
+    // The same goes for a character that has gone onto a table since the backup was made (the copy here has a table)
     const i = CH.chars.findIndex(x => x.id === c.id);
+    if (c.table || (i >= 0 && CH.chars[i].table)) { onTable++; return; }
     if (i >= 0) CH.chars[i] = c; else CH.chars.push(c);
     chSave('char-' + c.id); n++;
   });
@@ -5787,7 +5990,7 @@ async function backupImport(text) {
   if (!Array.isArray(CH.party.tables) || !CH.party.tables.length) delete CH.party.tables;
   chSave('party');
   Object.entries(B.ch.notes || {}).forEach(([tid, N]) => { CH.notes = CH.notes || {}; CH.notes[tid] = N; chSave('notes-' + tid); });
-  Object.entries(B.ls || {}).forEach(([k, v]) => { if (k.startsWith('sk-') && k !== 'sk-chars' && k !== 'sk-unsent' && typeof v === 'string') try { localStorage.setItem(k, v); } catch (e) {} });
+  Object.entries(B.ls || {}).forEach(([k, v]) => { if (k.startsWith('sk-') && k !== 'sk-chars' && k !== 'sk-unsent' && k !== 'sk-base' && typeof v === 'string') try { localStorage.setItem(k, v); } catch (e) {} });
   if (typeof chFlush === 'function') await chFlush();
   setTimeout(() => location.reload(), 900);
   const tbl = onTable ? L(` ${onTable} ${onTable === 1 ? 'figur' : 'figurer'} på et fælles bord blev ikke ændret (bordet har den nyeste udgave).`, ` ${onTable} on a shared table were left as they are (the table has the newest copy).`) : '';
@@ -6039,13 +6242,21 @@ document.addEventListener('change', e => {
 /* ---------- Big items, part 1: loot into a player's gear (7), spells on the AC (10), Hit Dice on a Short Rest (11), "works without the net" (14),
    search in every tab (15), class resources on the GM screen (18), undo on the character sheet (19) ---------- */
 // Loot: give a piece to a character, and split the gold between the party
-function lootGiveHTML(kind, name, n) {
+// What was handed out is kept on the loot (lastLoot), so a redraw (another tab and back) shows it as done: before, the
+// buttons came back and the same item or gold could be given twice
+const lootDone = () => (lastLoot ? (lastLoot.done = lastLoot.done || { given: {}, gold: false }) : { given: {}, gold: false });
+// The same piece can come twice in the loot, once damaged (the fight's wear): each is its own row
+const lootKey = (kind, name, state) => kind + '|' + name + (state === 'damaged' ? '|d' : '');
+function lootGiveHTML(kind, name, n, state) {
+  const to = lootDone().given[lootKey(kind, name, state)];
+  if (to) return ` <span class="loot-given">✓ ${esc(to)}</span>`;
   const who = CH.chars.filter(inTeam);
   if (!who.length) return '';
-  return ` <select class="loot-give" data-loot-give="${kind}" data-name="${esc(name)}" data-n="${n}" aria-label="${L(`Giv ${esc(name)} til en figur`, `Give ${esc(name)} to a character`)}"><option value="">→ ${L('Giv til…', 'Give to…')}</option>${who.map(c => `<option value="${esc(c.id)}">${esc(c.name || '?')}</option>`).join('')}</select>`;
+  return ` <select class="loot-give" data-loot-give="${kind}" data-name="${esc(name)}" data-n="${n}"${state === 'damaged' ? ' data-state="damaged"' : ''} aria-label="${L(`Giv ${esc(name)} til en figur`, `Give ${esc(name)} to a character`)}"><option value="">→ ${L('Giv til…', 'Give to…')}</option>${who.map(c => `<option value="${esc(c.id)}">${esc(c.name || '?')}</option>`).join('')}</select>`;
 }
 function lootGoldHTML(gold) {
   const who = CH.chars.filter(inTeam);
+  if (lootDone().gold) return ` <span class="loot-given">✓ ${L('Guldet er delt', 'Gold split')}</span>`;
   if (!who.length || !(gold > 0)) return '';
   const each = Math.floor(gold * 100 / who.length);
   return ` <button type="button" class="btn small" data-loot-gold="${gold}">💰 ${L(`Del mellem holdet (${num(Math.floor(each / 100))} gp hver)`, `Split between the party (${num(Math.floor(each / 100))} gp each)`)}</button>`;
@@ -6057,8 +6268,11 @@ document.addEventListener('change', e => {
   const rows = kind === 'm' ? data.genstande : data.udstyr, it = (rows || []).find(x => x.name === name) || (rows || []).find(x => x.name.toLowerCase() === String(name).toLowerCase());
   if (!c) return;
   if (!it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); load(kind === 'm' ? 'genstande' : 'udstyr'); t.value = ''; return; }
-  invAdd(c, invFromRow(kind, it, name), n, 'pack');
+  const x = invFromRow(kind, it, name);
+  if (t.dataset.state === 'damaged') x.dmgd = 1;   // damaged in the fight: −1 to attack rolls or AC and half price, until a smith repairs it
+  invAdd(c, x, n, 'pack');
   chSave('char-' + c.id);
+  lootDone().given[lootKey(kind, name, t.dataset.state)] = c.name;
   t.outerHTML = `<span class="loot-given">✓ ${esc(c.name)}</span>`;
   toast(L(`${n} × ${name} er lagt i ${c.name}s rygsæk`, `${n} × ${name} put in ${c.name}'s backpack`));
 });
@@ -6067,7 +6281,9 @@ document.addEventListener('click', e => {
   if (!t) return;
   const who = CH.chars.filter(inTeam), cp = Math.round(Number(t.dataset.lootGold) * 100), each = Math.floor(cp / who.length);
   if (!who.length || !each) return;
+  if (lootDone().gold) return;
   who.forEach(c => { coinsAddCp(c, each); chSave('char-' + c.id); });
+  lootDone().gold = true;
   t.disabled = true; t.textContent = '✓ ' + L('Guldet er delt', 'Gold split');
   toast(L(`Hver af de ${who.length} fik ${num(Math.floor(each / 100))} gp${each % 100 ? ` og ${each % 100} cp` : ''}`, `Each of the ${who.length} got ${num(Math.floor(each / 100))} gp`));
 });
@@ -6100,13 +6316,16 @@ function chSpellAcFix(c) { if (c && chSpellAcSync(c)) chSave('char-' + c.id); }
 function hdUseHTML(c) {
   const ci = CLASS_INFO[c.cls], lvl = chLevel(c), left = lvl - n0(c.hdUsed);
   if (!ci) return '';
-  return `<button type="button" class="btn small" data-hd-use${left > 0 ? '' : ' disabled'} title="${L('Short Rest: slå 1 Hit Die + Constitution og hel så meget', 'Short Rest: roll 1 Hit Die + Constitution and heal that much')}">🎲 ${L('Brug 1 Hit Die', 'Spend 1 Hit Die')} (d${ci.hd})</button><span class="sh-hdnote small" role="status"></span>`;
+  // At full HP a Hit Die would be used for nothing
+  const full = n0(c.hpMax) > 0 && n0(c.hp) >= n0(c.hpMax);
+  return `<button type="button" class="btn small" data-hd-use${left > 0 && !full ? '' : ' disabled'} title="${L('Short Rest: slå 1 Hit Die + Constitution og hel så meget', 'Short Rest: roll 1 Hit Die + Constitution and heal that much')}">🎲 ${L('Brug 1 Hit Die', 'Spend 1 Hit Die')} (d${ci.hd})</button><span class="sh-hdnote small" role="status"></span>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-hd-use]');
   if (!t) return;
   const c = chCur(), ci = c && CLASS_INFO[c.cls];
   if (!ci || chLevel(c) - n0(c.hdUsed) <= 0) return;
+  if (n0(c.hpMax) > 0 && n0(c.hp) >= n0(c.hpMax)) { toast(L('Figuren har fuld HP: der er ingen grund til at bruge en Hit Die.', 'The character has full HP: no need to use a Hit Die.')); return; }
   const r = rollD(ci.hd), con = modOf(c.abil && c.abil.con), heal = Math.max(1, r + con), before = n0(c.hp);
   c.hdUsed = n0(c.hdUsed) + 1;
   c.hp = Math.min(n0(c.hpMax) || Infinity, before + heal);
@@ -6125,6 +6344,21 @@ function netPaint() {
   b.textContent = L('📴 Ingen internet lige nu. Siden virker stadig med det, der allerede er hentet. Figurerne gemmes i browseren og sendes, når nettet er tilbage.', '📴 No internet right now. The page still works with what is already loaded. Characters are saved in the browser and sent when the net is back.');
 }
 window.addEventListener('online', netPaint); window.addEventListener('offline', netPaint); setTimeout(netPaint, 0);
+// A list a box needs: fetched, and the box drawn again when it is there. With no net the box is not drawn again (before,
+// each failed try drew the box, which tried again at once, without end): the next try comes at most every 30 seconds.
+const needTry = {};
+const needCan = key => !data[key] && !loading[key] && !(needTry[key] && Date.now() - needTry[key] < 30000);
+// The box is also drawn again when the list was already on its way (fetched in the background), once per fetch.
+const needHooks = new WeakMap();
+function needList(key, repaint) {
+  if (data[key]) return;
+  if (needCan(key)) { needTry[key] = Date.now(); load(key); }
+  const p = loading[key] && loadDone[key];
+  if (!p) return;
+  let fns = needHooks.get(p);
+  if (!fns) { fns = new Set(); needHooks.set(p, fns); p.then(() => { if (data[key]) fns.forEach(f => f()); }, () => {}); }
+  fns.add(repaint);
+}
 // Search in every tab: under the list, how many hits the same words give in the other tabs
 let xsTimer = 0;
 function xsearchPaint() {
@@ -6133,10 +6367,10 @@ function xsearchPaint() {
   const v = VIEWS[current], q = (state(current).q || '').trim().toLowerCase();
   if (!v || v.page || q.length < 3) { box.innerHTML = ''; return; }
   const keys = Object.keys(VIEWS).filter(k => k !== current && VIEWS[k].file && !VIEWS[k].page);
-  keys.forEach(k => { if (!data[k]) load(k); });
+  keys.forEach(k => { if (needCan(k)) { needTry[k] = Date.now(); load(k); } });
   const qs = [q, ...daQueries(q)];
   const hits = keys.map(k => [k, (data[k] || []).filter(it => qs.some(s => it.search.includes(s)))]).filter(([, l]) => l.length);
-  const waiting = keys.some(k => !data[k]);
+  const waiting = keys.some(k => !data[k] && loading[k]);   // only while a list is on its way
   box.innerHTML = hits.length || waiting ? `<span class="muted small">🔎 ${L('Også i', 'Also in')}:</span> ${hits.map(([k, l]) => `<button type="button" class="chip small" data-xs="${k}">${esc(VIEWS[k].tab)} <span class="n">${num(new Set(l.map(x => x.search)).size)}</span></button>`).join(' ')}${waiting ? ` <span class="muted small">${L('(henter flere lister…)', '(loading more lists…)')}</span>` : ''}` : '';
   if (waiting) { clearTimeout(xsTimer); xsTimer = setTimeout(xsearchPaint, 900); }
 }
@@ -6150,12 +6384,32 @@ document.addEventListener('click', e => {
 // Undo on the sheet: the last 20 changes to the open character can be taken back
 const shUndo = {};
 let shPre = null;
-const shSnap = () => { const c = chCur(); return c ? { id: c.id, j: JSON.stringify(c) } : null; };
+// Dice rolls (the roll feed, the initiative sent to the GM) are records, not edits: Undo leaves them out, so a roll does
+// not become an undo step that pushes the player's real change aside
+const SH_SKIP = ['rolls', 'initRoll'];
+const shJ = c => { const o = { ...c }; SH_SKIP.forEach(k => { delete o[k]; }); return JSON.stringify(o); };
+const shSnap = () => { const c = chCur(); return c ? { id: c.id, j: shJ(c) } : null; };
+// An update from the table or the account for the open character while a field has focus: the fields that came in go into
+// the focus copy (Undo's "before"), so Undo of the player's own typing never takes back the GM's damage
+function shPreSync() {
+  try {
+    const c = chCur();
+    if (!shPre || !c || c.id !== shPre.id) return;
+    const pre = JSON.parse(shPre.j), a = document.activeElement, mine = a && a.dataset && a.dataset.f ? a.dataset.f.split('.')[0] : null;
+    let ch = false;
+    ftKeys(pre, c).forEach(k => {
+      if (k === mine || SH_SKIP.includes(k) || ftJ(pre[k]) === ftJ(c[k])) return;
+      if (c[k] === undefined) delete pre[k]; else pre[k] = JSON.parse(JSON.stringify(c[k]));
+      ch = true;
+    });
+    if (ch) shPre.j = JSON.stringify(pre);
+  } catch (e) {}
+}
 function shAfter(pre) {
   setTimeout(() => {
     const c = chCur();
     if (!pre || !c || c.id !== pre.id) return;
-    const now = JSON.stringify(c);
+    const now = shJ(c);
     if (now === pre.j) return;
     const st = shUndo[c.id] = shUndo[c.id] || [];
     st.push({ b: pre.j, a: now }); if (st.length > 20) st.shift();   // before and after: Undo takes back only this step's fields
@@ -6404,6 +6658,8 @@ function fightInitCheck() {
       if (f) {
         if (f.initT === undefined) { f.initT = t; return; }   // a fight started before this was added
         if (t <= n0(f.initT)) return;
+        // From round 2 on the order stays: a stray tap on Initiative must not let someone act twice or be skipped
+        if (n0(F.round) > 1) { f.initT = t; news.push([c, v, 'late']); return; }
         f.init = v; f.initT = t; moved = true; news.push([c, v, 'set']);
       } else if (fresh && !inFight(c) && teams.has(teamOf(c))) {
         F.list.push({ name: c.name || '?', pc: true, cid: c.id, init: v, initT: t, note: '' });
@@ -6417,10 +6673,14 @@ function fightInitCheck() {
     const [c, v, how] = show, n = esc(c.name || '?');
     toast(how === 'add' ? L(`${n} slog ${v} i initiativ og er sat ind i kampen`, `${n} rolled ${v} for initiative and joined the fight`)
       : how === 'set' ? L(`${n} slog ${v} i initiativ. Rækkefølgen er rettet.`, `${n} rolled ${v} for initiative. The order is updated.`)
+      : how === 'late' ? L(`${n} slog ${v} i initiativ, men kampen er i gang. Rækkefølgen er ikke ændret: ret selv tallet, hvis det skal bruges.`, `${n} rolled ${v} for initiative, but the fight is going. The order is not changed: edit the number if it should count.`)
       : L(`${n} slog ${v} i initiativ. Det bruges, når du starter kampen.`, `${n} rolled ${v} for initiative. It is used when you start the fight.`));
   }
 }
-const pcInitFresh = c => c && c.initRoll && Date.now() - n0(c.initRoll.t) < 3600000 ? n0(c.initRoll.v) : null;
+// A roll counts for the next fight when it is less than an hour old and made after the last fight ended (or started over):
+// before, the first fight's numbers came back in the second fight of the evening
+const fightEndT = () => { try { return n0(fight && fight.endT); } catch (e) { return 0; } };
+const pcInitFresh = c => c && c.initRoll && n0(c.initRoll.t) > fightEndT() && Date.now() - n0(c.initRoll.t) < 3600000 ? n0(c.initRoll.v) : null;
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-init-send]');
   if (!t) return;
@@ -6714,7 +6974,13 @@ function chBaseSet(key, c) {
   ftKeys(c).forEach(k => { o[k] = ftH(c[k]); });
   chBase[key] = o;
   clearTimeout(chBaseTimer);
-  chBaseTimer = setTimeout(() => { try { localStorage.setItem('sk-base', JSON.stringify(chBase)); } catch (e) {} }, 400);
+  chBaseTimer = setTimeout(() => {
+    // Copies of characters that are gone (deleted, or a table the device left) are dropped, so sk-base does not grow forever.
+    // Only here, 400 ms later: while a table snapshot is merged, its characters are not in CH.chars yet.
+    const keep = new Set([...((CH && CH.chars) || []).map(x => 'char-' + x.id), ...Object.keys(chTableOf)]);
+    Object.keys(chBase).forEach(k => { if (k.startsWith('char-') && !keep.has(k)) delete chBase[k]; });
+    try { localStorage.setItem('sk-base', JSON.stringify(chBase)); } catch (e) {}
+  }, 400);
 }
 const ftDiff = (base, c, k) => (base[k] || ftH(undefined)) !== ftH(c[k]);
 // Before writing a table character: each field that differs from the last copy on the table gets the time of the edit
@@ -6995,7 +7261,7 @@ function gmEncHTML() {
   } else if (E) {
     const m = (data.monstre || []).find(x => x.name === E.n) || null, doing = E.d != null ? ENC_DOING()[E.d] : '';
     // After a reload the monster list is not there yet: fetch it and draw the box again
-    if (!data.monstre && !gmEncWait) { gmEncWait = true; load('monstre'); if (loadDone.monstre) loadDone.monstre.then(() => { gmEncWait = false; gmToolsPaint(); }); }
+    needList('monstre', gmToolsPaint);
     res = `<div class="gm-enc-card fight${fresh}"><p class="gm-enc-top"><span class="gm-enc-kind">${K.fight}</span><b>${E.q} × ${esc(E.n)}</b>${m ? `<small class="muted">CR ${esc(crTxt(m.cr))} · ${num(m.xp * E.q)} XP</small>` : ''}</p>
       ${doing ? `<p>${esc(doing)}</p>` : ''}${E.ft ? `<p class="muted small">${L('Afstand', 'Distance')}: ${E.ft} ${L('fod', 'feet')}</p>` : ''}
       <p>${m ? `<button type="button" class="btn small" data-gm-enc-add>+ ${L('Læg i kampbyggeren', 'Add to the encounter builder')}</button>` : `<small class="muted">${L('(henter Monstre…)', '(loading Monstre…)')}</small>`}</p></div>`;
@@ -7016,18 +7282,44 @@ document.addEventListener('change', e => {
 var nlMsg = '', nlBad = false, nlCode = '', nlFor = '', nlOpen = false, nlAt = '', nlInVal = '', nlPickVal = '';
 // The same character keeps one link id (lk) on every device, so a code that comes back updates it instead of adding a copy
 const nlKey = c => String(c.lk || c.id || '');
-const NL_LOCAL = ['table', 'tableBy', 'tbQuiet', 'team', 'party'];
+const NL_LOCAL = ['table', 'tableBy', 'tbQuiet', 'team', 'party', 'nlB'];
+// The fields a code carries, and a fingerprint of each (nlB): the copy both sides had at the last code. When a code comes
+// back, a field only this device changed since then is kept, so the notes, slots and gear a player changed during the
+// game are not wiped by the GM's code (before, the code replaced the whole character).
+const NL_SKIP = new Set([...NL_LOCAL, 'id', 'lk', 'nlT']);
+const nlFp = c => { const o = {}; Object.keys(c).forEach(k => { if (!NL_SKIP.has(k) && !FT_SKIP.has(k)) o[k] = ftH(c[k]); }); return o; };
 async function nlPack(c) {
-  if (!c.lk) { c.lk = c.id; chSave('char-' + c.id); }
+  if (!c.lk) c.lk = c.id;
   const x = { ...c };
   NL_LOCAL.forEach(k => { delete x[k]; });
   x.nlT = Date.now();
+  c.nlB = nlFp(x); chSave('char-' + c.id);
   return packChar(x);
+}
+// Merge a code into this device's copy, field by field (see nlFp). Without a fingerprint (a code from before) the code
+// wins, except XP (the higher one stays) and notes (kept when the code has none).
+function nlMerge(old, c) {
+  const B = old.nlB, none = ftH(undefined), n = {};
+  let kept = 0;
+  new Set([...Object.keys(old), ...Object.keys(c)]).forEach(k => {
+    if (NL_SKIP.has(k)) return;
+    const mine = old[k], theirs = c[k];
+    let v = theirs;
+    if (!FT_SKIP.has(k)) {
+      const b = B ? (B[k] ?? none) : null, me = B ? ftH(mine) !== b : true, them = B ? ftH(theirs) !== b : true;
+      if (B && me && !them) v = mine;
+      else if (k === 'xp' && me && them) v = Math.max(n0(mine), n0(theirs));
+      else if (!B && k === 'notes' && mine && !theirs) v = mine;
+      if (v !== theirs && ftJ(v) !== ftJ(theirs)) kept++;
+    }
+    if (v !== undefined) n[k] = v;
+  });
+  return { n, kept };
 }
 async function nlImport(text) {
   text = String(text || '').trim();
   if (!text) throw new Error(L('Sæt koden ind i feltet først.', 'Paste the code in the box first.'));
-  if (!text.startsWith('SK1:')) throw new Error(L('Det er ikke en figur-kode. En figur-kode starter med SK1:', 'That is not a character code. A character code starts with SK1:'));
+  if (!charCodeRx.test(text)) throw new Error(L('Det er ikke en figur-kode. En figur-kode starter med SK1: eller SK0:', 'That is not a character code. A character code starts with SK1: or SK0:'));
   if (text.length > 500000) throw new Error(L('Koden er for lang.', 'The code is too long.'));
   let c;
   try { c = await unpackChar(text); } catch (e) { throw new Error(L('Koden kunne ikke læses. Er hele koden med? Prøv at kopiere den igen.', 'The code could not be read. Is all of it there? Try copying it again.')); }
@@ -7037,15 +7329,18 @@ async function nlImport(text) {
   if (i >= 0) {
     const old = CH.chars[i];
     if (old.nlT && c.nlT && c.nlT < old.nlT) throw new Error(L(`Den kode er ældre end den, du satte ind sidst. ${old.name} er ikke ændret.`, `That code is older than the last one you pasted. ${old.name} was not changed.`));
-    const n = { ...c, id: old.id, lk };
+    const { n, kept } = nlMerge(old, c);
+    n.id = old.id; n.lk = lk; if (c.nlT) n.nlT = c.nlT;
     NL_LOCAL.forEach(k => { if (old[k] !== undefined) n[k] = old[k]; });
+    n.nlB = nlFp(c);   // the copy the other side has now
     CH.chars[i] = n;
     chSave('char-' + n.id);
     const hp = n0(old.hp) !== n0(n.hp) ? ` HP ${n0(old.hp)} → ${n0(n.hp)}.` : '';
     const lv = chLevel(old) !== chLevel(n) ? L(` Level ${chLevel(old)} → ${chLevel(n)}.`, ` Level ${chLevel(old)} → ${chLevel(n)}.`) : '';
-    return { c: n, msg: L(`✓ <b>${esc(n.name)}</b> er opdateret.`, `✓ <b>${esc(n.name)}</b> is updated.`) + esc(hp + lv) };
+    const keep = kept ? L(` ${kept} ${kept === 1 ? 'felt' : 'felter'}, du selv har ændret siden sidste kode, er beholdt.`, ` ${kept} ${kept === 1 ? 'field' : 'fields'} you changed yourself since the last code ${kept === 1 ? 'was' : 'were'} kept.`) : '';
+    return { c: n, msg: L(`✓ <b>${esc(n.name)}</b> er opdateret.`, `✓ <b>${esc(n.name)}</b> is updated.`) + esc(hp + lv + keep) };
   }
-  c.id = newCharId(); c.lk = lk || c.id; c.team = chCurTeam(); c.created = Date.now();
+  c.id = newCharId(); c.lk = lk || c.id; c.team = chCurTeam(); c.created = Date.now(); c.nlB = nlFp(c);
   CH.chars.push(c);
   chSave('char-' + c.id);
   const tb = chDb ? tableOfTeam(c.team) : null;
@@ -8579,8 +8874,11 @@ function featCountLine(c) {
   const parts = [L('1 fra baggrunden', '1 from the background')];
   if (hum) parts.push(L('1 fra Human', '1 from Human'));
   if (at.length) parts.push(at.length === 1 ? L(`1 på level ${at[0]}`, `1 at level ${at[0]}`) : L(`1 på hvert af level ${and(at, 'og')}`, `1 at each of levels ${and(at, 'and')}`));
-  const n = parts.length - (at.length ? 1 : 0) + at.length, have = (c.featList || []).length;
-  return `<p class="small sh-fp-sum">${L(`En ${c.cls} på level ${lvl} har normalt ${n} feats: ${and(parts, 'og')}. Arket har ${have}.`, `A level ${lvl} ${c.cls} normally has ${n} feats: ${and(parts, 'and')}. The sheet has ${have}.`)}${n > have ? ` <b>${L(`Der mangler ${n - have}.`, `${n - have} missing.`)}</b>` : ''}</p>`;
+  // Fighting Style feats come from the class feature, not from these: they are counted apart, so a missing feat still shows
+  const style = (c.featList || []).filter(x => { const it = featData(x); return it && it.ftype === 'style'; }).length;
+  const n = parts.length - (at.length ? 1 : 0) + at.length, have = (c.featList || []).length - style;
+  const sty = style ? L(` (plus ${style} Fighting Style fra klassen)`, ` (plus ${style} Fighting Style from the class)`) : '';
+  return `<p class="small sh-fp-sum">${L(`En ${c.cls} på level ${lvl} har normalt ${n} feats: ${and(parts, 'og')}. Arket har ${have}${sty}.`, `A level ${lvl} ${c.cls} normally has ${n} feats: ${and(parts, 'and')}. The sheet has ${have}${sty}.`)}${n > have ? ` <b>${L(`Der mangler ${n - have}.`, `${n - have} missing.`)}</b>` : ''}</p>`;
 }
 /* The feat menu opens as a pop-up over the whole screen (a big window on a computer), so the player does not have to
    scroll down the sheet. It lives outside the sheet, so the sheet can be drawn again (a hit from the GM) while it is open. */
@@ -8609,12 +8907,15 @@ function featDlgHTML(c) {
     </div>`;
 }
 function featDlgPaint() { const dlg = $('featDlg'), c = chCur(); if (dlg && c) dlg.innerHTML = featDlgHTML(c); }
+// Open or not: on a browser without <dialog> the element has no "open" property, only the attribute
+const dlgIsOpen = d => !!d && (typeof d.open === 'boolean' ? d.open : d.hasAttribute('open'));
 function featDlgClose() {
   const dlg = $('featDlg');
-  if (dlg && dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  if (dlgIsOpen(dlg)) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   document.body.style.overflow = '';
 }
 function featDlgOpen() {
+  luFeatLv = null;   // opened from the Features tab: not for a level-up (the level-up sets it again right after)
   if (!chCur()) return;
   let dlg = $('featDlg');
   if (!dlg) {
@@ -8637,18 +8938,21 @@ function featDlgOpen() {
     dlg.addEventListener('change', e => {
       if (e.target.dataset && e.target.dataset.featAll !== undefined) { featShowAll = e.target.checked; featShowN = featStep(); featDlgPaint(); rerenderSheet(); }
     });
-    dlg.addEventListener('close', () => { document.body.style.overflow = ''; });
+    dlg.addEventListener('close', () => { document.body.style.overflow = ''; luFeatLv = null; });
   }
   featShowN = featStep();
   featDlgPaint();
-  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  if (dlg.showModal) dlg.showModal(); else { dlg.setAttribute('open', ''); dlg.classList.add('dlg-fb'); }
   document.body.style.overflow = 'hidden';
   const body = dlg.querySelector('.fd-body');
   if (body) body.scrollTop = 0;
 }
 function featAddPick(c, v) {
+  const lv = luFeatLv;
+  luFeatLv = null;
   featDlgClose();
   const i = v.indexOf('|'), s = v.slice(0, i), n = v.slice(i + 1);
+  if (lv != null) { c.asiLv = [...new Set([...(c.asiLv || []).map(Number), lv])]; (c.asiPick ||= {})[lv] = n; }   // the level-up's feat
   // A sheet imported from a PDF that already names the feat has its numbers in already
   const already = !!c.imported && new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(String(c.features || ''));
   c.featList = [...(c.featList || []), { n, s, ap: {}, off: already, ch: {} }];
@@ -8723,7 +9027,7 @@ function spkItems(c) {
   if (si) { const S = si.slots || []; maxLv = si.pact ? si.pact.lvl : S.reduce((m, n, i) => n > 0 ? i + 1 : m, 0); cantrips = si.cantrips > 0; }
   const all = [...idx.values()];
   const base = all.filter(sp => (spkAllCls || !cls || (sp.classes || []).includes(cls)) && spkSrc[spkSrcKind(sp.src)]);
-  const canLv = sp => sp.lvl === 0 ? cantrips : sp.lvl <= maxLv;
+  const arc = arcLevels(c), canLv = sp => sp.lvl === 0 ? cantrips : sp.lvl <= maxLv || arc.includes(sp.lvl);
   const pop = new Set((SPK_POP[cls] || []).map(spkNm));
   return { idx, all, si, have, cls, maxLv, cantrips, base, canLv, pop, sub: spkSubSet(c) };
 }
@@ -8994,7 +9298,7 @@ function spkCountHTML(c) {
   const si = spellInfo(c), idx = spellIndex();
   if (!si || !idx) return '';
   const sub = spkSubSet(c), sps = spellNames(c).map(n => idx.get(n.toLowerCase())).filter(Boolean);
-  const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name))).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
+  const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
   // Each counter is a button: a tap shows the character's own spells (✓ Mine)
   const stat = (n, max, da, en) => `<button type="button" class="spk-stat${n > max ? ' over' : n === max ? ' full' : ''}" data-spk-lv="mine" title="${L('Tryk for at se dine spells', 'Tap to see your spells')}">
       <span class="spk-stat-top"><b>${n}<small> / ${max}</small></b><span>${L(da, en)}</span><i class="spk-stat-go" aria-hidden="true">›</i></span>
@@ -9051,7 +9355,7 @@ function spkWatchMore() {
   const dlg = $('spellDlg'), b = dlg && dlg.querySelector('[data-spk-more]');
   if (!b || typeof IntersectionObserver !== 'function') return;
   spkIO = new IntersectionObserver(es => {
-    if (!es.some(x => x.isIntersecting) || !dlg.open) return;
+    if (!es.some(x => x.isIntersecting) || !dlgIsOpen(dlg)) return;
     spkIO.disconnect(); spkIO = null;
     spkShowN += spkStep(); spkPaintList();
   }, { root: dlg.querySelector('.fd-body'), rootMargin: '0px 0px 250px 0px' });
@@ -9066,7 +9370,7 @@ function spkSay(t, undo) {
 let spkUndo = null;   // the spells before the last Fjern, so Fortryd puts them back in the same order
 function spkDlgClose() {
   const dlg = $('spellDlg');
-  if (dlg && dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  if (dlgIsOpen(dlg)) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   document.body.style.overflow = '';
 }
 // Save, then change the spell's row in place (so the list does not jump), the counters and the "✓ Mine (n)" button
@@ -9154,7 +9458,7 @@ function spkDlgOpen(q) {
     dlg.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-spk-k]')) spkOpen.set(d.dataset.spkK, d.open); }, true);
   }
   dlg.innerHTML = spkDlgHTML(chCur());
-  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); dlg.classList.add('dlg-fb'); }
   document.body.style.overflow = 'hidden';
   const body = dlg.querySelector('.fd-body');
   if (body) body.scrollTop = 0;
@@ -9166,7 +9470,7 @@ function spkDlgOpen(q) {
     clearInterval(spkWait);
     const t0 = Date.now();
     spkWait = setInterval(() => {
-      if (spellIndex() || Date.now() - t0 > 30000 || !dlg.open) { clearInterval(spkWait); spkWait = null; if (dlg.open) spkPaintAll(); }
+      if (spellIndex() || Date.now() - t0 > 30000 || !dlgIsOpen(dlg)) { clearInterval(spkWait); spkWait = null; if (dlgIsOpen(dlg)) spkPaintAll(); }
     }, 300);
   }
 }
@@ -9175,8 +9479,10 @@ function spkDlgOpen(q) {
 // Size and darkvision from the species, when the sheet has no own text for senses
 const SPECIES_SMALL = /halfling|gnome|goblin|kobold|pixie/i;
 const SPECIES_DARK = [[/half-orc|half-elf/i, 60], [/drow|dwarf|orc|duergar|deep gnome/i, 120], [/elf|gnome|tiefling|aasimar|dragonborn|goblin|kobold|tabaxi/i, 60]];   // half-orc before orc
-function chSize(c) { return !c.species ? '' : SPECIES_SMALL.test(c.species) ? 'Small' : 'Medium'; }
+function chSize(c) { return /^(Small|Medium)$/.test(c.size || '') ? c.size : !c.species ? '' : SPECIES_SMALL.test(c.species) ? 'Small' : 'Medium'; }
 function chSensesAuto(c) {
+  // The 2014 dwarves (Hill, Mountain) and the 2014 orc see 60 ft.; the 2024 Dwarf and Orc see 120 ft.
+  if (invDwarf14(c) || (/\borc\b/i.test(String(c.species || '')) && !/half-orc/i.test(String(c.species || '')) && invIs14(c))) return 'Darkvision 60 ft.';
   const hit = SPECIES_DARK.find(([rx]) => rx.test(String(c.species || '')));
   return hit ? `Darkvision ${hit[1]} ft.` : '';
 }
@@ -9232,7 +9538,7 @@ function deathSaveRoll(c) {
 // over when the hit takes the character to 0. before: HP before the hit; rest: the damage that got past Temp HP.
 // Returns a short note for the message, or ''.
 function chHurtDeath(c, before, rest) {
-  if (!(rest > 0) || n0(c.hp) > 0) return '';
+  if (!(rest > 0) || n0(c.hp) > 0 || !(n0(c.hpMax) > 0)) return '';   // no max HP filled in yet: not down, no death saves
   c.death = c.death || { s: 0, f: 0 };
   if (n0(c.death.f) >= 3) return '';
   const max = n0(c.hpMax);
@@ -9466,8 +9772,7 @@ function levelDownHp(c) {
   if (lvl >= had) return;
   const ci = CLASS_INFO[c.cls];
   if (ci && n0(c.hpMax) > 0) {
-    const per = hpFixedPer(c, ci);
-    c.hpMax = Math.max(1, n0(c.hpMax) - (had - lvl) * per);
+    c.hpMax = Math.max(1, n0(c.hpMax) - hpFixedGain(c, ci, lvl, had));
     c.hp = Math.min(n0(c.hp), c.hpMax);
   }
   c.hpLvl = lvl;
@@ -9599,7 +9904,7 @@ function featWant(c, x, fx) {
   if (picks.length) {
     w.abil = {};
     picks.forEach(a => {
-      const base = n0(c.abil[a]) - n0(ap.abil && ap.abil[a]) + n0(w.abil[a]);
+      const base = abilReal(c, a) - n0(ap.abil && ap.abil[a]) + n0(w.abil[a]);
       const add = Math.max(0, Math.min(1, (fx.cap || 20) - base));
       if (add) w.abil[a] = n0(w.abil[a]) + add;
     });
@@ -9610,7 +9915,7 @@ function featWant(c, x, fx) {
     // (conHp 0 is kept too: "applied, and it gave no HP")
     if (ap.abil && n0(ap.abil.con) === n0(w.abil.con) && 'conHp' in ap) w.conHp = n0(ap.conHp);
     else {
-      const base = n0(c.abil.con) - n0(ap.abil && ap.abil.con), dm = modOf(base + w.abil.con) - modOf(base);
+      const base = abilReal(c, 'con') - n0(ap.abil && ap.abil.con), dm = modOf(base + w.abil.con) - modOf(base);
       w.conHp = dm * (x.lv || lvl);
     }
   }
@@ -9637,7 +9942,8 @@ function featApply(c, x, want) {
   const ap = x.ap || {};
   c.abil = c.abil || {}; c.skills = c.skills || {}; c.saves = c.saves || {};
   new Set([...Object.keys(ap.abil || {}), ...Object.keys(want.abil || {})]).forEach(a => {
-    c.abil[a] = n0(c.abil[a]) + n0(want.abil && want.abil[a]) - n0(ap.abil && ap.abil[a]);
+    const d = n0(want.abil && want.abil[a]) - n0(ap.abil && ap.abil[a]);
+    if (d) abilAdd(c, a, d);
   });
   new Set([...Object.keys(ap.skills || {}), ...Object.keys(want.skills || {})]).forEach(s => {
     c.skills[s] = Math.max(0, Math.min(2, n0(c.skills[s]) + n0(want.skills && want.skills[s]) - n0(ap.skills && ap.skills[s])));
@@ -9864,7 +10170,7 @@ function needInvData() {
       if (all || late) { clearInterval(invWait); invWait = null; }
       if (current !== 'figurer') return;
       const a = document.activeElement, typing = a && $('charPage').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-      if (!typing) rerenderSheet(); else if (a.id === 'invQ') paintInvResults();
+      if (!typing) rerenderSheet(); else { sheetLate = true; if (a.id === 'invQ') paintInvResults(); }
     }
   }, 300);
 }
@@ -9879,7 +10185,7 @@ const invIsWeapon = x => x.cat === 'Weapon' || (x.kind === 'm' && /^weapon/i.tes
 const invCanWear = x => invUseKind(x) !== 'use' && (invIsArmor(x) || invIsShield(x) || invIsWeapon(x) || (x.kind === 'm' && !/^(potion|scroll|ammunition)/i.test(x.cat || '')));
 const invPlus = x => { const m = String(x.n).match(/(?:^|[\s(,])\+(\d)\b/); return m ? Number(m[1]) : 0; };   // "+1 Longsword", "Shield +2", "Longsword (+1)"
 // A shield's AC: its own number (Shield +2, a Manica +1) plus magic
-const invShieldAC = s => (Number((String(s.ac || '').match(/(\d+)\s*$/) || [])[1]) || 2) + invPlus(s);
+const invShieldAC = s => (Number((String(s.ac || '').match(/(\d+)\s*$/) || [])[1]) || 2) + invPlus(s) - (s.dmgd ? 1 : 0);
 // The plain name of the thing, without +1 and the like: "Longsword (+1)" → "longsword"
 const invBaseName = x => String(x.base || x.dn || x.n || '').toLowerCase().replace(/\s*\(\+\d\)|^\+\d\s+|,?\s*\+\d$/g, '').trim();
 const invRk = r => 'r-' + String(r || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -10142,6 +10448,22 @@ function invAbilSync(c) {
   });
   return changed;
 }
+// While a magic item sets an ability score (Gauntlets of Ogre Power: Str 19), the sheet shows the item's number and the
+// item keeps the real score under it (x.was). Ability Score Improvements and feats change the real score, so the right
+// number comes back when the item comes off (before, the +2 went onto the 19 and stayed there for good).
+const abilItems = (c, k) => invList(c).filter(x => x.was && x.was[k] != null);
+function abilReal(c, k) {
+  const it = abilItems(c, k);
+  return it.length ? Math.min(...it.map(x => Number(x.was[k]) || 10)) : (Number(c.abil && c.abil[k]) || 10);
+}
+function abilAdd(c, k, d) {
+  c.abil = c.abil || {};
+  const it = abilItems(c, k);
+  if (!it.length) { c.abil[k] = (Number(c.abil[k]) || 10) + d; return; }
+  const real = abilReal(c, k), nr = real + d;
+  it.forEach(x => { if (Number(x.was[k]) === real) x.was[k] = nr; });
+  c.abil[k] = Math.max(nr, ...it.map(x => n0(((invMagicFx(x) || {}).set || {})[k])));
+}
 function invAffectsAC(x) { return invIsArmor(x) || invIsShield(x) || !!(invMagicFx(x) && (invMagicFx(x).ac || invMagicFx(x).acBare)); }
 const invSaveBonus = c => invList(c).filter(invActive).reduce((s, x) => s + n0((invMagicFx(x) || {}).save), 0);
 // AC from what is worn, as D&D Beyond works it out: armor (Dex as the armor allows; Medium Armor Master allows +3), a Shield (in the
@@ -10157,6 +10479,7 @@ function invAC(c, list) {
     const cap = hasFeat(c, 'Medium Armor Master') && (Number(c.abil && c.abil.dex) || 10) >= 16 ? 3 : 2;
     const d = /dex/i.test(armor.ac) ? (/max\s*2/i.test(armor.ac) ? Math.min(dex, cap) : dex) : 0;
     ac = base + d + invPlus(armor); parts.push(`${armor.n} ${base + invPlus(armor)}`); if (d) parts.push(`Dex ${sgn(d)}`);
+    if (armor.dmgd) { ac -= 1; parts.push(L(`beskadiget −1`, `damaged −1`)); }
   } else if (c.cls === 'Barbarian') { ac = 10 + dex + abil('con'); parts.push('Unarmored Defense (10 + Dex + Con)'); }
   else if (c.cls === 'Monk' && !shield) { ac = 10 + dex + abil('wis'); parts.push('Unarmored Defense (10 + Dex + Wis)'); }
   else if (c.cls === 'Sorcerer' && /draconic/i.test(String(c.sub || ''))) {
@@ -10239,7 +10562,7 @@ function invAttack(c, x) {
   const arch = ranged && invStyle(c, 'Archery') ? 2 : 0;
   const duel = !ranged && !/two-handed/.test(props) && invStyle(c, 'Dueling') ? 2 : 0;
   const heavy = !old && /\bheavy\b/.test(props) && (Number(c.abil && (ranged ? c.abil.dex : c.abil.str)) || 10) < 13;
-  const hit = pb + mod + plus + arch, dm = mod + plus + duel;
+  const hit = pb + mod + plus + arch - (x.dmgd ? 1 : 0), dm = mod + plus + duel;
   const m = String(x.dmg || '').match(/^(\d+)(?:d(\d+))?\s*(.*)$/);
   const dice = (n, s) => (s ? `${n}d${s}` : n);
   const bon = b => (b ? (b > 0 ? '+' : '-') + Math.abs(b) : '');
@@ -10255,7 +10578,7 @@ function invAttack(c, x) {
   }
   const why = [prof ? `Prof +${pb}` : L('ikke proficient', 'not proficient'), `${ab} ${sgn(mod)}`, plus && `+${plus} magic`, arch && 'Archery +2',
     duel && L('Dueling +2 skade (når du ikke holder et andet våben)', 'Dueling +2 damage (with no other weapon in hand)'), monk && 'Martial Arts',
-    heavy && L(`Disadvantage: Heavy og ${ranged ? 'Dex' : 'Str'} under 13`, `Disadvantage: Heavy and ${ranged ? 'Dex' : 'Str'} below 13`)].filter(Boolean);
+    heavy && L(`Disadvantage: Heavy og ${ranged ? 'Dex' : 'Str'} under 13`, `Disadvantage: Heavy and ${ranged ? 'Dex' : 'Str'} below 13`), x.dmgd && L('beskadiget −1', 'damaged −1')].filter(Boolean);
   return { n: x.n, b: sgn(hit).replace('−', '-'), d, d2, why, prof };
 }
 // Weapons in use are attacks on the Combat tab, like on D&D Beyond. Those lines carry inv (the weapon's name in small letters) and are
@@ -10337,13 +10660,21 @@ function invEntries(c) {
 function invGuessWorn(c, out) {
   const onMe = x => (x.box || 'eq') === 'eq';
   const armors = out.filter(x => invIsArmor(x) && onMe(x)), shields = out.filter(x => invIsShield(x) && onMe(x)), target = n0(c.ac);
+  // Magic things that give AC (Ring or Cloak of Protection, Bracers of Defense) may already be in the sheet's AC: they are
+  // tried worn and attuned too, so their bonus is not saved a second time as "other" AC
+  const magic = out.filter(x => onMe(x) && !invIsArmor(x) && !invIsShield(x) && invAffectsAC(x)), was = magic.map(x => [x.on, x.at]);
+  const setMagic = m => magic.forEach((x, i) => { x.on = m ? true : was[i][0]; x.at = m && x.att ? true : was[i][1]; });
   let best = null;
-  [null, ...armors].forEach(a => [null, ...shields.slice(0, 1)].forEach(s => {
+  (magic.length ? [false, true] : [false]).forEach(m => [null, ...armors].forEach(a => [null, ...shields.slice(0, 1)].forEach(s => {
     [...armors, ...shields].forEach(x => { x.on = x === a || x === s; });
-    const v = invAC({ ...c, acExtra: 0 }, out).ac, d = target - v;
-    if (target && d >= 0 && d <= 3 && (!best || d < best.d || (d === best.d && (a ? 1 : 0) + (s ? 1 : 0) > best.n))) best = { a, s, d, n: (a ? 1 : 0) + (s ? 1 : 0) };
-  }));
+    setMagic(m);
+    const v = invAC({ ...c, acExtra: 0 }, out).ac, d = target - v, n = (a ? 1 : 0) + (s ? 1 : 0) + (m ? 1 : 0);
+    if (target && d >= 0 && d <= 3 && (!best || d < best.d || (d === best.d && n > best.n))) best = { a, s, m, d, n };
+  })));
   [...armors, ...shields].forEach(x => { x.on = !!best && (x === best.a || x === best.s); });
+  setMagic(!!best && best.m);
+  // With nothing worn, a leftover is a guess too far: a Dex 8 sheet still showing the default AC 10 would get "other +1"
+  if (best && !best.n) best.d = 0;
   return best;
 }
 // With a Backpack among the things, the small gear goes in it (as D&D Beyond does with a starting pack).
@@ -10442,8 +10773,9 @@ const invWearBtn = (x, i, big) => `<button type="button" class="inv-wear${big ? 
 function invArmorAC(c, x) {
   const m = String(x.ac).match(/(\d+)/), base = (m ? Number(m[1]) : 10) + invPlus(x), dex = modOf(c.abil && c.abil.dex);
   const cap = hasFeat(c, 'Medium Armor Master') && (Number(c.abil && c.abil.dex) || 10) >= 16 ? 3 : 2;
-  const d = /dex/i.test(x.ac) ? (/max\s*2/i.test(x.ac) ? Math.min(dex, cap) : dex) : 0;
-  return { ac: base + d, txt: d ? `${base} + Dex ${d}` : '' };
+  const d = /dex/i.test(x.ac) ? (/max\s*2/i.test(x.ac) ? Math.min(dex, cap) : dex) : 0, w = x.dmgd ? 1 : 0;
+  const txt = d ? `${base} + Dex ${d}` : '';
+  return { ac: base + d - w, txt: w ? `${txt || base} − 1 ${L('(beskadiget)', '(damaged)')}` : txt };
 }
 // The Notes column: what the thing does for this character (to hit and damage, AC), as on D&D Beyond
 function invNote(c, x) {
@@ -10482,7 +10814,9 @@ function invDetailHTML(c, x, i) {
     x.rar && [L('Sjældenhed', 'Rarity'), `<span class="${invRk(x.rar)} inv-rar">${esc(x.rar)}</span>`],
     x.att && ['Attunement', L('Ja, kræver attunement', 'Yes, requires attunement')],
     [L('Vægt pr. stk.', 'Weight each'), `<input type="number" min="0" step="0.01" inputmode="decimal" data-inv-w="${i}" value="${esc(String(n0(x.w)))}" aria-label="${L('Vægt pr. stk. i lb', 'Weight each in lb')}"> lb`],
-    x.cost && [L('Pris pr. stk.', 'Cost each'), `${invFmt(x.cost)} gp`],
+    x.cost && [L('Pris pr. stk.', 'Cost each'), x.dmgd ? `${invFmt(x.cost / 2)} gp <small class="muted">(${L(`beskadiget, hel: ${invFmt(x.cost)} gp`, `damaged, intact: ${invFmt(x.cost)} gp`)})</small>` : `${invFmt(x.cost)} gp`],
+    x.dmgd ? [L('Stand', 'Condition'), `${L('Beskadiget i kamp: −1 på', 'Damaged in a fight: −1 to')} ${invIsWeapon(x) ? L('angreb', 'attack rolls') : 'AC'}. <button type="button" class="btn small" data-inv-fix="${i}">${L('En smed har repareret den', 'A smith has repaired it')}</button>`]
+      : (invIsArmor(x) || invIsShield(x) || (invIsWeapon(x) && x.dmg)) && [L('Stand', 'Condition'), `${L('Hel', 'Intact')} <button type="button" class="linkbtn small" data-inv-break="${i}">${L('Marker som beskadiget', 'Mark as damaged')}</button>`],
     x.src && [L('Bog', 'Book'), esc(srcName(x.src))],
   ].filter(Boolean);
   const gives = [fx && fx.ac && `+${fx.ac} AC`, fx && fx.acBare && L(`+${fx.acBare} AC uden rustning og skjold`, `+${fx.acBare} AC with no armor or shield`), fx && fx.save && L(`+${fx.save} på alle saving throws`, `+${fx.save} to all saving throws`), fx && fx.check && L(`+${fx.check} på alle ability checks`, `+${fx.check} to all ability checks`),
@@ -10534,6 +10868,7 @@ function invRowHTML(c, x, i) {
     x.att && x.on && !x.at && L('Ikke attuned endnu', 'Not attuned yet'),
     x.att && x.at && !x.on && L('Attuned, men ikke i brug', 'Attuned but not in use'),
     n0(x.qty) <= 0 && L('Brugt op', 'Used up'),
+    x.dmgd && L('Beskadiget: −1 og halv pris', 'Damaged: −1 and half price'),
   ].filter(Boolean).map(t => ` <small class="inv-warn">${t}</small>`).join('');
   const flash = invFlash && invFlash.k === c.id + ':' + i && Date.now() - invFlash.t < 8000 ? `<p class="inv-flash" role="status">${invFlash.html}</p>` : '';
   return `<li class="inv-item${open ? ' open' : ''}${x.on ? ' on' : ''}${x.rar ? ' ' + invRk(x.rar) : ''}">
@@ -10542,7 +10877,7 @@ function invRowHTML(c, x, i) {
       <button type="button" class="inv-name" data-inv-open="${i}" aria-expanded="${open}"><span class="inv-n"><span class="inv-ico" aria-hidden="true">${invIcon(x)}</span>${esc(x.n)}${x.at ? ' <span class="inv-att" title="Attuned">✦</span>' : ''}</span><small>${esc(invSub(x))}</small>${warn}</button>
       <span class="inv-w">${n0(x.w) ? `${invFmt(n0(x.w) * n0(x.qty))} <small>lb.</small>` : '--'}</span>
       <span class="inv-q${invQtyTxt(x) === "--" ? " inv-q1" : ""}">${invQtyTxt(x) === "--" ? "--" : `<span class="inv-q-t">${invQtyTxt(x)}</span><input type="number" class="inv-q-in" min="0" step="1" inputmode="numeric" data-inv-q="${i}" value="${esc(String(n0(x.qty)))}" aria-label="${L(`Antal ${esc(x.n)}`, `Quantity of ${esc(x.n)}`)}">`}</span>
-      <span class="inv-cost">${n0(x.cost) ? invFmt(n0(x.cost) * n0(x.qty)) : '--'}</span>
+      <span class="inv-cost">${n0(x.cost) ? invFmt(n0(x.cost) * n0(x.qty) * (x.dmgd ? 0.5 : 1)) : '--'}</span>
       <span class="inv-note">${(() => { const ch = invCharges(x); return ch ? `<span class="inv-chgb" title="Charges">⚡ ${ch.left}/${ch.max}</span> ` : ""; })()}${n0(x.qty) <= 0 ? `<button type="button" class="btn small" data-inv-del="${i}">${L("Fjern", "Remove")}</button> ` : ""}${x.oil ? `<span class="inv-oil" title="${esc(x.oil.extra ? `+${x.oil.extra} mod ${x.oil.vs}` : x.oil.n)}">🧴 ${esc(x.oil.n)}</span> ` : ''}${invUseKind(x) ? `<button type="button" class="btn small inv-use" data-inv-use="${i}"${n0(x.qty) > 0 ? '' : ' disabled'} title="${esc(L(`Brug én ${x.n}`, `Use one ${x.n}`))}">${invUseLabel(x)}</button>` : ''}${invNote(c, x)}</span>
     </div>
     ${flash}
@@ -10703,7 +11038,7 @@ function invMsgHTML(h) { $('charPage').querySelectorAll('.inv-msg').forEach(m =>
 // Returns the row's place in the list. A pack ("Arrows (20)") adds 20 pieces.
 function invAdd(c, x, qty, box) {
   const { pack, ...y } = x, n = qty * (pack || 1);
-  const same = invList(c).find(z => z.n === y.n && (z.box || 'eq') === box && z.kind !== 'c');
+  const same = invList(c).find(z => z.n === y.n && (z.box || 'eq') === box && z.kind !== 'c' && !z.dmgd === !y.dmgd);
   if (same) same.qty = n0(same.qty) + n;
   else c.inv = [...invList(c), { ...y, qty: n, on: false, at: false, box }];
   c.invBuilt = true;
@@ -10746,6 +11081,12 @@ function speedyHTML(c, ci, lvl) {
       : L('Ingen Hit Dice tilbage. Long Rest giver dem tilbage.', 'No Hit Dice left. A Long Rest gives them back.')}</small>
     <span class="sh-speedynote small" role="status"></span>
   </div>`;
+}
+// "Vis i listen" and the like: to the top of the list. On a computer the search bar sits right above it; on a phone the bar is
+// above the filters, so it goes to the list itself (under the sticky bar, see #ledger's scroll-margin-top)
+function scrollToList() {
+  const el = matchMedia('(max-width: 760px)').matches ? $('ledger') : $('bar');
+  if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
 }
 function rerenderSheet() { if (pmOn && current === 'figurer') { renderChars(); return; } const c = chCur(), w = $('sheetWrap'); if (c && w) { w.innerHTML = sheetHTML(c); chPaint(c); } rerenderChk(); }
 // Pop-up questions (confirm) are blocked on claude.ai, so risky buttons ask by changing their text: press twice.
@@ -10948,7 +11289,7 @@ document.addEventListener('click', e => {
   if (d.xpReset !== undefined) {
     if (!armed(b, L('Alle til level 1 og slet historikken? Tryk igen', 'Reset everyone and clear history? Press again'))) return;
     CH.chars.filter(inTeam).forEach(x => {
-      x.xp = 0; x.level = 1; levelDownHp(x); x.slotsUsed = {}; x.pactUsed = 0; x.res = {}; x.active = [];
+      x.xp = 0; x.level = 1; levelDownHp(x); x.slotsUsed = {}; x.pactUsed = 0; x.arcUsed = {}; x.res = {}; x.active = [];
       chSave('char-' + x.id);
     });
     CH.party.log = (CH.party.log || []).filter(e => logTeam(e) !== chCurTeam()); chSave('party');
@@ -11072,6 +11413,7 @@ document.addEventListener('click', e => {
       }
     }
     if (!done && !at && si && si.pact && si.pact.lvl >= need && n0(c.pactUsed) < si.pact.n) { c.pactUsed = n0(c.pactUsed) + 1; done = true; msg = L(`Brugte en Pact Magic-slot (level ${si.pact.lvl}).`, `Used a Pact Magic slot.`); }
+    if (!done && !at && arcFree(c, need)) { c.arcUsed = { ...(c.arcUsed || {}), [need]: 1 }; done = true; msg = L(`Brugte din Mystic Arcanum (level ${need}). Den kommer igen efter et Long Rest.`, `Used your Mystic Arcanum (level ${need}). It comes back after a Long Rest.`); }
     // A spell that lasts (not "instantaneous") shows as a buff on the sheet, the GM screen and in the fight.
     // A new Concentration spell ends the old one.
     const name = d.spN, dur = String(d.spD || '');
@@ -11258,7 +11600,7 @@ document.addEventListener('click', e => {
     } else {
       // Hit Dice: all back (2024); the 2014 rules give back half the level (at least 1)
       c.hp = n0(c.hpMax); c.hpTemp = 0; c.hdUsed = invIs14(c) ? Math.max(0, n0(c.hdUsed) - Math.max(1, Math.floor(chLevel(c) / 2))) : 0; c.death = { s: 0, f: 0 };
-      c.slotsUsed = {}; c.pactUsed = 0; c.res = {}; c.active = [];
+      c.slotsUsed = {}; c.pactUsed = 0; c.arcUsed = {}; c.res = {}; c.active = [];
       const dw = invDawn(c); if (dw.length) restMore += L(' Charges tilbage: ', ' Charges back: ') + dw.join(', ') + '.';
       if (n0(c.exh) > 0) { c.exh = n0(c.exh) - 1; restMore += L(` Exhaustion er nu ${c.exh}.`, ` Exhaustion is now ${c.exh}.`); }
     }
@@ -11268,14 +11610,14 @@ document.addEventListener('click', e => {
     return;
   }
   if (d.hpFixed !== undefined) {
-    const ci = CLASS_INFO[c.cls], lvl = chLevel(c), gain = (lvl - n0(c.hpLvl || 1)) * hpFixedPer(c, ci);
+    const ci = CLASS_INFO[c.cls], lvl = chLevel(c), gain = hpFixedGain(c, ci, n0(c.hpLvl || 1), lvl);
     c.hpMax = n0(c.hpMax) + gain; c.hp = n0(c.hp) + gain; c.hpLvl = lvl; chSave('char-' + c.id); renderChars(); return;
   }
   if (d.luFeats !== undefined) {
     const lvl = chLevel(c), from = c.featLvl != null ? n0(c.featLvl) : n0(c.hpLvl || 1), feats = levelFeatures(c, from, lvl) || [];
     if (feats.length) {
       const byLvl = {};
-      feats.forEach(x => (byLvl[x.lvl] ||= []).push(`* ${x.name}: ${featShort(x.body)}`));
+      feats.forEach(x => (byLvl[x.lvl] ||= []).push(/^ability score improvement/i.test(x.name) && c.asiPick && c.asiPick[x.lvl] ? `* Feat: ${c.asiPick[x.lvl]}` : `* ${x.name}: ${featShort(x.body)}`));
       c.features = [String(c.features || '').trimEnd(), ...Object.keys(byLvl).map(l => `=== Level ${l} ===\n${byLvl[l].join('\n')}`)].filter(Boolean).join('\n\n');
     }
     c.featLvl = lvl; chSave('char-' + c.id); rerenderSheet(); return;
@@ -11301,8 +11643,10 @@ document.addEventListener('click', e => {
     const msg = luAsiApply(c, lvl, a, bb);
     chSave('char-' + c.id); rerenderSheet(); toast(`Level ${lvl}: ${msg}`); return;
   }
-  if (d.luAsifeat !== undefined) { c.asiLv = [...new Set([...(c.asiLv || []).map(Number), Number(d.luAsifeat)])]; chSave('char-' + c.id); rerenderSheet(); toast(L('Vælg din feat under fanen Features. Arket lægger dens tal på selv.', 'Pick your feat on the Features tab.')); return; }
+  if (d.luAsifeat !== undefined) { featDlgOpen(); luFeatLv = Number(d.luAsifeat); return; }
   if (d.witQuen !== undefined) { const before = n0(c.hpTemp); c.hpTemp = Math.max(before, WIT_SIGNS.Quen.temp); chSave('char-' + c.id); rerenderSheet(); toast(c.hpTemp > before ? L(`Quen: ${c.name} har nu ${c.hpTemp} temp HP.`, `Quen: ${c.hpTemp} temp HP.`) : L('Figuren har allerede så mange temp HP (de lægges ikke sammen).', 'Already has that many temp HP (they do not stack).')); return; }
+  if (d.invBreak !== undefined) { const x = invList(c)[Number(d.invBreak)]; if (x) { const b0 = invAC(c).ac; x.dmgd = 1; c.ac = n0(c.ac) + invAC(c).ac - b0; invSyncAttacks(c); chSave('char-' + c.id); rerenderSheet(); } return; }
+  if (d.invFix !== undefined) { const x = invList(c)[Number(d.invFix)]; if (x) { const b0 = invAC(c).ac; delete x.dmgd; c.ac = n0(c.ac) + invAC(c).ac - b0; invSyncAttacks(c); chSave('char-' + c.id); rerenderSheet(); toast(L(`${x.n} er repareret.`, `${x.n} is repaired.`)); } return; }
   if (d.invWipe !== undefined) { const x = invList(c)[Number(d.invWipe)]; if (x) { delete x.oil; chSave('char-' + c.id); rerenderSheet(); } return; }
   if (d.rollMode !== undefined) { rollMode = d.rollMode; rollModePaint(); return; }
   if (d.atkAll !== undefined) { const dl0 = diceLog[0], dlN = diceLog.length; attackAll(c, Number(d.atkAll)); if (diceLog[0] !== dl0 || diceLog.length !== dlN) rollShare(c, diceLog[0]); if (invList(c).length) rerenderSheet(); return; }
@@ -11723,7 +12067,7 @@ document.addEventListener('change', e => {
     f.arrayBuffer().then(buf => importPdfBuffer(buf, f.name));
     return;
   }
-  if (t.id === 'impTarget' && imp) { imp.target = t.value; imp.keepXp = imp.keepHp = undefined; renderImp(); }
+  if (t.id === 'impTarget' && imp) { imp.target = t.value; imp.keepXp = imp.keepHp = imp.keepNotes = undefined; renderImp(); }
   if (t.dataset && t.dataset.impOpt && imp) { imp[t.dataset.impOpt] = t.checked; renderImp(); }
 });
 document.addEventListener('click', e => {
@@ -12460,9 +12804,11 @@ function ogClick(t) {
   if (a === 'copy') {
     const text = ogSummary().map(([k, val]) => `${k}: ${val || '–'}`).join('\n');
     const done = ok => { el.textContent = ok ? L('Kopieret ✓', 'Copied ✓') : L('Markeret: tryk Ctrl+C', 'Selected: press Ctrl+C'); setTimeout(() => { el.textContent = L('Kopiér', 'Copy'); }, 1800); };
-    navigator.clipboard.writeText(text).then(() => done(true), () => {
-      const r = document.createRange(); r.selectNodeContents($('ogSum'));
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(false);
+    // copyValue also works where the clipboard API is missing or blocked (an old Safari, http, a frame); only if nothing works
+    // is the summary selected for Ctrl+C
+    copyValue(text).then(ok => {
+      if (!ok && $('ogSum')) { const r = document.createRange(); r.selectNodeContents($('ogSum')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      done(ok);
     });
     return true;
   }
@@ -12470,7 +12816,7 @@ function ogClick(t) {
     const S = state(current);
     S.q = v || ''; S.cat = el.dataset.c || 'all';
     renderPanel(); renderList(true);
-    $('bar').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    scrollToList();
     return true;
   }
   const keep = a === 'step' || a === 'reset' ? null : ogSpot(el);
@@ -12522,6 +12868,9 @@ function ogBuild(name) {
   const k = ogCls(ogItem('classes', og.cls)), b = ogBg(ogItem('backgrounds', og.bg)), s = ogSpecies(ogItem('species', og.sp)), ci = CLASS_INFO[og.cls] || {};
   const c = newChar(name || L('Ny figur', 'New character'));
   c.cls = og.cls; c.bg = og.bg; c.species = og.sp; c.level = 1; c.xp = 0;
+  // What the species step picked: a Small Human or Tiefling, and a Drow's Darkvision 120 ft. (the sheet only sees "Elf")
+  if (og.spc.size) c.size = og.spc.size;
+  if (og.sp === 'Elf' && og.spc.lin === 'Drow') c.senses = 'Darkvision 120 ft.';
   OG_ABIL.forEach(a => { c.abil[OG_AB[a]] = ogScore(a) || 10; });
   c.saves = {}; (ci.saves || []).forEach(a => { c.saves[a] = true; });
   // Skills from the class, the background and the species (Skilled's three come from the feat itself, below)
@@ -12946,7 +13295,8 @@ function advFindMon(name) {
   return hit;
 }
 function advFight(f, a) {
-  const b = BUDGET[(a.lvl || 1) - 1] || BUDGET[0], B = { low: b[0] * a.size, mod: b[1] * a.size, high: b[2] * a.size };
+  // The same budget Claude was given: each character's own level (an older adventure without them: the average level)
+  const B = budgetFor(Array.isArray(a.levels) && a.levels.length ? a.levels : Array(Math.max(1, n0(a.size))).fill(a.lvl || 1));
   const rows = f.monsters.map(x => ({ ...x, m: advFindMon(x.name) }));
   const xp = rows.reduce((s, r) => s + (r.m ? n0(r.m.xp) * r.count : 0), 0);
   return { rows, xp, d: difficulty(xp, B) };
@@ -12977,7 +13327,7 @@ function advProgText() {
 }
 function advCardHTML(a) {
   const K = ADV_KIND(), lens = ADV_LENS().find(x => x[0] === a.len), have = !!data.monstre;
-  if (!have && !advMonWait) { advMonWait = true; load('monstre'); if (loadDone.monstre) loadDone.monstre.then(() => { advMonWait = false; gmToolsPaint(); }); }
+  if (!have) needList('monstre', gmToolsPaint);
   const monBtn = m => `<button type="button" class="linkbtn" data-adv-mon="${esc(m.name)}">${esc(m.name)}</button>`;
   const sc = x => `<li><b>${esc(x.name)}</b>${K[x.kind] ? ` <span class="adv-kind">${K[x.kind]}</span>` : ''}${x.text ? `<br>${esc(x.text)}` : ''}</li>`;
   const scenes = a.len === 'camp' ? [1, 2, 3].map(n => { const l = a.scenes.filter(x => x.session === n); return l.length ? `<p class="adv-sess">${L('Spilgang', 'Session')} ${n}</p><ol>${l.map(sc).join('')}</ol>` : ''; }).join('') : `<ol>${a.scenes.map(sc).join('')}</ol>`;
@@ -13027,7 +13377,8 @@ async function advGo() {
   load('monstre');
   const P = advParty(), size = advOver.size || P.size, lvl = advOver.lvl || P.level, len = gmTool.advLen || 'one';
   // The party's own levels, unless the GM changed size or level in the box
-  const B = budgetFor(!advOver.size && !advOver.lvl && P.levels && P.levels.length === size ? P.levels : Array(size).fill(lvl)), lens = ADV_LENS().find(x => x[0] === len) || ADV_LENS()[1];
+  const levels = !advOver.size && !advOver.lvl && P.levels && P.levels.length === size ? P.levels.map(Number) : Array(size).fill(lvl);
+  const B = budgetFor(levels), lens = ADV_LENS().find(x => x[0] === len) || ADV_LENS()[1];
   const style = ADV_STYLES().find(x => x[0] === (gmTool.advStyle || 'creative')) || ADV_STYLES()[1], sparks = advSparks(style[2]);
   const prev = [...new Set((gmTool.advs || []).map(x => x.title).filter(Boolean))].slice(0, 5);
   const ctl = new AbortController();
@@ -13075,7 +13426,7 @@ At most ${lens[3][0]} scenes, ${lens[3][1]} NPCs and ${lens[3][2]} fights.`;
     } });
     const j = advParse(r && r.text);
     if (!j) throw { code: r && r.truncated ? 'too_long' : 'invalid_json' };
-    const a = { ...advClean(j), len, size, lvl, idea, style: style[0], sparks, at: Date.now() };
+    const a = { ...advClean(j), len, size, lvl, levels, idea, style: style[0], sparks, at: Date.now() };
     gmTool.advs = [a, ...(gmTool.advs || [])].slice(0, 5); gmTool.advI = 0; saveGmTool();
   } catch (e) {
     const c = e && e.code;
@@ -13624,7 +13975,7 @@ function renderPanel() {
   const selects = v.selects.map(s => `
     <div class="field">
       <label for="sel-${s.id}">${s.label}</label>
-      <select id="sel-${s.id}" data-sel="${s.id}">${s.options.map(([val, l]) => `<option value="${val}"${(S.selects[s.id] || '') === val ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="sel-${s.id}" data-sel="${s.id}">${s.options.map(([val, l]) => `<option value="${esc(val)}"${(S.selects[s.id] || '') === val ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
     </div>`).join('');
   const chipGroups = v.chips.map(g => {
     let counts = null;
@@ -13881,6 +14232,235 @@ function renderAll() {
   renderTabs(); renderPanel(); renderRoller(); renderCols(); renderList(true);
 }
 
+// ---------- Gaver til dit hold (Magiske genstande tab): magic items that fit each character's level, class and gear, and the campaign.
+// The GM picks a "mood" (a gritty Witcher world with little magic, or all magic items) and the books; each character gets 3 ideas,
+// and "Giv til" puts one in the character's backpack. ----------
+let gift = { mood: 'witcher', books: 'official', picks: {}, given: {} };
+try { const s = JSON.parse(localStorage.getItem('sk-gift') || 'null'); if (s) { if (s.mood === 'all') gift.mood = 'all'; if (s.books === 'all') gift.books = 'all'; } } catch (e) {}
+let giftOpen = false;
+try { giftOpen = localStorage.getItem('sk-gift-open') === '1'; } catch (e) {}
+const giftSave = () => { try { localStorage.setItem('sk-gift', JSON.stringify({ mood: gift.mood, books: gift.books })); } catch (e) {} };
+// The rarities that fit a level (the usual rule of thumb: tier 1 common and uncommon, tier 2 uncommon and rare, and so on)
+const GIFT_TIER = l => (l <= 4 ? ['common', 'uncommon'] : l <= 10 ? ['uncommon', 'rare'] : l <= 16 ? ['rare', 'very rare'] : ['very rare', 'legendary']);
+const GIFT_CASTER = ['Bard', 'Cleric', 'Druid', 'Sorcerer', 'Warlock', 'Wizard'];
+const GIFT_MARTIAL = ['Barbarian', 'Fighter', 'Monk', 'Paladin', 'Ranger', 'Rogue'];
+const GIFT_ARMOR = {
+  light: ['Barbarian', 'Bard', 'Cleric', 'Druid', 'Fighter', 'Paladin', 'Ranger', 'Rogue', 'Warlock'],
+  medium: ['Barbarian', 'Cleric', 'Druid', 'Fighter', 'Paladin', 'Ranger'],
+  heavy: ['Fighter', 'Paladin'],
+  shield: ['Barbarian', 'Cleric', 'Druid', 'Fighter', 'Paladin', 'Ranger']
+};
+// Things that feel wrong in a gritty world of monster hunters: flying ships and carpets, guns, space, and the wildest planar toys
+const GIFT_OFF = /carpet|broom of|airship|spelljammer|wildspace|astral|\bgun\b|pistol|musket|rifle|firearm|bullet|cannon|sphere of annihilation|deck of many|cubic gate|apparatus of|robe of the archmagi|staff of the magi|planar|well of many worlds|iron flask|crystal ball|daern|instant fortress|helm of teleportation|mirror of life trapping|portable hole|horn of valhalla/i;
+// Class features that an item's text can name (then it is made for that class)
+const GIFT_FEAT = [[/\brage\b/, 'Barbarian'], [/bardic inspiration/, 'Bard'], [/channel divinity/, 'Cleric'], [/wild shape/, 'Druid'], [/\bki\b|focus points|unarmed strike|martial arts/, 'Monk'],
+  [/divine smite|lay on hands/, 'Paladin'], [/hunter's mark|favored enemy/, 'Ranger'], [/sneak attack|cunning action/, 'Rogue'], [/sorcery points|metamagic/, 'Sorcerer'], [/eldritch|invocation|pact magic/, 'Warlock'], [/spellbook/, 'Wizard']];
+const giftInv = c => invList(c).map(x => String(x.n || x.dn || '').toLowerCase()).join(' | ');
+// The kinds of armor an item can be ("Armor (medium)", "Armor (plate)", "Armor (shield)"; "several kinds" reads the text)
+function giftArmorKinds(it) {
+  const s = (String(it.type || '') + ' ' + String(it.sub || '')).toLowerCase();
+  if (/shield/.test(s)) return ['shield'];
+  if (/\bplate\b|splint|chain mail|ring mail/.test(s) && !/half plate/.test(s)) return ['heavy'];
+  if (/breastplate|half plate|scale|chain shirt|\bhide\b/.test(s)) return ['medium'];
+  if (/leather|padded/.test(s)) return ['light'];
+  const t = /\b(light|medium|heavy)\b/.test(s) ? s : String(it.desc || '').toLowerCase().slice(0, 260);
+  const k = ['light', 'medium', 'heavy'].filter(x => new RegExp('(^|[^a-z])' + x + '([^a-z]|$)').test(t));
+  return k.length ? k : ['light', 'medium', 'heavy'];
+}
+// How well an item fits a character: [score, reason]. 0 = does not fit at all.
+function giftFit(c, it) {
+  const cls = c.cls || '', caster = GIFT_CASTER.includes(cls), half = cls === 'Paladin' || cls === 'Ranger', martial = GIFT_MARTIAL.includes(cls);
+  const t = it.searchDesc || '', att = String(it.attBy || '').toLowerCase();
+  if (att) {
+    const named = ['barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'].filter(k => att.includes(k));
+    if (named.length) return named.includes(cls.toLowerCase()) ? [4, L(`lavet til ${cls}`, `made for a ${cls}`)] : [0, ''];
+    if (/spellcaster/.test(att) && !caster && !half) return [0, ''];
+  }
+  const feat = GIFT_FEAT.find(([rx]) => rx.test(t));
+  if (feat) return feat[1] === cls ? [5, L(`bruger din ${cls}-evne`, `uses your ${cls} feature`)] : [0, ''];
+  const spelly = /spell attack|spell save dc|spell slot|cantrip|spellcasting/.test(t);
+  if (it.cat === 'Weapon') {
+    const inv = giftInv(c), sub = String(it.sub || '').toLowerCase().replace(/^any /, ''), ammo = /ammunition|arrow|bolt/.test(String(it.type || '').toLowerCase() + ' ' + it.name.toLowerCase());
+    if (ammo) return /bow|crossbow/.test(inv) ? [3, L('til din bue', 'for your bow')] : ['Ranger', 'Fighter', 'Rogue'].includes(cls) ? [1, L('til en bue', 'for a bow')] : [0, ''];
+    if (!martial && !['Cleric', 'Warlock', 'Bard', 'Druid'].includes(cls)) return [0, ''];
+    // A Rogue or a Monk does not fight with big, heavy weapons
+    if ((cls === 'Rogue' || cls === 'Monk') && /longsword|greatsword|greataxe|battleaxe|maul|halberd|glaive|pike|lance|warhammer|war pick|morningstar|flail|trident/.test(sub)) return [0, ''];
+    const words = sub.split(/,|\bor\b|\beller\b|\//).map(s => s.trim()).filter(Boolean);
+    const mine = words.find(w => w.length > 2 && (inv.includes(w.replace(/s$/, '')) || (w === 'sword' && /sword|rapier|scimitar/.test(inv)) || (w === 'axe' && /axe/.test(inv))));
+    if (mine) return [martial ? 5 : 2, L(`til dit våben (${mine})`, `for your weapon (${mine})`)];
+    return [martial ? 1.6 : 0.4, L('et våben', 'a weapon')];
+  }
+  if (it.cat === 'Armor') {
+    const k = giftArmorKinds(it).find(x => GIFT_ARMOR[x].includes(cls));
+    if (!k) return [0, ''];
+    return [k === 'shield' ? 2.5 : 3, k === 'shield' ? L('du kan bruge skjold', 'you can use a shield') : L(`du kan bære ${k === 'light' ? 'let' : k === 'medium' ? 'mellem' : 'tung'} rustning`, `you can wear ${k} armor`)];
+  }
+  // Witcher oils go on a weapon, and bombs are thrown
+  if (/\boil\b|venom/.test(it.name.toLowerCase()) && /coat/.test(t)) return martial ? [2.5, L('olie til dit våben', 'oil for your weapon')] : ['Cleric', 'Bard'].includes(cls) ? [0.4, L('olie til et våben', 'oil for a weapon')] : [0, ''];
+  if (/\bbomb\b/.test(t)) return [1.2, L('kastes i kamp', 'thrown in a fight')];
+  if (it.cat === 'Potion' && it.src === 'witcher') return c.witcher ? [3, L('witcher-drik', 'witcher potion')] : [0.3, L('witcher-drik: giftig for andre end witchers', 'witcher potion: toxic to non-witchers')];
+  if (it.cat === 'Potion') return [1.6, L('alle kan drikke den', 'anyone can drink it')];
+  if (it.cat === 'Wand' || it.cat === 'Staff' || it.cat === 'Scroll') {
+    if (caster) return [3.5, L('til en, der kaster spells', 'for a spellcaster')];
+    if (half && it.cat !== 'Staff') return [0.6, L('til en, der kaster spells', 'for a spellcaster')];
+    return it.cat === 'Staff' && !spelly && martial ? [0.6, L('kan bruges som kampstav', 'works as a quarterstaff')] : [0, ''];
+  }
+  if (spelly) return caster ? [3, L('styrker dine spells', 'boosts your spells')] : half ? [1.2, L('styrker dine spells', 'boosts your spells')] : [0, ''];
+  if (/stealth|hide|unseen|invisib/.test(t)) return ['Rogue', 'Ranger', 'Monk'].includes(cls) ? [3, L('godt til at snige', 'good for sneaking')] : [1, L('godt til at snige', 'good for sneaking')];
+  if (/weapon attack|attack rolls? with (?:a|this|the) weapon|damage rolls? with/.test(t)) return martial ? [2.5, L('godt i nærkamp', 'good in a fight')] : [0.6, L('godt i kamp', 'good in a fight')];
+  if (/bonus to (?:your )?(?:ac\b|armor class|saving throws)|armor class (?:increases|bonus)|\+\d (?:bonus )?to (?:ac|armor class)/.test(t)) return [2, L('beskytter alle', 'protects anyone')];
+  return [1.2, L('alle kan bruge den', 'anyone can use it')];
+}
+// The items to pick from: the chosen books, one version per name, no "varies" or artifacts, and in the Witcher mood nothing too wild
+function giftPool() {
+  const all = data.genstande || [];
+  const okSrc = it => gift.books === 'all' || ['srd52', 'srd51', 'witcher', 'egen'].includes(it.src);
+  return onePerName(all.filter(it => okSrc(it) && it.rk !== 'varies' && it.rk !== 'artifact' && (gift.mood === 'all' || !GIFT_OFF.test(it.name))));
+}
+// 3 ideas for one character, never one another character already has in this round
+function giftRoll(c, pool, taken) {
+  const lv = chLevel(c), tier = GIFT_TIER(lv), out = [];
+  const cands = pool.filter(it => tier.includes(it.rk) && !taken.has(it.search)).map(it => {
+    const [s, why] = giftFit(c, it);
+    // Witcher mood: the campaign's own things come first
+    const w = s * (gift.mood === 'witcher' && it.src === 'witcher' ? 4 : 1) * (it.rk === tier[0] ? 1.15 : 1);
+    return { it, w, why };
+  }).filter(x => x.w > 0);
+  let nWit = 0;
+  // One of each kind (one oil, one bomb, one armor, one weapon...), so the 3 ideas are different
+  const kind = x => (/^(olie|oil)/.test(x.why) ? 'oil' : /kastes|thrown/.test(x.why) ? 'bomb' : x.it.cat === 'Potion' ? 'potion' : x.it.cat === 'Armor' ? 'armor' : x.it.cat === 'Weapon' ? 'weapon' : x.it.cat === 'Wand' || x.it.cat === 'Staff' ? 'wand' : x.it.name);
+  for (let i = 0; i < 3 && cands.length; i++) {
+    // At most 2 of the 3 from the Witcher pack, so the books' items come too
+    if (nWit >= 2) for (let j = cands.length - 1; j >= 0; j--) if (cands[j].it.src === 'witcher') cands.splice(j, 1);
+    if (i) { const had = out.map(o => o.kind); for (let j = cands.length - 1; j >= 0; j--) if (had.includes(kind(cands[j]))) cands.splice(j, 1); }
+    if (!cands.length) break;
+    // Weighted pick: a good fit comes more often, but the list still changes each time
+    const sum = cands.reduce((s, x) => s + x.w * x.w, 0);
+    let r = Math.random() * sum, k = 0;
+    while (k < cands.length - 1 && (r -= cands[k].w * cands[k].w) > 0) k++;
+    const pick = cands.splice(k, 1)[0];
+    if (pick.it.src === 'witcher') nWit++;
+    out.push({ name: pick.it.name, why: pick.why, kind: kind(pick) });
+    taken.add(pick.it.search);
+    for (let j = cands.length - 1; j >= 0; j--) if (cands[j].it.search === pick.it.search) cands.splice(j, 1);
+  }
+  return out;
+}
+function giftRollAll(only) {
+  const team = CH.chars.filter(inTeam), pool = giftPool(), taken = new Set();
+  team.forEach(c => { if (only && only !== c.id) (gift.picks[c.id] || []).forEach(p => taken.add(p.name.toLowerCase())); });
+  team.forEach(c => { if (!only || only === c.id) gift.picks[c.id] = giftRoll(c, pool, taken); });
+}
+const giftRarity = rk => (RARITIES[RANK[rk]] || RARITIES[0])[lang];
+// The first sentence that says what the item does ("This wand has 7 charges." says nothing yet)
+const giftSum = d => firstSentence(String(d || '').replace(/^(?:this|the|it) [a-z ]*?has \d+ charges[^.]*\.\s*/i, '')) || firstSentence(d);
+function giftHTML() {
+  const team = CH.chars.filter(inTeam);
+  const head = `<summary><span class="gift-ico" aria-hidden="true">🎁</span><span class="gift-sum"><b>${L('Gaver til dit hold', 'Gifts for your party')}</b><small>${L('Magiske ting, der passer til jeres level, klasser og kampagne', 'Magic items that fit your levels, classes and campaign')}</small></span></summary>`;
+  if (!team.length) return head + `<div class="gift-body"><p>${L('Lav jeres figurer under <b>Figurer</b> først. Så foreslår siden ting, der passer til hver af dem.', 'Make your characters under <b>Characters</b> first. Then the page suggests items for each of them.')}</p></div>`;
+  if (!data.genstande) return head + `<div class="gift-body"><p class="muted">${L('Henter genstandene…', 'Loading the items…')}</p></div>`;
+  if (team.some(c => !gift.picks[c.id])) giftRollAll();
+  const byName = new Map(giftPool().map(it => [it.name, it]));
+  const chip = (attr, v, cur, label) => `<button type="button" class="chip" ${attr}="${v}" aria-pressed="${cur === v}">${label}</button>`;
+  const cards = team.map(c => {
+    const lv = chLevel(c), tier = GIFT_TIER(lv);
+    const rows = (gift.picks[c.id] || []).map(p => {
+      const it = byName.get(p.name) || (data.genstande || []).find(x => x.name === p.name);
+      if (!it) return '';
+      const given = gift.given[c.id + '|' + it.name];
+      return `<li class="gift-it ${it.rcls}">
+          <div class="gift-top">${badge(it.cat, ITEM_COLORS[it.cat])}<span class="gift-nm"><b>${esc(it.name)}</b><small>${esc(giftRarity(it.rk))}${it.att ? ' · Attunement' : ''}${it.src === 'witcher' ? ' · Witcher' : ''} · <i>${esc(p.why)}</i></small></span></div>
+          <details class="gift-more"><summary>${esc(giftSum(it.desc))}</summary><div class="desc">${md(it.desc)}</div></details>
+          ${given ? `<span class="loot-given">✓ ${L(`Lagt i ${esc(c.name)}s rygsæk`, `In ${esc(c.name)}'s backpack`)}</span>`
+            : `<button type="button" class="btn small gift-give" data-gift-give="${esc(c.id)}" data-name="${esc(it.name)}">🎁 ${L(`Giv til ${esc(c.name)}`, `Give to ${esc(c.name)}`)}</button>`}
+        </li>`;
+    }).join('');
+    return `<section class="gift-ch">
+        <header><span><b>${esc(c.name || '?')}</b> <small>${esc(c.cls || '')} ${lv}</small></span>
+          <button type="button" class="btn small" data-gift-re="${esc(c.id)}" aria-label="${L(`Nye forslag til ${esc(c.name)}`, `New ideas for ${esc(c.name)}`)}">↻ ${L('Andre', 'Others')}</button></header>
+        <p class="gift-tier">${L('Passer til level', 'Fits level')} ${lv}: ${tier.map(k => `<span class="${RARITIES[RANK[k]].cls}">${esc(giftRarity(k))}</span>`).join(` ${L('og', 'and')} `)}</p>
+        ${rows ? `<ul>${rows}</ul>` : `<p class="muted small">${L('Intet passer med de valg. Prøv "Alle magiske ting" eller "Også andre bøger".', 'Nothing fits these choices. Try "All magic items" or "Other books too".')}</p>`}
+      </section>`;
+  }).join('');
+  return head + `<div class="gift-body">
+      <div class="gift-opts">
+        <div class="chips" role="group" aria-label="${L('Hvilken slags verden?', 'What kind of world?')}">
+          ${chip('data-gift-mood', 'witcher', gift.mood, `⚔ ${L('Witcher-verden (lidt magi)', 'Witcher world (little magic)')}`)}
+          ${chip('data-gift-mood', 'all', gift.mood, `✨ ${L('Alle magiske ting', 'All magic items')}`)}
+        </div>
+        <div class="chips" role="group" aria-label="${L('Bøger', 'Books')}">
+          ${chip('data-gift-books', 'official', gift.books, L('Officielle regler + Witcher', 'Official rules + Witcher'))}
+          ${chip('data-gift-books', 'all', gift.books, L('Også andre bøger', 'Other books too'))}
+        </div>
+        <button type="button" class="btn small primary" data-gift-all>🎲 ${L('Nye forslag til alle', 'New ideas for everyone')}</button>
+      </div>
+      <p class="muted small gift-help">${gift.mood === 'witcher'
+        ? L('Witcher-verden: drikke, olier, bomber og sværd fra Witcher-pakken kommer oftere, og vilde ting som flyvende tæpper og skydevåben er taget ud.', 'Witcher world: potions, oils, bombs and swords from the Witcher pack come more often, and wild things like flying carpets and guns are left out.')
+        : L('Alle magiske ting fra de valgte bøger kan komme.', 'Any magic item from the chosen books can come.')}
+        ${L('Tommelfingerregel: giv holdet en magisk ting cirka hver anden spilgang, og lad den komme fra historien: et monsters hule, en taknemmelig landsby, en død heks.', 'Rule of thumb: give the party a magic item about every other session, and let it come from the story: a monster\'s lair, a grateful village, a dead witch.')}</p>
+      <div class="gift-grid">${cards}</div>
+    </div>`;
+}
+function giftPaint() {
+  const w = $('giftWrap');
+  if (!w) return;
+  const on = current === 'genstande';
+  w.hidden = !on;
+  if (!on) return;
+  const keep = w.querySelector('details.gift-box');
+  const was = keep ? keep.open : giftOpen;
+  w.innerHTML = `<details class="gift-box"${was ? ' open' : ''}>${giftHTML()}</details>`;
+}
+document.addEventListener('toggle', e => {
+  if (e.target.matches && e.target.matches('details.gift-box')) { giftOpen = e.target.open; try { localStorage.setItem('sk-gift-open', giftOpen ? '1' : '0'); } catch (err) {} }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gift-mood], [data-gift-books], [data-gift-all], [data-gift-re], [data-gift-give]');
+  if (!b || !b.closest('#giftWrap')) return;
+  const d = b.dataset;
+  if (d.giftMood !== undefined) { gift.mood = d.giftMood; giftSave(); giftRollAll(); }
+  else if (d.giftBooks !== undefined) { gift.books = d.giftBooks; giftSave(); giftRollAll(); }
+  else if (d.giftAll !== undefined) giftRollAll();
+  else if (d.giftRe !== undefined) giftRollAll(d.giftRe);
+  else if (d.giftGive !== undefined) {
+    const c = chById(d.giftGive), it = (data.genstande || []).find(x => x.name === d.name);
+    if (!c || !it) return;
+    invAdd(c, invFromRow('m', it, it.name), 1, 'pack');
+    chSave('char-' + c.id);
+    gift.given[c.id + '|' + it.name] = true;
+    toast(L(`${it.name} er lagt i ${c.name}s rygsæk`, `${it.name} put in ${c.name}'s backpack`));
+  }
+  giftPaint();
+  const again = d.giftGive !== undefined ? null : document.querySelector(`#giftWrap [${Object.keys(d).map(k => 'data-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()))[0]}="${CSS.escape(Object.values(d)[0])}"]`);
+  if (again) again.focus({ preventScroll: true });
+});
+
+// ---------- Level up: the HP die. A tap on "Slå HP" rolls the new levels' Hit Dice + Con (+ Dwarven Toughness / Draconic
+// Resilience), and the page adds the result to max HP (and to the current HP), at least 1 per level.
+// With real dice on, the page asks what the player rolled, like other rolls. ----------
+const luHpN = n => Math.max(1, n);
+function luHpLine(c, ci, n, bonTxt) {
+  const cm = modOf(c.abil.con), k = luHpN(n), per = k > 1 ? L(' pr. level', ' per level') : '';
+  return L(`Slå ${k > 1 ? `${k} Hit Dice` : 'din Hit Die'} (d${ci.hd}) + Con (${sgn(cm)})${per}${bonTxt || ''}, så lægger siden det til din max HP. Eller tag fast ${ci.hd / 2 + 1} + Con${per}.`,
+    `Roll ${k > 1 ? `${k} Hit Dice` : 'your Hit Die'} (d${ci.hd}) + Con (${sgn(cm)})${per}${bonTxt || ''}, and the page adds it to your max HP. Or take ${ci.hd / 2 + 1} + Con${per}.`);
+}
+function luHpBtn(c, ci, n) {
+  // Con for each level, plus what Dwarven Toughness or Draconic Resilience adds over these levels (hpBonusAt)
+  const lvl = chLevel(c), from = n0(c.hpLvl || 1);
+  const k = luHpN(n), b = k * modOf(c.abil.con) + Math.max(0, hpBonusAt(c, lvl) - hpBonusAt(c, from));
+  const ex = `${k}d${ci.hd}${b ? (b > 0 ? '+' : '') + b : ''}`, tx = `${k}d${ci.hd}${b ? (b > 0 ? ' + ' : ' − ') + Math.abs(b) : ''}`;
+  return `<button type="button" class="roll btn small primary lu-hp-roll" data-roll="${esc(ex)}" data-roll-label="${esc(L('HP til nyt level', 'HP for the new level'))}" data-hp-roll>🎲 ${L('Slå HP', 'Roll HP')} (${esc(tx)})</button>`;
+}
+function luHpRolled(c, tot) {
+  if (!c) return;
+  const lvl = chLevel(c), from = n0(c.hpLvl || 1);
+  if (lvl <= from) return;
+  const gain = Math.max(lvl - from, tot);   // at least 1 HP per level
+  c.hpMax = n0(c.hpMax) + gain; c.hp = n0(c.hp) + gain; c.hpLvl = lvl;
+  chSave('char-' + c.id); renderChars();
+  toast(L(`${c.name} slog ${tot} og får +${gain} HP. Max HP er nu ${c.hpMax}.`, `${c.name} rolled ${tot} and gains ${gain} HP. Max HP is now ${c.hpMax}.`));
+}
+
 /* ---------- Random picker ---------- */
 const OFFICIAL = ['srd52', 'srd51'];
 // Filter every version first, then keep one per name, so picking a book shows that book's version.
@@ -14129,6 +14709,56 @@ const GEAR_STATE = {
 };
 const LOOT_RARITY = cr => cr <= 4 ? [['common', 70], ['uncommon', 30]] : cr <= 10 ? [['uncommon', 50], ['rare', 50]] : cr <= 16 ? [['rare', 60], ['very rare', 40]] : [['very rare', 60], ['legendary', 40]];
 function pickRarity(cr) { let r = rollD(100); for (const [k, p] of LOOT_RARITY(cr)) { if ((r -= p) <= 0) return k; } return 'common'; }
+// Where the fight was: the place adds what lies around there (a camp, a sunken body, grave gifts, the monster's hoard), so the loot fits the scene.
+// Each find: [chance in %, (maxCr, mons) => { da, en, gp (coins, added to the gold), worth (can be sold), give (an item from Udstyr) }]
+let lootWhere = '';
+try { lootWhere = localStorage.getItem('sk-loot-where') || ''; } catch (e) {}
+const LOOT_PLACES = () => [
+  ['skov', L('Skov', 'Forest'), [
+    [40, () => ({ da: 'En forladt jagtlejr med en fælde', en: 'An abandoned hunting camp with a trap', give: 'Hunting Trap' })],
+    [35, () => ({ da: 'Sjældne urter ved et gammelt træ (til witcher-drikke eller et Herbalism Kit)', en: 'Rare herbs by an old tree (for witcher potions or a Herbalism Kit)', worth: rollCount('2d6') })],
+    [25, () => ({ da: 'Resterne af en tidligere eventyrer: en pung og et Healer\'s Kit', en: 'The remains of an earlier adventurer: a purse and a Healer\'s Kit', gp: rollCount('2d10'), give: "Healer's Kit" })]]],
+  ['sump', L('Sump', 'Swamp'), [
+    [40, () => ({ da: 'Et sunket lig med en rådden pung', en: 'A sunken body with a rotten purse', gp: rollCount('3d6') })],
+    [35, () => ({ da: 'Sumpurter og svampe (til alkymi)', en: 'Swamp herbs and mushrooms (for alchemy)', worth: rollCount('2d4') })],
+    [20, () => ({ da: 'En vandtæt kasse i mudderet med en Potion of Healing', en: 'A watertight box in the mud with a Potion of Healing', give: 'Potion of Healing' })]]],
+  ['vej', L('Vej og mark', 'Road and fields'), [
+    [50, () => ({ da: 'En plyndret vogn med handelsvarer (stof, krydderier) og et reb', en: 'A looted wagon with trade goods (cloth, spices) and a rope', worth: rollCount('2d6') * 5, give: 'Rope' })],
+    [35, () => ({ da: 'En kurér-taske med et brev og et kort: måske starten på et nyt eventyr', en: 'A courier\'s bag with a letter and a map: maybe the start of a new adventure', give: 'Map' })],
+    [25, () => ({ da: 'Vejpenge, som nogen havde samlet sammen', en: 'Road toll that someone had collected', gp: rollCount('2d10') })]]],
+  ['by', L('By', 'Town'), [
+    [60, () => ({ da: 'Fyldte punge: folk i byen har flere penge på sig', en: 'Full purses: town folk carry more money', gp: rollCount('2d6') })],
+    [35, () => ({ da: 'En nøgle til et værelse på kroen eller et lager', en: 'A key to a room at the inn or a warehouse' })],
+    [25, () => ({ da: 'En segl-ring eller et smykke', en: 'A signet ring or a piece of jewellery', worth: 25 })]]],
+  ['bjerg', L('Bjerge', 'Mountains'), [
+    [40, () => ({ da: 'En død klatrer med klatreudstyr og en lille pung', en: 'A dead climber with climbing gear and a small purse', gp: rollCount('1d10'), give: "Climber's Kit" })],
+    [35, () => { const n = rollCount('1d3+1'); return { da: `En rede med ${n} store æg (en alkymist køber dem)`, en: `A nest with ${n} large eggs (an alchemist buys them)`, worth: n * 10 }; }],
+    [25, () => ({ da: 'En åre af sølvmalm (kræver en skovl eller hakke)', en: 'A vein of silver ore (needs a shovel or pick)', worth: rollCount('2d6') * 5 })]]],
+  ['grav', L('Gravplads og ruiner', 'Graveyard and ruins'), [
+    [50, () => { const n = rollCount('1d3+1'); return { da: `Gravgaver: ${n} gamle smykker`, en: `Grave gifts: ${n} old pieces of jewellery`, worth: n * 10 }; }],
+    [35, () => ({ da: 'Gamle mønter i en urne', en: 'Old coins in an urn', gp: rollCount('3d6') })],
+    [25, () => ({ da: 'Hellig vand fra et forladt kapel', en: 'Holy water from an abandoned chapel', give: 'Holy Water' })]]],
+  ['kyst', L('Kyst og hav', 'Coast and sea'), [
+    [45, () => ({ da: 'Drivgods fra et skibsforlis: en kiste med mønter', en: 'Flotsam from a shipwreck: a chest with coins', gp: rollCount('2d10') })],
+    [35, () => { const n = rollCount('1d4+1'); return { da: `${n} perler i muslinger`, en: `${n} pearls in mussels`, worth: n * 10 }; }],
+    [25, () => ({ da: 'Et fiskenet fra en båd', en: 'A fishing net from a boat', give: 'Net' })]]],
+  ['hule', L('Monsterets hule eller dungeon', 'Lair or dungeon'), [
+    // In its lair even an animal has a hoard: what its earlier victims carried
+    [100, (maxCr, mons) => ({ da: 'Monsterets skat: knogler af tidligere ofre og det, de havde med', en: 'The monster\'s hoard: the bones of earlier victims and what they carried', gp: mons.reduce((s, m) => s + goldFor(m.cr), 0) })],
+    [40, maxCr => { const n = rollCount('1d3+1'), each = maxCr <= 4 ? 10 : maxCr <= 10 ? 50 : maxCr <= 16 ? 100 : 500; return { da: `${n} ædelsten`, en: `${n} gemstones`, worth: n * each }; }]]]
+];
+function lootPlaceFinds(maxCr, mons) {
+  const P = LOOT_PLACES().find(p => p[0] === lootWhere);
+  if (!P) return [];
+  return P[2].filter(([chance]) => rollD(100) <= chance).map(([, f]) => f(maxCr, mons));
+}
+function lootPlaceHTML(T) {
+  const chips = [['', L('Ikke valgt', 'Not set')], ...LOOT_PLACES().map(p => [p[0], p[1]])].map(([k, t]) => `<button type="button" class="chip" data-loot-where="${k}" aria-pressed="${lootWhere === k}">${esc(t)}</button>`).join('');
+  const P = LOOT_PLACES().find(p => p[0] === lootWhere), F = T.place || [];
+  const rows = F.map(f => `<li>${esc(L(f.da, f.en))}${f.gp ? ` <b>(${num(f.gp)} gp)</b>` : ''}${f.worth ? ` <span class="muted">(${L('værd ca.', 'worth about')} ${num(f.worth)} gp)</span>` : ''}${f.give ? lootGiveHTML('u', f.give, 1) : ''}</li>`).join('');
+  return `<div class="loot-where"><span class="muted small">${L('Hvor var kampen? Så passer loot til stedet.', 'Where was the fight? Then the loot fits the place.')}</span><div class="chips" role="group" aria-label="${L('Hvor var kampen?', 'Where was the fight?')}">${chips}</div></div>
+    ${P ? `<h4>📍 ${L('Fundet på stedet', 'Found at the place')} <small class="muted">(${esc(P[1])})</small></h4>${rows ? `<ul>${rows}</ul>` : `<p class="muted">${L('I leder, men finder ikke mere her.', 'You search, but find nothing more here.')}</p>`}` : ''}`;
+}
 let lastLoot = null;
 function rollLoot() {
   // If a fight is running and some monsters are down, loot only those; the same just after the fight ended (unless the
@@ -14157,18 +14787,22 @@ function rollLoot() {
   const ORDER = { weapon: 0, armor: 1 }, SORDER = { fine: 0, damaged: 1, broken: 2 };
   const gearList = Object.values(gear).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.name.localeCompare(b.name) || SORDER[a.state] - SORDER[b.state]);
   // A magic item only from monsters that carry treasure, and its rarity from the strongest of them
-  const maxCr = rich.length ? Math.max(...rich.map(m => m.cr)) : 0;
+  // In a lair or dungeon the monsters keep their hoard: even animals have the things their victims carried, and a magic item is likelier
+  const lair = lootWhere === 'hule';
+  const maxCr = rich.length ? Math.max(...rich.map(m => m.cr)) : lair ? Math.max(...mons.map(m => m.cr)) : 0;
   const items = [];
   const pool = data.genstande ? onePerName(data.genstande.filter(it => lootSrc !== '2024' || it.src === 'srd52')) : null;
-  const tries = maxCr >= 11 ? 2 : 1;
-  for (let t = 0; t < tries && pool && rich.length; t++) {
-    if (rollD(100) > Math.min(85, 25 + maxCr * 4)) continue;
+  const tries = maxCr >= 11 || lair ? 2 : 1;
+  for (let t = 0; t < tries && pool && (rich.length || lair); t++) {
+    if (rollD(100) > Math.min(90, 25 + maxCr * 4 + (lair ? 25 : 0))) continue;
     const rk = pickRarity(maxCr); let choices = pool.filter(it => it.rk === rk);
     if (choices.length < 3) choices = pool.filter(it => it.rk === 'uncommon');   // the 2024 rules have almost no common items
     const it = pickRandom(choices);
     if (it && !items.includes(it)) items.push(it);
   }
-  lastLoot = { gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
+  const place = lootPlaceFinds(maxCr, mons), placeGold = place.reduce((s, f) => s + n0(f.gp), 0);
+  gold += placeGold;
+  lastLoot = { place, placeGold, gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
   const box = $('lootBox'); if (box) box.innerHTML = lootHTML();
 }
 function lootHTML() {
@@ -14177,7 +14811,7 @@ function lootHTML() {
   // With wear on, broken pieces are left behind; with wear off, every piece drops and the same weapon is counted together
   const gearRows = lootWear ? (T.gear || []).filter(g => g.state !== 'broken') : Object.values((T.gear || []).reduce((acc, g) => { (acc[g.name] ||= { ...g, n: 0 }).n += g.n; return acc; }, {}));
   const gearLink = nm => `<button type="button" class="linkbtn" data-loot-gear="${esc(nm)}" title="${L('Se i Udstyr', 'See in Equipment')}">${esc(nm)}</button>`;
-  const gear = gearRows.map(g => `<li><b>${g.n} × ${gearLink(g.name)}</b>${lootWear ? ` <span class="gear-state ${g.state}">${GEAR_STATE[g.state]()}</span>` : ''}${lootGiveHTML('u', g.name, g.n)}</li>`).join('')
+  const gear = gearRows.map(g => `<li><b>${g.n} × ${gearLink(g.name)}</b>${lootWear ? ` <span class="gear-state ${g.state}">${GEAR_STATE[g.state]()}</span>` : ''}${lootGiveHTML('u', g.name, g.n, lootWear ? g.state : '')}</li>`).join('')
     + (T.ammo || []).map(a => `<li><b>${a.n} × ${gearLink(a.name)}</b> <span class="muted">(${L('kan samles op', 'can be picked up')})</span></li>`).join('');
   const items = T.items.map(it => `<li><button type="button" class="linkbtn" data-loot-item="${esc(it.name)}">${esc(it.name)}</button> <span class="muted">(${esc(rarityText(it.rarity))})</span>${lootGiveHTML('m', it.name, 1)}</li>`).join('');
   return `<div class="loot">
@@ -14187,8 +14821,9 @@ function lootHTML() {
       <button type="button" class="chip" data-loot-src="all" aria-pressed="${lootSrc === 'all'}">${L('Også andre bøger', 'Other books too')}</button>
     </div>
     <p class="muted">${T.partial ? L(`Fra de ${T.n} monstre, der er nede.`, `From the ${T.n} monsters that are down.`) : L(`Fra alle ${T.n} monstre i kampen.`, `From all ${T.n} monsters in the fight.`)}</p>
-    ${T.gold ? `<p class="loot-gold">💰 <b>${num(T.gold)} gp</b>${lootGoldHTML(T.gold)}</p>` : ''}
-    ${T.poor ? `<p class="muted small">${T.poor >= T.n ? L('Ingen guld og ingen magiske ting: dyr og væsner uden forstand har ingen penge med.', 'No gold and no magic items: animals and mindless creatures carry no money.')
+    ${lootPlaceHTML(T)}
+    ${T.gold ? `<p class="loot-gold">💰 <b>${num(T.gold)} gp</b>${T.placeGold ? ` <small class="muted">(${L(`heraf ${num(T.placeGold)} gp fundet på stedet`, `${num(T.placeGold)} gp of it found at the place`)})</small>` : ''}${lootGoldHTML(T.gold)}</p>` : ''}
+    ${T.poor ? `<p class="muted small">${T.poor >= T.n && !T.placeGold ? L('Ingen guld og ingen magiske ting: dyr og væsner uden forstand har ingen penge med.', 'No gold and no magic items: animals and mindless creatures carry no money.')
       : L(`${T.poor} af dem er dyr eller væsner uden forstand, så de har ingen penge med.`, `${T.poor} of them are animals or mindless creatures, so they carry no money.`)}</p>` : ''}
     ${(T.gear || []).length || (T.ammo || []).length ? `<h4>${L('Våben og rustning', 'Weapons and armour')} ${lootSrc === '2024' ? `<small class="muted">(${L('navne fra de officielle 2024-regler', 'names from the official 2024 rules')})</small>` : ''}</h4>${gear ? `<ul class="loot-gear">${gear}</ul>` : `<p class="muted">${L('Alt deres udstyr gik i stykker i kampen.', 'All their gear was broken in the fight.')}</p>`}
       <label class="loot-wear"><input type="checkbox" id="lootWear"${lootWear ? ' checked' : ''}> ${L('Ting kan være beskadigede eller i stykker (husregel, findes ikke på D&D Beyond)', 'Gear can be damaged or broken (house rule, not on D&D Beyond)')}</label>
@@ -14208,7 +14843,7 @@ const CONDITIONS = {
   exhaustion: ['Træthed i levels (1–6). Hvert level giver −2 på alle d20-slag og −5 fod speed. Level 6 = død. En long rest fjerner 1 level.', 'Comes in levels (1–6). Each level gives −2 to every d20 roll and −5 feet of speed. Level 6 = death. A long rest removes 1 level.'],
   frightened: ['Disadvantage på checks og angreb, så længe den kan se det, den er bange for. Den kan ikke selv gå tættere på det.', "Disadvantage on checks and attacks while it can see what it fears. It can't willingly move closer to it."],
   grappled: ['Grebet fast: speed er 0. Den kan bruge sin action på at prøve at slippe fri (Athletics eller Acrobatics).', 'Held: speed is 0. It can use its action to try to escape (Athletics or Acrobatics).'],
-  incapacitated: ['Kan ikke tage actions, bonus actions eller reactions.', "Can't take actions, bonus actions or reactions."],
+  incapacitated: ['Kan ikke tage actions, bonus actions eller reactions. Mister sin Concentration.', "Can't take actions, bonus actions or reactions. Loses Concentration."],
   invisible: ['Kan ikke ses. Angreb mod den har disadvantage, og dens egne angreb har advantage.', "Can't be seen. Attacks against it have disadvantage, and its own attacks have advantage."],
   paralyzed: ['Lammet: incapacitated, kan ikke bevæge sig eller tale. Fejler STR- og DEX-saves. Angreb mod den har advantage, og et hit fra 5 fod er altid et critical hit.', "Incapacitated, can't move or speak. Fails STR and DEX saves. Attacks against it have advantage, and a hit from within 5 feet is always a critical hit."],
   petrified: ['Forvandlet til sten: incapacitated, resistance mod al skade, immun over for gift og sygdom.', 'Turned to stone: incapacitated, resistance to all damage, immune to poison and disease.'],
@@ -14216,7 +14851,7 @@ const CONDITIONS = {
   prone: ['Ligger ned. Den kan kun kravle, og dens angreb har disadvantage. Angreb inden for 5 fod har advantage mod den, angreb længere væk har disadvantage. Det koster halvdelen af speed at rejse sig.', 'Lying down. It can only crawl, and its attacks have disadvantage. Attacks within 5 feet have advantage against it, attacks from farther away have disadvantage. Standing up costs half its speed.'],
   restrained: ['Bundet: speed er 0. Disadvantage på egne angreb og DEX-saves. Angreb mod den har advantage.', 'Speed is 0. Disadvantage on its attacks and DEX saves. Attacks against it have advantage.'],
   stunned: ['Lammet et øjeblik: incapacitated, fejler STR- og DEX-saves. Angreb mod den har advantage.', 'Incapacitated, fails STR and DEX saves. Attacks against it have advantage.'],
-  concentration: ['Holder fokus på en spell. Tager den skade, slår den en Constitution save (DC 10 eller halvdelen af skaden, det højeste). Fejler den, slutter spellen. Man kan kun have én ad gangen.', 'Keeping a spell going. When it takes damage it makes a Constitution save (DC 10 or half the damage, whichever is higher); on a fail the spell ends. Only one at a time.'],
+  concentration: ['Holder fokus på en spell. Tager den skade, slår den en Constitution save (DC 10 eller halvdelen af skaden, det højeste, men højst 30). Fejler den, slutter spellen. Den slutter også, hvis den bliver incapacitated (også Stunned, Paralyzed, Petrified og Unconscious). Man kan kun have én ad gangen.', 'Keeping a spell going. When it takes damage it makes a Constitution save (DC 10 or half the damage, whichever is higher, at most 30); on a fail the spell ends. It also ends when it becomes incapacitated (also Stunned, Paralyzed, Petrified and Unconscious). Only one at a time.'],
   unconscious: ['Bevidstløs: incapacitated, falder prone og taber det, den holder. Fejler STR- og DEX-saves. Angreb har advantage, og et hit fra 5 fod er altid et critical hit.', 'Incapacitated, falls prone and drops what it holds. Fails STR and DEX saves. Attacks have advantage, and a hit from within 5 feet is always a critical hit.']
 };
 const COND_RE = /\b(blinded|charmed|deafened|exhaustion|exhausted|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b/gi;
@@ -14356,6 +14991,7 @@ document.addEventListener('click', e => {
     e.stopPropagation();
     const entry = r.closest('p') && r.closest('p').querySelector('strong');
     const tot = rollExpr(r.dataset.roll, r.dataset.rollLabel || (entry ? entry.textContent.replace(/[.:]\s*$/, '') : ''));
+    if (r.dataset.hpRoll !== undefined && tot != null && $('charPage') && $('charPage').contains(r)) { luHpRolled(chCur(), tot); return; }
     if (r.dataset.chk === 'init' && tot != null && $('charPage') && $('charPage').contains(r)) { const c = chCur(); initRolled(c, tot); if (c && c.table) toast(L(`Initiativ ${tot} er sendt til GM'en`, `Initiative ${tot} sent to the GM`)); }
     else if (tot != null && $('charPage') && $('charPage').contains(r) && rollIsAttack(r)) rollShare(chCur(), diceLog[0]);
     return;
@@ -14393,7 +15029,7 @@ function realDiceNeed(t) {
   }
   const ci = CLASS_INFO[c.cls];
   if ((d.hdUse !== undefined || d.speedy !== undefined) && ci) return { what: d.speedy !== undefined ? 'Speedy Recovery' : 'Hit Die', slots: [{ f: ci.hd, n: 1, l: `d${ci.hd}` }] };
-  if (d.initSend !== undefined) return { what: 'Initiative', slots: rdD20('') };
+  if (d.initSend !== undefined) return { what: 'Initiative', slots: rdD20(rollMode), mode: rollMode };   // Advantage asks for both d20s
   if (d.dsRoll !== undefined) { if (!dsCan(c)) return null; const du = dsMode(c); return { what: 'Death Save', slots: rdD20(du), mode: du }; }
   if (d.invUse !== undefined) {
     const x = invList(c)[Number(d.invUse)], dice = x && n0(x.qty) > 0 && invUseKind(x) === 'heal' ? invHealDice(x) : null, m = dice && dice.match(/^(\d+)d(\d+)\+(\d+)$/);
@@ -14494,7 +15130,7 @@ window.addEventListener('click', e => {
   if (!t || t.disabled || !page || !page.contains(t)) return;
   // The sheet's numbers are plain numbers now (only Initiative still asks), so a tap on one does nothing.
   // The tap is stopped here and not ignored with CSS, so a save inside its label never ticks the box.
-  if (t.matches('button.roll') && t.dataset.chk !== 'init') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (t.matches('button.roll') && t.dataset.chk !== 'init' && t.dataset.hpRoll === undefined) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   let need = null;
   try { need = realDiceNeed(t); } catch (x) { need = null; }
   if (!need || !need.slots.length) return;
@@ -14505,10 +15141,15 @@ window.addEventListener('click', e => {
 /* ---------- Fight tracker: initiative order, hit points and notes during the fight ---------- */
 let fight = { on: false, round: 1, turn: 0, list: [] };
 const fightUndo = [];   // the last HP changes in the fight, newest last (Ctrl+Z or the Fortryd button). Only kept while the page is open.
+// A fixed key for each row of the fight (kept with the fight), used to find the same row again after a re-sort
+const fightKey = f => f.fid || (f.fid = 'f' + Math.random().toString(36).slice(2, 9));
+// The row a field belongs to: by its key (the list may have been re-sorted since the field was drawn), else by its number
+const fightRowOf = (t, i) => (t.dataset.fk && fight.list.find(f => f.fid === t.dataset.fk)) || (t.dataset.fk ? null : fight.list[Number(i)]);
 try { const s = JSON.parse(localStorage.getItem('sk-fight') || 'null'); if (s && Array.isArray(s.list)) fight = { ...fight, ...s }; } catch (e) {}
 const saveFight = () => { try { localStorage.setItem('sk-fight', JSON.stringify(fight)); } catch (e) {} fightPublishSoon(); if (tsOn) tsPaint(); };
 const abilMod0 = v => Math.floor((Number(v) - 10) / 2);
 function startFight() {
+  if (fight.on) fight.endT = Date.now();   // starting over: the old fight's initiative rolls do not count again
   // Players from Figurer get a fresh initiative roll (d20 + their Init); others type their own
   // Only lasting conditions follow a player into the new fight (no rounds, no Concentration DC, no Legendary Action count)
   let pcs = fight.list.filter(f => f.pc).map(f => {
@@ -14517,7 +15158,7 @@ function startFight() {
     return { ...f, conds, cc: null, la: 0, sel: false, init: ch ? (pcInitFresh(ch) ?? rollD(20) + modOf(ch.abil.dex) + n0(ch.initBonus)) : '', initT: ch && ch.initRoll ? n0(ch.initRoll.t) : 0 };
   });
   // NPCs the GM put in from the notes before the fight started (⚔ I kamp) join too
-  const npcs = fight.on ? [] : fight.list.filter(f => !f.pc && f.npc).map(f => ({ ...f, conds: [], cc: null, la: 0, sel: false }));
+  const npcs = fight.list.filter(f => !f.pc && f.npc).map(f => ({ ...f, hp: f.max ?? f.hp, conds: [], cc: null, la: 0, sel: false }));
   // The players ticked in the encounter builder join; players of that party who are not ticked stay out
   if (typeof encPartyPcs === 'function') pcs = encPartyPcs(pcs);
   const list = [];
@@ -14537,6 +15178,7 @@ function sortFight() {
 }
 // Conditions in the fight, with rounds that count down at the end of that creature's own turn
 let fightCondJust = null;   // the condition picked last ({ x: row, n, at }), so rounds typed right after it go on it
+const FIGHT_INCAP = ['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconscious'];
 const FIGHT_CONDS = ['blinded', 'charmed', 'deafened', 'exhaustion', 'frightened', 'grappled', 'incapacitated', 'invisible', 'paralyzed', 'petrified', 'poisoned', 'prone', 'restrained', 'stunned', 'unconscious', 'concentration'];
 const condLabel = k => k.charAt(0).toUpperCase() + k.slice(1);
 const fightCh = f => f && f.cid && typeof chById === 'function' ? chById(f.cid) : null;
@@ -14562,6 +15204,17 @@ function fightLoreHTML(m) {
     ${more ? `<details><summary>${L('Læs mere', 'Read more')}</summary><div class="desc">${md(more)}</div></details>` : ''}
     ${btns}
   </div></div>`;
+}
+// The fight needs the monsters' whole stat blocks (saves, immunities, Legendary Actions). Phones do not fetch them in the
+// background, so after a reload in the middle of a fight they are fetched here: at most every 30 seconds if the net fails.
+let fightMonTry = 0;
+function fightNeedMon() {
+  if (full.monstre || !fight.on || !fight.list.some(f => f.k && !f.pc) || Date.now() - fightMonTry < 30000) return;
+  fightMonTry = Date.now();
+  const p = fullFailed.monstre
+    ? getJSON(VIEWS.monstre.file).then(rows => loadWitcher().then(() => { fullFailed.monstre = false; full.monstre = true; base.monstre = rows; rebuild('monstre', true); }))
+    : (load('monstre'), loadDone.monstre);
+  if (p) p.then(() => { if (full.monstre && fight.on) renderFight(); }, () => {});
 }
 const fightMon = key => { const i = key.indexOf('|'); return (data.monstre || []).find(x => x.src === key.slice(0, i) && x.name === key.slice(i + 1)); };
 // A short stat block under the row, so the GM can see attacks and saves without leaving the fight.
@@ -14637,7 +15290,8 @@ function fightHTML() {
     const ch = fightCh(f), hasHp = !f.pc || !!ch;
     if (ch) chSpellAcFix(ch);
     const hp = ch ? Number(ch.hp) || 0 : Number(f.hp), max = ch ? Number(ch.hpMax) || 0 : Number(f.max);
-    const down = hasHp && hp <= 0;
+    const down = hasHp && (!f.pc || max > 0) && hp <= 0;   // a player with no HP filled in yet is not down
+    const fk = ` data-fk="${fightKey(f)}"`;   // a fixed key, so a repaint never moves the cursor to another row after a re-sort
     // HP bar: green, then yellow at half (Bloodied), red at a quarter
     const pct = hasHp && max > 0 ? Math.max(0, Math.min(100, Math.round(hp / max * 100))) : null;
     const band = pct == null ? '' : pct <= 25 ? ' low' : pct <= 50 ? ' mid' : '';
@@ -14657,13 +15311,13 @@ function fightHTML() {
       return `<div class="f-ds"><span>Death saves${hasFeat(ch, 'Durable', FEAT_2024) ? ' <small>(Advantage · Durable)</small>' : ''}:</span><span class="ok">${L('Succes', 'Success')} ${dots('s')}</span><span class="bad">${L('Fejl', 'Failure')} ${dots('f')}</span>${st}</div>`;
     })() : '';
     return `<li class="f-row${i === fight.turn ? ' turn' : ''}${down ? ' down' : ''}${f.pc ? ' pc' : ''}${f.hide ? ' f-hidden' : ''}">
-      <input class="f-init" type="text" inputmode="numeric" value="${esc(String(f.init))}" data-fi="${i}" aria-label="${L('Initiativ', 'Initiative')}" placeholder="?">
+      <input class="f-init" type="text" inputmode="numeric" value="${esc(String(f.init))}" data-fi="${i}"${fk} aria-label="${L('Initiativ', 'Initiative')}" placeholder="?">
       <div class="f-name">${chImgOk(ch) ? `<img class="f-pic" src="${esc(chImgOk(ch))}" alt="">` : ''}${f.k && !f.pc ? `<button type="button" class="f-peek" data-fpeek="${i}" title="${L('Vis stats', 'Show stats')}" aria-expanded="${i === fightStatIdx()}">${esc(f.name)}</button>` : `<b>${esc(f.name)}</b>`}<small>${sub}${ch && slotsOut(ch) ? ` · <span class="f-noslot">${L('ingen spell slots', 'no spell slots')}</span>` : ''}</small>${conds || buffs ? `<div class="f-conds">${conds}${buffs}</div>` : ''}${cc}${ds}</div>
-      ${hasHp ? `<div class="f-hp"><button type="button" data-fd="${i}" data-v="-1" aria-label="${L('Mindre HP', 'Less HP')}">−</button><input type="text" inputmode="text" enterkeyhint="done" autocomplete="off" value="${esc(String(hp))}" data-fh="${i}" aria-label="HP" title="${L('Skriv -7 for skade eller +5 for heling', 'Type -7 for damage or +5 for healing')}"><span>/ ${esc(String(max))}</span><button type="button" data-fd="${i}" data-v="1" aria-label="${L('Mere HP', 'More HP')}">+</button>${pct != null ? `<span class="f-bar${band}" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}</div>` : '<span></span>'}
+      ${hasHp ? `<div class="f-hp"><button type="button" data-fd="${i}" data-v="-1" aria-label="${L('Mindre HP', 'Less HP')}">−</button><input type="text" inputmode="text" enterkeyhint="done" autocomplete="off" value="${esc(String(hp))}" data-fh="${i}"${fk} aria-label="HP" title="${L('Skriv -7 for skade eller +5 for heling', 'Type -7 for damage or +5 for healing')}"><span>/ ${esc(String(max))}</span><button type="button" data-fd="${i}" data-v="1" aria-label="${L('Mere HP', 'More HP')}">+</button>${pct != null ? `<span class="f-bar${band}" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}</div>` : '<span></span>'}
       <div class="f-side">
         ${f.pc ? '' : `<button type="button" class="btn small f-hide" data-fhide="${i}" aria-pressed="${!!f.hide}" title="${L('Skjulte monstre kan spillerne ikke se på deres telefon', 'Players cannot see hidden monsters on their phones')}">${f.hide ? '🙈 ' + L('Skjult', 'Hidden') : '👁 ' + L('Synlig', 'Visible')}</button>`}
-        <input class="f-note" type="text" value="${esc(f.note || '')}" data-fn="${i}" placeholder="${L('Noter', 'Notes')}" aria-label="${L('Noter', 'Notes')}">
-        <span class="f-addcond"><select data-fcond="${i}" aria-label="${L('Giv en tilstand', 'Add a condition')}"><option value="">+ ${L('Tilstand', 'Condition')}</option>${FIGHT_CONDS.map(k => `<option value="${k}">${esc(condLabel(k))}</option>`).join('')}</select><input type="number" min="1" max="100" inputmode="numeric" data-fcondr="${i}" placeholder="${L('runder', 'rounds')}" aria-label="${L('Antal runder (tom = indtil den fjernes)', 'Rounds (empty = until removed)')}" title="${L('Antal runder. Tæller ned, når væsnets egen tur slutter. Tom = indtil du fjerner den.', 'Rounds. Counts down when the creature\'s own turn ends. Empty = until you remove it.')}"></span>
+        <input class="f-note" type="text" value="${esc(f.note || '')}" data-fn="${i}"${fk} placeholder="${L('Noter', 'Notes')}" aria-label="${L('Noter', 'Notes')}">
+        <span class="f-addcond"><select data-fcond="${i}" aria-label="${L('Giv en tilstand', 'Add a condition')}"><option value="">+ ${L('Tilstand', 'Condition')}</option>${FIGHT_CONDS.map(k => `<option value="${k}">${esc(condLabel(k))}</option>`).join('')}</select><input type="number" min="1" max="100" inputmode="numeric" data-fcondr="${i}"${fk} placeholder="${L('runder', 'rounds')}" aria-label="${L('Antal runder (tom = indtil den fjernes)', 'Rounds (empty = until removed)')}" title="${L('Antal runder. Tæller ned, når væsnets egen tur slutter. Tom = indtil du fjerner den.', 'Rounds. Counts down when the creature\'s own turn ends. Empty = until you remove it.')}"></span>
       </div>
       <button type="button" class="enc-del" data-fx="${i}" aria-label="${L('Fjern', 'Remove')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
     </li>${i === fightStatIdx() ? fightStatHTML(f, i === fight.turn) : ''}`;
@@ -14742,6 +15396,8 @@ function fightArea(kind) {
   if (kind === 'all' || kind === 'none') { fightLiveMons().forEach(([f]) => { f.sel = kind === 'all'; }); saveFight(); renderFight(); return; }
   const sel = fightLiveMons().map(([f]) => f).filter(f => f.sel);
   if (!sel.length) { toast(L('Vælg først et eller flere monstre', 'Pick one or more monsters first')); return; }
+  // Saves and immunities come from the whole stat blocks: without them every save would be +0 and immunity ignored
+  if (sel.some(f => f.k) && !full.monstre) { fightMonTry = 0; fightNeedMon(); toast(L('Henter monstrenes stats… tryk igen om et øjeblik', 'Loading the monsters\x27 stats… tap again in a moment')); return; }
   const ab = A.ab || 'dex', dc = Number(A.dc) || 13;
   let dmg = 0, dtxt = '';
   if (kind === 'hit') {
@@ -14820,9 +15476,19 @@ function fightHpOut(x, v, relative) {
   if (note && typeof chSave === 'function') chSave('char-' + ch.id);
   return note ? [note] : [];
 }
+// The player's own fields a fight step may change, as text, before and after the step: Undo only puts back a field that
+// still has this step's value, so a heal or a spell the player added on the phone since then stays
+const FU_CH = ['hp', 'hpTemp', 'death', 'active'];
+const fightChSnap = ch => ch ? Object.fromEntries(FU_CH.map(k => [k, JSON.stringify(k === 'active' ? chActive(ch) : k === 'death' ? (ch.death || { s: 0, f: 0 }) : (ch[k] ?? null))])) : null;
 function fightHpApply(x, v, relative) {
+  const u = { x, hp: x.hp, conds: x.conds ? x.conds.map(c => ({ ...c })) : x.conds, cc: x.cc, ch: fightChSnap(fightCh(x)) };
+  const msg = fightHpApply1(x, v, relative, u);
+  u.after = fightChSnap(fightCh(x));
+  return msg;
+}
+function fightHpApply1(x, v, relative, u) {
   const ch = fightCh(x), was = fightHpNow(x), tmp = ch ? n0(ch.hpTemp) : 0;
-  fightUndo.push({ x, hp: x.hp, conds: x.conds ? x.conds.map(c => ({ ...c })) : x.conds, cc: x.cc, ch: ch ? { hp: ch.hp, hpTemp: ch.hpTemp, death: { ...(ch.death || { s: 0, f: 0 }) }, active: chActive(ch).map(a => ({ ...a })) } : null });
+  fightUndo.push(u);
   if (fightUndo.length > 20) fightUndo.shift();
   fightSetHp(x, v, relative);
   const now = fightHpNow(x), dmg = relative ? Math.max(0, -v) : Math.max(0, was - now), msg = [];
@@ -14852,9 +15518,19 @@ function fightUndoLast() {
     if (!fight.on || !fight.list.includes(u.x)) continue;   // that row was removed, or the fight ended
     const before = fightHpNow(u.x), ch = fightCh(u.x);
     u.x.hp = u.hp; u.x.conds = u.conds; u.x.cc = u.cc;
-    if (ch && u.ch) { ch.hp = u.ch.hp; ch.hpTemp = u.ch.hpTemp; ch.death = u.ch.death; if (u.ch.active) ch.active = u.ch.active; if (typeof chSave === 'function') chSave('char-' + ch.id); }
+    let kept = 0;
+    if (ch && u.ch) {
+      const now = fightChSnap(ch);
+      FU_CH.forEach(k => {
+        if (u.after && now[k] !== u.after[k]) { if (now[k] !== u.ch[k]) kept++; return; }   // changed since (by the player): leave it
+        const v = JSON.parse(u.ch[k]);
+        if (k === 'hp' || k === 'hpTemp') { if (v == null) delete ch[k]; else ch[k] = v; } else ch[k] = v;
+      });
+      if (typeof chSave === 'function') chSave('char-' + ch.id);
+    }
     saveFight(); renderFight();
-    toast(L(`Fortrudt: ${u.x.name} ${before} → ${fightHpNow(u.x)} HP`, `Undone: ${u.x.name} ${before} → ${fightHpNow(u.x)} HP`));
+    const kTxt = kept ? L(' (det, spilleren selv har ændret siden, er beholdt)', ' (what the player changed since is kept)') : '';
+    toast(L(`Fortrudt: ${u.x.name} ${before} → ${fightHpNow(u.x)} HP${kTxt}`, `Undone: ${u.x.name} ${before} → ${fightHpNow(u.x)} HP${kTxt}`));
     return true;
   }
   toast(L('Der er ikke mere at fortryde', 'Nothing more to undo'));
@@ -14862,7 +15538,7 @@ function fightUndoLast() {
 }
 const fightCanUndo = () => fightUndo.some(u => fight.list.includes(u.x));
 const fightHpNow = x => { const ch = fightCh(x); return ch ? (Number(ch.hp) || 0) : (Number(x.hp) || 0); };
-function renderFight() { document.querySelectorAll('#fightBox, #gmFight').forEach(b => { b.innerHTML = fightHTML(); }); fightTitle(); }
+function renderFight() { fightNeedMon(); document.querySelectorAll('#fightBox, #gmFight').forEach(b => { b.innerHTML = fightHTML(); }); fightTitle(); }
 function fightClick(t) {
   const fh = t.closest('[data-fhide]');
   if (fh) { const x = fight.list[Number(fh.dataset.fhide)]; if (x) { x.hide = !x.hide; saveFight(); renderFight(); } return true; }
@@ -14884,6 +15560,10 @@ function fightClick(t) {
   if (f) {
     const a = f.dataset.f;
     if (a === 'undo') { fightUndoLast(); return true; }
+    // Ending the fight removes every monster with its HP: one stray tap next to "Næste tur" must not do that
+    // The XP for the summary comes from the monster list: wait for it (after a reload it may not be there yet)
+    if (a === 'end' && !data.monstre && fight.list.some(x => x.k && !x.pc)) { fightMonTry = 0; fightNeedMon(); toast(L('Henter monstrenes XP… tryk igen om et øjeblik', 'Loading the monsters\x27 XP… tap again in a moment')); return true; }
+    if (a === 'end' && fight.list.some(x => !x.pc) && !armed(f, L('Afslut kampen? Tryk igen', 'End the fight? Tap again'))) return true;
     fight.peek = null;   // a new turn, sort or change shows whoever's turn it is again
     if (a === 'next' && fight.list.length) {
       fight.list.forEach(z => { z.cc = null; });   // the Concentration save was rolled during that turn
@@ -14904,7 +15584,7 @@ function fightClick(t) {
       fight.turn = j;
     }
     if (a === 'sort') sortFight();
-    if (a === 'end') { fight.summary = fightSummary(); fight.on = false; fight.list = fight.list.filter(x => x.pc); }
+    if (a === 'end') { fight.summary = fightSummary(); fight.on = false; fight.endT = Date.now(); fight.list = fight.list.filter(x => x.pc); }
     if (a === 'xpall' && fight.summary) fight.summary.useAll = !fight.summary.useAll;
     if (a === 'xpclose') fight.summary = null;
     if (a === 'xpgive' && fight.summary && !fight.summary.given && typeof giveXp === 'function') {
@@ -14957,13 +15637,15 @@ function fightClick(t) {
     } else if (fight.turn >= n) fight.turn = 0;
     saveFight(); renderFight(); return true;
   }
+  // Starting over puts every monster back at full HP in round 1: ask once when a fight is going
+  if (t.closest('#fightStart') && fight.on && fight.list.some(x => !x.pc) && !armed(t.closest('#fightStart'), L('Start forfra? Tryk igen', 'Start over? Tap again'))) return true;
   if (t.closest('#fightStart')) { startFight(); renderEncounter(); $('fightBox') && $('fightBox').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); return true; }
   return false;
 }
 function fightChange(t) {
   if (t.dataset.fsel != null) { const x = fight.list[Number(t.dataset.fsel)]; if (x) { x.sel = t.checked; saveFight(); } return true; }
   if (t.dataset.fareaIn != null) { const A = fight.area = fight.area || {}; A[t.dataset.fareaIn] = t.type === 'checkbox' ? t.checked : t.value; A.open = true; saveFight(); return true; }
-  if (t.dataset.fi != null) { const x = fight.list[Number(t.dataset.fi)]; if (x) { x.init = t.value.trim(); saveFight(); } return true; }
+  if (t.dataset.fi != null) { const x = fightRowOf(t, t.dataset.fi); if (x) { x.init = t.value.trim(); saveFight(); } return true; }
   if (t.dataset.fcond != null) {
     const x = fight.list[Number(t.dataset.fcond)], k = t.value;
     if (x && k) {
@@ -14972,20 +15654,29 @@ function fightChange(t) {
       if (fight.on && x === fight.list[fight.turn]) c.fresh = 1;   // given during its own turn: counts from the end of this turn
       x.conds = (x.conds || []).filter(z => z.n !== k); x.conds.push(c);
       fightCondJust = { x, n: k, at: Date.now() };
+      // Incapacitated (and the conditions that include it) ends Concentration, in the 2014 and the 2024 rules
+      if (FIGHT_INCAP.includes(k)) {
+        const ch = fightCh(x), sp = ch ? chActive(ch).find(a => a.conc) : null;
+        if (sp || x.conds.some(z => z.n === 'concentration')) {
+          x.conds = x.conds.filter(z => z.n !== 'concentration'); x.cc = null;
+          if (sp) { ch.active = chActive(ch).filter(a => !a.conc); if (typeof chSave === 'function') chSave('char-' + ch.id); }
+          toast(L(`Concentration slutter for ${x.name}${sp ? ` (${sp.n})` : ''}: ${condLabel(k)}`, `Concentration ends for ${x.name}${sp ? ` (${sp.n})` : ''}: ${condLabel(k)}`));
+        }
+      }
       saveFight(); renderFight();
     }
     return true;
   }
   if (t.dataset.fcondr != null) {
     // Rounds typed just after picking the condition go on that condition (typed first, they are used by the pick)
-    const x = fight.list[Number(t.dataset.fcondr)], r = Math.floor(Number(t.value)) || null, J = fightCondJust;
+    const x = fightRowOf(t, t.dataset.fcondr), r = Math.floor(Number(t.value)) || null, J = fightCondJust;
     const c = J && J.x === x && Date.now() - J.at < 30000 ? (x.conds || []).find(z => z.n === J.n) : null;
     if (c && r && r > 0 && !c.r) { c.r = Math.min(100, r); fightCondJust = null; saveFight(); renderFight(); }
     return true;
   }
-  if (t.dataset.fn != null) { const x = fight.list[Number(t.dataset.fn)]; if (x) { x.note = t.value; saveFight(); } return true; }
+  if (t.dataset.fn != null) { const x = fightRowOf(t, t.dataset.fn); if (x) { x.note = t.value; saveFight(); } return true; }
   if (t.dataset.fh != null) {
-    const x = fight.list[Number(t.dataset.fh)], v = t.value.trim().replace('−', '-');
+    const x = fightRowOf(t, t.dataset.fh), v = t.value.trim().replace('−', '-');
     if (x && v) {
       const n = Number(v.replace(/^[+-]/, '')), before = fightHpNow(x);
       const msg = isNaN(n) ? [] : fightHpApply(x, /^-/.test(v) ? -n : n, /^[+-]/.test(v));
@@ -15061,7 +15752,7 @@ document.addEventListener('keydown', e => {
 });
 new MutationObserver(() => rollFoldPaint()).observe($('roller'), { childList: true });
 matchMedia(PHONE).addEventListener('change', () => rollFoldPaint());
-function renderRoller() {
+function renderRoller() { giftPaint();
   rollFoldPaint();
   $('roller').hidden = !VIEWS[current].encounter && !VIEWS[current].roll && !VIEWS[current].origin;
   if (VIEWS[current].encounter) { renderEncounter(); return; }
@@ -15150,7 +15841,8 @@ let witcherPromise = null, witcherFailed = false;
 // already loaded are built again with the Witcher pack in them.
 const loadWitcher = () => witcherPromise || (witcherPromise = getJSON('witcher.json').then(w => {
   witcherData = w || {};
-  if (witcherFailed) { witcherFailed = false; HB_VIEWS.forEach(k => { if (base[k]) rebuild(k, true); }); }
+  // Not quietly: the Witcher rows come before homebrew, so the row numbers move and the open list is drawn again
+  if (witcherFailed) { witcherFailed = false; HB_VIEWS.forEach(k => { if (base[k]) { state(k).open.clear(); rebuild(k); } }); }
   return witcherData;
 }, () => { witcherFailed = true; setTimeout(() => { witcherPromise = null; }, 30000); return witcherData; }));
 let homebrew = { genstande: [], spells: [], monstre: [] };
@@ -15790,6 +16482,8 @@ $('roller').addEventListener('click', e => {
   if (t.closest('#lootRoll, #lootRoll2')) { rollLoot(); return; }
   const li = t.closest('[data-loot-item]');
   if (li) { const S = state('genstande'); S.q = li.dataset.lootItem; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
+  const lw = t.closest('[data-loot-where]');
+  if (lw) { lootWhere = lw.dataset.lootWhere; try { localStorage.setItem('sk-loot-where', lootWhere); } catch (e) {} rollLoot(); return; }
   const ls = t.closest('[data-loot-src]');
   if (ls) { lootSrc = ls.dataset.lootSrc; try { localStorage.setItem('sk-loot-src', lootSrc); } catch (e) {} rollLoot(); return; }
   const lg = t.closest('[data-loot-gear]');
@@ -15810,7 +16504,7 @@ $('roller').addEventListener('click', e => {
     const S = state(current);
     S.q = showBtn.dataset.encShow;
     renderPanel(); renderList(true);
-    $('bar').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    scrollToList();
     return;
   }
   if (t.closest('#encSuggest')) {
@@ -16085,6 +16779,8 @@ show(location.hash.slice(1));
 setTimeout(prefetchAll, 2500);
 samplePromise.then(() => { if (sampleOff && lang === 'da') document.querySelectorAll('.desc-wrap').forEach(el => { const it = data[current]?.[Number(el.dataset.vid)]; if (it) el.innerHTML = descInner(it, el.dataset.kind); }); });
 </script>
+
+
 
 
 
