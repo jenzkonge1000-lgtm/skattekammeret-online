@@ -643,6 +643,27 @@ details.cond-orig .desc { margin-top: .4rem; }
 .gear-state { display: inline-block; font-size: .8rem; font-weight: 700; padding: 0 .45rem; border-radius: 99px; border: 1px solid currentColor; }
 .loot-src { margin: .5rem 0 .2rem; }
 .loot-where { display: grid; gap: .3rem; margin: .4rem 0 .2rem; }
+.loot-chance { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .9rem; margin: 0 0 .3rem; }
+.loot-chance select { width: auto; }
+.loot-fit { color: var(--r-uncommon); font-weight: 700; }
+.loot-wheel { display: grid; gap: .6rem; justify-items: center; margin: .6rem 0; padding: .9rem; border: 1px solid rgba(217, 180, 90, .4); border-radius: 10px; background: radial-gradient(circle at 50% 38%, rgba(217, 180, 90, .14), transparent 62%), var(--panel); }
+.loot-wheel svg { width: min(340px, 82vw); height: auto; overflow: visible; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .55)); }
+.loot-wheel .lw-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; width: 100%; }
+.loot-wheel .lw-name { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; letter-spacing: .03em; fill: #f6ead0; paint-order: stroke; stroke: rgba(25, 12, 2, .75); stroke-width: 2.6px; }
+.loot-wheel .lw-seg { stroke: #d9b45a; stroke-width: .9; transition: filter .5s; }
+.loot-wheel .lw-dim { filter: brightness(.5) saturate(.6); }
+.loot-wheel .lw-win { animation: lwGlow 1s ease-in-out infinite alternate; }
+@keyframes lwGlow { from { filter: brightness(1.05); } to { filter: brightness(1.45) saturate(1.2); } }
+.loot-wheel .lw-pin { transform-box: fill-box; transform-origin: 50% 10%; }
+.loot-wheel .lw-pin.tick { animation: lwTick .13s ease-out; }
+@keyframes lwTick { 35% { transform: rotate(-20deg); } }
+.loot-wheel .lw-res { margin: 0; font-size: 1.15rem; text-align: center; }
+.loot-wheel .lw-pop { animation: lwPop .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes lwPop { from { transform: scale(.6); opacity: 0; } }
+.loot-wheel .chips { justify-content: center; }
+.loot-wheel .lw-chip { display: inline-flex; align-items: center; gap: .35rem; }
+.loot-wheel .lw-chip[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+.loot-wheel .lw-dot { width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid #d9b45a; flex: none; }
 .loot-wear { display: flex; gap: .4rem; align-items: flex-start; margin: .5rem 0 0; font-size: .88rem; cursor: pointer; } .loot-wear input { margin-top: .2rem; }
 .gear-state.fine { color: var(--r-uncommon); } .gear-state.damaged { color: var(--r-legendary); } .gear-state.broken { color: var(--r-artifact); }
 
@@ -2823,6 +2844,34 @@ body.ts-on { overflow: hidden; }
 .gift-tier .r-common { --rc: var(--r-common); } .gift-tier .r-uncommon { --rc: var(--r-uncommon); } .gift-tier .r-rare { --rc: var(--r-rare); } .gift-tier .r-veryrare { --rc: var(--r-veryrare); } .gift-tier .r-legendary { --rc: var(--r-legendary); }
 :root[data-layout="witcher"] .gift-box, :root[data-layout="witcher"] .gift-ch { border-radius: 2px; border-color: #4a4132; }
 :root[data-layout="witcher"] .gift-sum b { color: var(--gold); }
+.nm-open-row { margin: .4rem 0 0; }
+.nm-box { margin: .6rem 0; padding: .7rem .8rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+.nm-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.nm-head b { font-family: var(--display); font-size: 1.05rem; }
+.nm-x { font: inherit; font-size: 1.4rem; line-height: 1; min-width: 2.4rem; min-height: 2.4rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.nm-x:hover { color: var(--ink); }
+.nm-fit { margin: .1rem 0 .5rem; font-size: .86rem; color: var(--muted); }
+.nm-fit b { color: var(--ink); font-weight: 600; }
+.nm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem 1rem; margin: .7rem 0; }
+.nm-grp h4 { margin: 0 0 .35rem; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nm-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+.nm-pick { font: inherit; font-size: .92rem; padding: .3rem .7rem; min-height: 2.3rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
+.nm-pick:hover { border-color: var(--accent); }
+.nm-pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--surface)); }
+.nm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.sh-top .nm-open { flex: none; }
+:root[data-layout="witcher"] .nm-box { border-radius: 2px; border-left-color: var(--gold); }
+:root[data-layout="witcher"] .nm-pick { border-radius: 2px; }
+.gml-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.gml-it { display: grid; gap: .35rem; padding: .55rem .75rem; border: 1px solid var(--line); border-left: 3px solid var(--rc, var(--line)); border-radius: 8px; background: var(--panel); }
+.gml-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; }
+.gml-top .linkbtn { font-weight: 700; color: var(--rc, var(--ink)); }
+.gml-it .loot-give { margin-left: 0; font-size: .85rem; padding: .3rem .4rem; max-width: 12rem; }
+.gml-it.r-common { --rc: var(--r-common); } .gml-it.r-uncommon { --rc: var(--r-uncommon); } .gml-it.r-rare { --rc: var(--r-rare); } .gml-it.r-veryrare { --rc: var(--r-veryrare); } .gml-it.r-legendary { --rc: var(--r-legendary); } .gml-it.r-artifact { --rc: var(--r-artifact); }
+.gm-rule .loot-src { margin: .55rem 0 0; }
+.gml-it .gift-more summary { color: var(--ink); font-weight: 400; }
+.gm-rule .sh-row select[data-gm-loot-tier] { flex: 2 1 15rem; max-width: 24rem; }
+:root[data-layout="witcher"] .gml-it { border-radius: 2px; }
 .sh-fp-changed { margin: 0 0 .5rem; padding: .45rem .6rem; border-left: 3px solid var(--r-legendary); background: color-mix(in oklab, var(--r-legendary) 9%, transparent); font-size: .92rem; }
 .sh-feat-only .check { display: inline-flex; margin-left: .3rem; }
 </style>
@@ -5742,7 +5791,7 @@ function gmToolsHTML() {
       <div class="gm-dice">${NAME_KINDS().map(([k, t]) => `<button type="button" class="btn small" data-gm-name="${k}">${t}</button>`).join('')}</div>
       ${gmTool.names.length ? `<ul class="gm-names">${gmTool.names.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="muted small">${L('Tryk for 5 navne ad gangen.', 'Tap for 5 names at a time.')}</p>`}
     </details>
-    ${gmEncHTML()}
+    ${gmEncHTML()}${gmLootHTML()}
     <details class="gm-rule" open><summary>🌦 ${L('Vejr og tid på dagen', 'Weather and time of day')}</summary>
       <div class="sh-row"><select data-gm-season aria-label="${L('Årstid', 'Season')}">${Object.entries(S).map(([k, t]) => `<option value="${k}"${k === gmTool.season ? ' selected' : ''}>${t}</option>`).join('')}</select>
         <button type="button" class="btn small primary" data-gm-weather>${L('Slå vejr', 'Roll weather')}</button></div>
@@ -9642,7 +9691,7 @@ function sheetHTML(c) {
   const classOpts = Object.keys(CLASS_INFO);
   return `<article class="sheet" data-tab="${esc(shTabFor(c))}">
     <div class="sh-top">
-      ${portraitHTML(c)}<input class="sh-name" type="text" data-f="name" value="${esc(c.name)}" aria-label="${L('Figurens navn', 'Character name')}">
+      ${portraitHTML(c)}<input class="sh-name" type="text" data-f="name" value="${esc(c.name)}" aria-label="${L('Figurens navn', 'Character name')}"><button type="button" class="btn small nm-open" data-nm-open="sheet" aria-expanded="${nmState.open === 'sheet' && nmState.cid === c.id}" title="${L('Find på et navn, der passer til figuren', 'Suggest a name that fits the character')}">🎲 ${L('Navn', 'Name')}</button>
       <div class="sh-tools">
         ${c.table ? `<span class="sh-team sh-ontable" title="${L('Figuren ligger på et fælles bord. Alle ved bordet kan se den.', 'This character is on a shared table. Everyone at the table can see it.')}">🎲 ${L('På bordet', 'On the table')} <b>${esc(tableShow(c.table))}</b></span>` : `<label class="sh-team"><span>${L('Hold', 'Party')}</span><select data-team-sel aria-label="${L('Hvilket hold figuren er på', 'Which party the character is in')}">${chTeams().map(t => `<option value="${esc(t.id)}"${teamOf(c) === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value=""${teamOf(c) === '' ? ' selected' : ''}>${L('Intet hold', 'No party')}</option></select></label>`}
         ${shUndoHTML(c)}<button type="button" class="btn small" data-ch-dup>${L('Kopiér', 'Duplicate')}</button>
@@ -9650,7 +9699,7 @@ function sheetHTML(c) {
         <button type="button" class="btn small danger" data-ch-del>${L('Slet', 'Delete')}</button>
       </div>
     </div>
-    ${tbPrivateHTML(c)}${buildGuideHTML(c)}<div class="sh-bar" data-shbar>${shBarHTML(c)}</div>
+    ${nmBoxHTML('sheet', c)}${tbPrivateHTML(c)}${buildGuideHTML(c)}<div class="sh-bar" data-shbar>${shBarHTML(c)}</div>
     ${levelUp}
     ${shIdOpenTag(c)}
     <section class="sh-sec sh-id">
@@ -12747,6 +12796,7 @@ function renderOrigin() {
     body = `${miss.length ? `<p class="og-miss">${L('Mangler stadig:', 'Still missing:')} ${esc(miss.join(', '))}</p>` : `<p class="og-lead">${L('Din figur er klar. Giv den et navn, og tryk Lav figuren. Så kommer den over på siden Figurer, med HP, AC, skills, udstyr og angreb udfyldt. Spells vælger du bagefter på figur-arket.', 'Your character is ready. Give it a name and press Make the character. It goes to the Characters page with HP, AC, skills, gear and attacks filled in. Pick spells afterwards on the sheet.')}</p>`}
       <dl class="og-sum" id="ogSum">${sum.map(([key, v]) => `<div><dt>${esc(key)}</dt><dd>${esc(v || '–')}</dd></div>`).join('')}</dl>
       <label class="og-q"><span>${L('Figurens navn', 'Character name')}</span><input type="text" id="ogName" data-og-name="1" maxlength="60" value="${esc(og.name || '')}" placeholder="${L('Fx Brakka', 'E.g. Brakka')}"></label>
+      <p class="nm-open-row"><button type="button" class="btn small" data-nm-open="og" aria-expanded="${nmState.open === 'og'}">🎲 ${L('Find på et navn', 'Suggest a name')}</button></p>${nmBoxHTML('og')}
       ${ogNeedHTML()}
       <div class="og-nav"><span>
         <button type="button" class="btn primary" data-og="make">${L('Lav figuren', 'Make the character')}</button>
@@ -14461,6 +14511,221 @@ function luHpRolled(c, tot) {
   toast(L(`${c.name} slog ${tot} og får +${gain} HP. Max HP er nu ${c.hpMax}.`, `${c.name} rolled ${tot} and gains ${gain} HP. Max HP is now ${c.hpMax}.`));
 }
 
+// ---------- Name maker: 18 name ideas that fit the character (species, class, background, best and worst ability, witcher),
+// in three kinds: normal, serious (with a title) and funny. Tap one to use it. All name parts are the page's own:
+// no names from books, films or games. ----------
+const NM_CANON = /geralt|\bciri|yennefer|triss|vesemir|lambert|eskel|jaskier|dandelion|zoltan|regis|emhyr|foltest|radovid|roche|keira|philippa|dijkstra|letho|avallac|eredin|imlerith|caranthir|iorveth|saskia|yarpen|calanthe|pavetta|shani|priscilla|drizzt|elminster|gandalf|bilbo|frodo|legolas|gimli|aragorn/i;
+const nmR = a => a[Math.floor(Math.random() * a.length)];
+// The language of the names' words (fra Askebro / of Ashbridge, den Grå / the Grey): Dansk, English or both. Each name is all in one
+// language. Saved; on a Danish page it starts as Dansk, on an English page as both.
+let nmLang = '', nmCur = '';
+try { nmLang = localStorage.getItem('sk-nm-lang') || ''; } catch (e) {}
+const nmLangNow = () => nmLang || (lang === 'da' ? 'da' : 'mix');
+const nmPick = () => { const m = nmLangNow(); nmCur = m === 'mix' ? (Math.random() < .5 ? 'da' : 'en') : m; };
+const nmT = p => { if (!Array.isArray(p)) return p; const m = nmCur || nmLangNow(); return m === 'da' ? p[0] : m === 'en' ? p[1] : nmR(p); };   // [da, en], or one text for both
+// Whole names (m/f), or syllables (s: [starts, ends for men, ends for women]); surnames from a list (last) or put together (pre + post)
+const NM = {
+  human: {
+    m: ['Bogdan', 'Jarek', 'Radim', 'Wit', 'Stanko', 'Dobrin', 'Mirek', 'Bram', 'Tomas', 'Oleg', 'Kasimir', 'Lutek', 'Henrik', 'Valdo', 'Goran', 'Ivo', 'Borys', 'Edmund'],
+    f: ['Mira', 'Vesna', 'Zora', 'Halka', 'Liska', 'Bronka', 'Ilka', 'Magda', 'Runa', 'Dana', 'Wanda', 'Jadra', 'Sela', 'Tove', 'Agata', 'Neda', 'Elsbet', 'Hedda'],
+    last: ['Varnik', 'Holtzer', 'Brenner', 'Kowal', 'Dragan', 'Mostek', 'Ruda', 'Sokol', 'Wilk', 'Haber', 'Zelen', 'Krausz', 'Vogt', 'Lessing',
+      ['fra Ulvedal', 'of Wolfdale'], ['fra Kragevad', 'of Crowford'], ['fra Askebro', 'of Ashbridge'], ['fra Mosegård', 'of Bogmere']]
+  },
+  elf: {
+    s: [['Ae', 'Ela', 'Fae', 'Ili', 'Ith', 'Lae', 'Mae', 'Nae', 'Syl', 'Thae', 'Vae', 'Ysa', 'Cae', 'Rhi'], ['rion', 'thas', 'vyr', 'nor', 'dris', 'lion', 'ren', 'vael'], ['lith', 'riel', 'wyn', 'lis', 'ra', 'neth', 'sel', 'ssa']],
+    last: [['Månevind', 'Moonwind'], ['Sølvløv', 'Silverleaf'], ['Stjernedug', 'Stardew'], ['Tågesang', 'Mistsong'], ['Morgenbrise', 'Dawnbreeze'], ['Natskygge', 'Nightshade'], ['Bladhvisken', 'Leafwhisper'], ['Lysstrøm', 'Lightbrook']]
+  },
+  dwarf: {
+    s: [['Bal', 'Bro', 'Dag', 'Dur', 'Grim', 'Hal', 'Kar', 'Mor', 'Thra', 'Ul', 'Bel', 'Dis', 'Hil', 'Vor'], ['in', 'ak', 'grim', 'rik', 'mund', 'dun', 'gar', 'bek'], ['dra', 'na', 'li', 'da', 'hild', 'gun', 'ra']],
+    pre: [['Jern', 'Iron'], ['Sten', 'Stone'], ['Kobber', 'Copper'], ['Guld', 'Gold'], ['Grå', 'Grey'], ['Dyb', 'Deep'], ['Ild', 'Fire'], ['Granit', 'Granite']],
+    post: [['skæg', 'beard'], ['hammer', 'hammer'], ['næve', 'fist'], ['fod', 'foot'], ['skjold', 'shield'], ['ambolt', 'anvil'], ['økse', 'axe']]
+  },
+  halfling: {
+    m: ['Milo', 'Tobin', 'Wendel', 'Perrin', 'Bertie', 'Osric', 'Cobb', 'Lyle', 'Ned', 'Corwin', 'Alfie', 'Jory'],
+    f: ['Rosie', 'Daisy', 'Cora', 'Lavinia', 'Poppy', 'Tilly', 'Hazel', 'Mabel', 'Nell', 'Fern', 'Lottie', 'Ivy'],
+    pre: [['Honning', 'Honey'], ['Mynte', 'Mint'], ['Smør', 'Butter'], ['Æble', 'Apple'], ['Grøn', 'Green'], ['Kløver', 'Clover']],
+    post: [['bakke', 'hill'], ['krukke', 'pot'], ['tønde', 'barrel'], ['blad', 'leaf'], ['eng', 'meadow'], ['dråbe', 'drop']]
+  },
+  gnome: {
+    s: [['Fiz', 'Nim', 'Bim', 'Zook', 'Tink', 'Wiz', 'Pell', 'Dab', 'Quil', 'Sprock'], ['ble', 'wick', 'nock', 'zle', 'bo', 'ix', 'kin'], ['pip', 'ella', 'dottie', 'ina', 'sy', 'bell']],
+    pre: [['Tandhjul', 'Cog'], ['Gnist', 'Spark'], ['Messing', 'Brass'], ['Fjeder', 'Spring'], ['Skrue', 'Bolt']],
+    post: [['drejer', 'spinner'], ['tæller', 'counter'], ['pusler', 'tinker'], ['klik', 'click']]
+  },
+  orc: {
+    s: [['Gru', 'Mak', 'Thok', 'Ur', 'Krag', 'Sha', 'Vol', 'Bru', 'Dur', 'Ogh', 'Ras', 'Yev'], ['gash', 'ak', 'ruk', 'mog', 'nash', 'zug', 'gor'], ['ka', 'tha', 'gra', 'ra', 'sha', 'ga']],
+    pre: [['Knogle', 'Bone'], ['Blod', 'Blood'], ['Sten', 'Rock'], ['Ulve', 'Wolf'], ['Aske', 'Ash']],
+    post: [['knuser', 'crusher'], ['tand', 'tooth'], ['bider', 'biter'], ['brøl', 'roar'], ['flænger', 'ripper']]
+  },
+  tiefling: {
+    s: [['Mal', 'Zar', 'Ake', 'Bel', 'Kri', 'Lev', 'Mor', 'Nem', 'Orth', 'Vas', 'Ira', 'Seph'], ['oth', 'azar', 'eus', 'ek', 'yx', 'ion'], ['ith', 'ira', 'ia', 'ael', 'ora', 'esh']],
+    // Many tieflings take a word as their name
+    virtue: [['Håb', 'Hope'], ['Sorg', 'Sorrow'], ['Aske', 'Ash'], ['Glød', 'Ember'], ['Mod', 'Courage'], ['Tavshed', 'Silence'], ['Uro', 'Unrest'], ['Nåde', 'Mercy'], ['Trods', 'Defiance']]
+  },
+  dragonborn: {
+    s: [['Ar', 'Bal', 'Dor', 'Ghe', 'Kri', 'Med', 'Nal', 'Rho', 'Sor', 'Tor', 'Vys', 'Zha'], ['jhan', 'ash', 'ghar', 'thys', 'ax', 'urn'], ['ra', 'ivex', 'kesh', 'ora', 'nys', 'ari']],
+    pre: [['Ild', 'Flame'], ['Skæl', 'Scale'], ['Torden', 'Thunder'], ['Aske', 'Cinder'], ['Kobber', 'Copper']],
+    post: [['ånde', 'breath'], ['klo', 'claw'], ['vinge', 'wing'], ['hjerte', 'heart']]
+  },
+  goliath: {
+    s: [['Gae', 'Kav', 'Mau', 'Tho', 'Vim', 'Ila', 'Keo', 'Pae', 'Orn', 'Lo'], ['ak', 'eth', 'ugo', 'ath', 'ok'], ['al', 'ani', 'kai', 'ea', 'una']],
+    pre: [['Bjerg', 'Mountain'], ['Sky', 'Cloud'], ['Klippe', 'Cliff'], ['Sne', 'Snow'], ['Storm', 'Storm']],
+    post: [['bryder', 'breaker'], ['vandrer', 'walker'], ['bærer', 'carrier'], ['løfter', 'lifter']]
+  },
+  aasimar: {
+    s: [['Ari', 'Cael', 'Lumi', 'Seren', 'Ori', 'Sol', 'Ama', 'Eli', 'Ira', 'Val'], ['el', 'on', 'is', 'ian'], ['iel', 'ah', 'ara', 'enne', 'aia']],
+    last: [['Morgenlys', 'Dawnlight'], ['Solstrejf', 'Sunbeam'], ['Stjernehjerte', 'Starheart'], ['Hvidvinge', 'Whitewing']]
+  }
+};
+// Titles for the serious names: from the class, the best ability, a witcher, or anyone
+const NM_EPIC = {
+  cls: {
+    Barbarian: [['Stormfødt', 'Stormborn'], ['den Ubændige', 'the Untamed']], Bard: [['Nattergal', 'Nightingale'], ['Sølvstreng', 'Silverstring']],
+    Cleric: [['den Velsignede', 'the Blessed'], ['Lysets Stemme', 'Voice of the Light']], Druid: [['Tornerod', 'Thornroot'], ['Skovens Vogter', 'Warden of the Wood']],
+    Fighter: [['Jernhånd', 'Ironhand'], ['den Ubesejrede', 'the Unbeaten']], Monk: [['den Stille Hånd', 'Quiet Hand'], ['Vindskridt', 'Windstep']],
+    Paladin: [['Lysbringer', 'Lightbringer'], ['Edsbunden', 'Oathbound']], Ranger: [['Ulvesti', 'Wolfpath'], ['Sporfinder', 'Trackfinder']],
+    Rogue: [['Natteånd', 'Nightwhisper'], ['Skyggefod', 'Shadowstep']], Sorcerer: [['Askefødt', 'Ashborn'], ['Stormblod', 'Stormblood']],
+    Warlock: [['den Bundne', 'the Bound'], ['Pagtbærer', 'Pactbearer']], Wizard: [['af Det Grå Tårn', 'of the Grey Tower'], ['Runelæser', 'Runereader']]
+  },
+  high: [['den Stærke', 'the Strong'], ['den Hurtige', 'the Swift'], ['den Ubøjelige', 'the Unbroken'], ['den Lærde', 'the Learned'], ['den Vise', 'the Wise'], ['Sølvtunge', 'Silvertongue']],
+  wit: [['Sølvklinge', 'Silverblade'], ['Monsterjæger', 'the Monster Hunter']],
+  any: [['Monsterbane', 'Monsterbane'], ['fra De Mørke Graner', 'of the Dark Pines'], ['den Sidste af sin Slægt', 'Last of the Line'], ['Vintervogter', 'Winterwarden'],
+    ['Ravnefjer', 'Ravenfeather'], ['den Ensomme Vandrer', 'the Lone Wanderer'], ['Blodsvoren', 'Bloodsworn'], ['den Grå', 'the Grey'], ['fra Nordens Marker', 'of the Northern Fields'], ['Asketunge', 'Ashtongue']]
+};
+// The funny ones: a plain name on a hero, a silly surname for the species, a joke about the class or the worst ability
+const NM_FUNNY = {
+  first: ['Bob', 'Kurt', 'Doris', 'Gerda', 'Bent', 'Brenda', 'Knud', 'Birthe', 'Steve', 'Gunnar', 'Kaj', 'Inge'],
+  last: {
+    human: [['Middelmådig', 'Averageson'], ['Kartoffelsen', 'Potatoson']], elf: [['Perfekthår', 'Perfecthair'], ['Spejlkigger', 'Mirrorgazer']],
+    dwarf: [['Ølmave', 'Alebelly'], ['Skægfletter', 'Beardbraider']], halfling: [['Andenmorgenmad', 'Secondbreakfast'], ['Krummefinger', 'Crumbfinger']],
+    gnome: [['Eksplodersen', 'Kaboomwick'], ['Ups-og-Hov', 'Oopsadaisy']], orc: [['Krammebamse', 'Hugsalot'], ['Blomsterplukker', 'Daisypicker']],
+    tiefling: [['Grillhorn', 'Toasthorn'], ['Svovlånde', 'Sulfurbreath']], dragonborn: [['Halsbrand', 'Heartburn'], ['Røgalarm', 'Smokealarm']],
+    goliath: [['Dørkarmsknalder', 'Doorframe-Bonker'], ['Lille', 'Tiny']], aasimar: [['Gloriepudser', 'Halopolish'], ['Helligere-end-dig', 'Holierthanthou']]
+  },
+  cls: {
+    Barbarian: ['der råber ad døre', 'Who Yells at Doors'], Bard: ['med de tre akkorder', 'of the Three Chords'], Cleric: ['der velsigner suppen', 'Blesser of Soup'],
+    Druid: ['der taler med svampe', 'Who Talks to Mushrooms'], Fighter: ['der slår først og tænker aldrig', 'Who Hits First'], Monk: ['uden sko', 'the Shoeless'],
+    Paladin: ['den Meget Retfærdige', 'the Very Righteous'], Ranger: ['der sover i træer', 'Who Sleeps in Trees'], Rogue: ['Klæbefinger', 'Sticky-Fingers'],
+    Sorcerer: ['der nyser ild', 'Who Sneezes Fire'], Warlock: ['med det med småt', 'of the Fine Print'], Wizard: ['der læste forkert', 'Who Misread the Scroll']
+  },
+  low: [['Spaghettiarm', 'Noodle-Arms'], ['den Klodsede', 'the Clumsy'], ['den Snøftende', 'the Sniffly'], ['der tæller på fingrene', 'Who Counts on Fingers'], ['der klapper ulve', 'Who Pets Wolves'], ['der lugter af løg', 'Who Smells of Onions']],
+  wit: [['der kun tager kontanter', 'Cash Up Front'], ['der hader portaler', 'Who Hates Portals']],
+  nick: [['Pølse', 'Sausage'], ['Lille', 'Tiny'], ['Bamse', 'Teddy'], ['Kartoffel', 'Spud'], ['Ugle', 'Owl'], ['Snude', 'Snout']],
+  any: [['den Ret Gennemsnitlige', 'the Fairly Average'], ['der faldt i brønden', 'Who Fell in the Well'], ['med den lånte hest', 'of the Borrowed Horse'], ['den Næsten Modige', 'the Almost Brave'],
+    ['der glemte sit sværd', 'Who Forgot the Sword'], ['Konge af Ingenting', 'King of Nothing'], ['der skylder kroen penge', 'Who Owes the Inn'], ['den Våde', 'the Damp']]
+};
+const NM_ABIL = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha'];
+// Who the names are for: from the guide (og) or a character sheet (c)
+function nmWho(src, c) {
+  const isOg = src === 'og';
+  const ab = isOg ? OG_ABIL.map(a => ogScore(a)) : ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => (c && c.abil && c.abil[k] != null && c.abil[k] !== '' ? Number(c.abil[k]) : null));
+  const sp = isOg ? og.sp || '' : (c && c.species) || '', s = sp.toLowerCase();
+  const kind = /half-?orc/.test(s) ? 'halforc' : /half-?elf/.test(s) ? 'halfelf' : /dwarf|duergar/.test(s) ? 'dwarf' : /orc/.test(s) ? 'orc' : /elf|eladrin|drow/.test(s) ? 'elf'
+    : /halfling/.test(s) ? 'halfling' : /gnome/.test(s) ? 'gnome' : /tiefling/.test(s) ? 'tiefling' : /dragonborn/.test(s) ? 'dragonborn' : /goliath/.test(s) ? 'goliath' : /aasimar/.test(s) ? 'aasimar' : 'human';
+  const ok = ab.every(v => v != null && !isNaN(v)) && new Set(ab).size > 1;
+  return { kind, sp, cls: isOg ? og.cls || '' : (c && c.cls) || '', bg: isOg ? og.bg || '' : (c && c.bg) || '', hi: ok ? ab.indexOf(Math.max(...ab)) : -1, lo: ok ? ab.indexOf(Math.min(...ab)) : -1, wit: !isOg && !!(c && c.witcher) };
+}
+function nmFirst(kind, g) {
+  if (kind === 'halfelf') kind = Math.random() < .5 ? 'elf' : 'human';
+  if (kind === 'halforc') kind = Math.random() < .6 ? 'orc' : 'human';
+  const N = NM[kind], gg = g === 'all' ? nmR(['m', 'f']) : g;
+  if (N.m) return nmR(N[gg]);
+  if (N.virtue && Math.random() < .3) return nmT(nmR(N.virtue));
+  // Syllables: try again when 3 vowels meet ("Keook"), which is hard to say
+  let n = '';
+  for (let i = 0; i < 8 && (!n || /[aeiouy]{3}/i.test(n)); i++) n = nmR(N.s[0]) + nmR(N.s[gg === 'f' ? 2 : 1]);
+  return n;
+}
+function nmLast(kind) {
+  if (kind === 'halfelf' || kind === 'halforc') kind = 'human';
+  const N = NM[kind];
+  if (N.last && (!N.pre || Math.random() < .5)) return nmT(nmR(N.last));
+  if (N.pre) { const p = nmT(nmR(N.pre)), q = nmT(nmR(N.post)); return p + q; }
+  return '';
+}
+// Shuffled copy
+const nmMix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+function nmMake(who, g) {
+  const seen = new Set(), out = { normal: [], epic: [], funny: [] };
+  nmPick();
+  const add = (k, s) => { nmPick(); s = String(s).replace(/\s+/g, ' ').replace(/ ,/g, ',').trim(); if (!s || seen.has(s) || NM_CANON.test(s) || out[k].length >= 6) return; seen.add(s); out[k].push(s); };
+  const f = () => nmFirst(who.kind, g), l = () => nmLast(who.kind);
+  for (let i = 0; out.normal.length < 6 && i < 60; i++) add('normal', `${f()} ${l()}`);
+  // Serious: the titles that fit come first (class, best ability, witcher), each title once
+  const bgTitle = { Soldier: ['Sergent', 'Sergeant'], Sage: ['Mester', 'Master'], Guard: ['Kaptajn', 'Captain'], Acolyte: ['Broder', 'Brother'] }[who.bg];
+  if (bgTitle) add('epic', `${nmT(bgTitle)} ${f()} ${l()}`);
+  if (who.bg === 'Noble') { const b = l(); if (b && !/ /.test(b)) add('epic', `${f()} ${nmT(['af Huset', 'of House'])} ${b}`); }
+  const titles = [...nmMix(NM_EPIC.cls[who.cls] || []), ...(who.hi >= 0 ? [NM_EPIC.high[who.hi]] : []), ...(who.wit ? nmMix(NM_EPIC.wit) : []), ...nmMix(NM_EPIC.any)];
+  titles.forEach((t, i) => { const b = l(); add('epic', i % 2 || !b ? `${f()} ${nmT(t)}` : `${f()} ${b}, ${nmT(t)}`); });
+  // Funny: the jokes about this character first (class, worst ability, witcher), then a plain name, a nickname and general jokes
+  const fl = nmMix(NM_FUNNY.last[who.kind === 'halfelf' ? 'elf' : who.kind === 'halforc' ? 'orc' : who.kind] || NM_FUNNY.last.human);
+  if (NM_FUNNY.cls[who.cls]) add('funny', `${f()} ${nmT(NM_FUNNY.cls[who.cls])}`);
+  if (who.lo >= 0) add('funny', `${f()} ${nmT(NM_FUNNY.low[who.lo])}`);
+  if (who.wit) add('funny', `${f()} ${nmT(nmR(NM_FUNNY.wit))}`);
+  add('funny', `${nmR(NM_FUNNY.first)} ${nmT(fl[0])}`);
+  add('funny', `${f()} «${nmT(nmR(NM_FUNNY.nick))}» ${l()}`);
+  nmMix(NM_FUNNY.any).forEach(j => add('funny', `${f()} ${nmT(j)}`));
+  add('funny', `${nmR(NM_FUNNY.first)} ${nmT(fl[1] || fl[0])}`);
+  return out;
+}
+// The box under the name field. Open on one place at a time (the guide, or one character's sheet).
+let nmState = { open: '', cid: '', g: 'all', list: null, picked: '' };
+function nmBoxHTML(src, c) {
+  const id = `nmBox-${src}`;
+  if (nmState.open !== src || (src === 'sheet' && (!c || nmState.cid !== c.id))) return `<div class="nm-box" id="${id}" hidden></div>`;
+  const who = nmWho(src, c);
+  if (!nmState.list) nmState.list = nmMake(who, nmState.g);
+  const fit = [who.sp, who.cls, who.hi >= 0 ? L(`bedst til ${NM_ABIL[who.hi]}`, `best at ${NM_ABIL[who.hi]}`) : '', who.lo >= 0 ? L(`dårligst til ${NM_ABIL[who.lo]}`, `worst at ${NM_ABIL[who.lo]}`) : ''].filter(Boolean);
+  const chip = (v, t) => `<button type="button" class="chip" data-nm-g="${v}" aria-pressed="${nmState.g === v}">${t}</button>`;
+  const grp = (k, icon, t) => `<section class="nm-grp"><h4>${icon} ${t}</h4><div class="nm-list">${nmState.list[k].map(n => `<button type="button" class="nm-pick" data-nm-pick="${esc(n)}" aria-pressed="${nmState.picked === n}">${esc(n)}</button>`).join('')}</div></section>`;
+  return `<div class="nm-box" id="${id}" role="group" aria-label="${L('Navneforslag', 'Name ideas')}">
+      <div class="nm-head"><b>🎲 ${L('Navneforslag', 'Name ideas')}</b><button type="button" class="nm-x" data-nm-close aria-label="${L('Luk navneforslag', 'Close name ideas')}">×</button></div>
+      <p class="nm-fit">${fit.length ? `${L('Passer til', 'Fits')}: <b>${esc(fit.join(' · '))}</b>` : L('Vælg folk (art) og klasse først, så passer navnene bedre.', 'Pick a species and class first, and the names fit better.')}</p>
+      <div class="chips" role="group" aria-label="${L('Navne til', 'Names for')}">${chip('all', L('Alle', 'All'))}${chip('m', L('Mand', 'Man'))}${chip('f', L('Kvinde', 'Woman'))}</div>
+      <div class="chips" role="group" aria-label="${L('Sprog for navnene', 'Language of the names')}">${[['da', 'Dansk'], ['en', 'English'], ['mix', L('Begge', 'Both')]].map(([v, t]) => `<button type="button" class="chip" data-nm-lang="${v}" aria-pressed="${nmLangNow() === v}">${t}</button>`).join('')}</div>
+      <div class="nm-grid">${grp('normal', '🙂', L('Normale', 'Normal'))}${grp('epic', '⚔', L('Seriøse', 'Serious'))}${grp('funny', '😄', L('Sjove', 'Funny'))}</div>
+      <div class="nm-foot"><button type="button" class="btn small primary" data-nm-more>🎲 ${L('Flere navne', 'More names')}</button><span class="muted small">${L('Tryk på et navn for at bruge det. Du kan altid skrive selv.', 'Tap a name to use it. You can always type your own.')}</span></div>
+    </div>`;
+}
+function nmPaint(focusSel) {
+  const src = nmState.open || 'og';
+  ['og', 'sheet'].forEach(s => {
+    const box = $(`nmBox-${s}`);
+    if (box) box.outerHTML = nmBoxHTML(s, s === 'sheet' ? chCur() : null);
+  });
+  document.querySelectorAll('[data-nm-open]').forEach(b => b.setAttribute('aria-expanded', String(nmState.open === b.dataset.nmOpen)));
+  const box = $(`nmBox-${src}`);
+  if (box && focusSel) { const el = box.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nm-open], [data-nm-close], [data-nm-g], [data-nm-lang], [data-nm-more], [data-nm-pick]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.nmOpen !== undefined) {
+    const c = d.nmOpen === 'sheet' ? chCur() : null, same = nmState.open === d.nmOpen && (!c || nmState.cid === c.id);
+    nmState = { ...nmState, open: same ? '' : d.nmOpen, cid: c ? c.id : '', list: null, picked: '' };
+    nmPaint('.nm-pick');
+    return;
+  }
+  if (d.nmClose !== undefined) { const src = nmState.open; nmState.open = ''; nmPaint(); const o = document.querySelector(`[data-nm-open="${src}"]`); if (o) o.focus({ preventScroll: true }); return; }
+  if (d.nmLang !== undefined) { nmLang = d.nmLang; try { localStorage.setItem('sk-nm-lang', nmLang); } catch (x) {} nmState.list = null; nmPaint(`[data-nm-lang="${d.nmLang}"]`); return; }
+  if (d.nmG !== undefined) { nmState.g = d.nmG; nmState.list = null; nmPaint(`[data-nm-g="${d.nmG}"]`); return; }
+  if (d.nmMore !== undefined) { nmState.list = null; nmPaint('[data-nm-more]'); return; }
+  const name = d.nmPick;
+  nmState.picked = name;
+  if (nmState.open === 'og') {
+    og.name = name; saveOg();
+    const inp = $('ogName'); if (inp) inp.value = name;
+    nmPaint(`[data-nm-pick="${CSS.escape(name)}"]`);
+  } else {
+    const c = chCur();
+    if (!c) return;
+    c.name = name; chSave('char-' + c.id); renderChars();
+    const box = $('nmBox-sheet'), again = box && box.querySelector(`[data-nm-pick="${CSS.escape(name)}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
+  toast(L(`Navnet er nu ${name}`, `The name is now ${name}`));
+});
+
 /* ---------- Random picker ---------- */
 const OFFICIAL = ['srd52', 'srd51'];
 // Filter every version first, then keep one per name, so picking a book shows that book's version.
@@ -14759,6 +15024,134 @@ function lootPlaceHTML(T) {
   return `<div class="loot-where"><span class="muted small">${L('Hvor var kampen? Så passer loot til stedet.', 'Where was the fight? Then the loot fits the place.')}</span><div class="chips" role="group" aria-label="${L('Hvor var kampen?', 'Where was the fight?')}">${chips}</div></div>
     ${P ? `<h4>📍 ${L('Fundet på stedet', 'Found at the place')} <small class="muted">(${esc(P[1])})</small></h4>${rows ? `<ul>${rows}</ul>` : `<p class="muted">${L('I leder, men finder ikke mere her.', 'You search, but find nothing more here.')}</p>`}` : ''}`;
 }
+// ---------- Magic items after the fight: the GM picks the chance, the item fits the fight, and a wheel picks who gets it ----------
+// lootChance: 'auto' (from the monsters' CR, as before) or a fixed chance in % for each try. 100 % always gives at least one item.
+let lootChance = 'auto', lootOff = new Set(), lootWheel = null;   // lootOff: characters switched off on the wheel; lootWheel: { item, angle, spinning, pick, winner }
+try { lootChance = localStorage.getItem('sk-loot-chance') || 'auto'; lootOff = new Set(JSON.parse(localStorage.getItem('sk-loot-off') || '[]')); } catch (e) {}
+const LOOT_CHANCES = ['auto', '0', '10', '25', '50', '75', '100'];
+// What makes sense after this fight: magic versions of the weapons and armour the monsters had, and wands, staffs, rods, rings
+// and scrolls from spellcasters. Such items are picked 7 times out of 10, when there are any of the rarity rolled.
+function lootFits(mons, gearList) {
+  const names = gearList.map(g => String(g.name || '').toLowerCase()).filter(Boolean);
+  const caster = mons.some(m => /spellcasting|\bspells?\b|\b(mage|wizard|sorcerer|warlock|priest|cleric|druid|cultist|cult fanatic|archmage|necromancer|lich|witch|shaman|acolyte)\b/i.test(JSON.stringify([m.name, m.traits || '', m.actions || '', m.spells || '', m.desc || ''])));
+  return it => { const n = String(it.name).toLowerCase(), ty = String(it.type || it.cat || '');
+    return names.some(w => n.includes(w)) || (caster && /wand|staff|rod|scroll|ring/i.test(ty)); };
+}
+function lootOneItem(pool, maxCr, fits) {
+  const rk = pickRarity(maxCr); let choices = pool.filter(it => it.rk === rk);
+  if (choices.length < 3) choices = pool.filter(it => it.rk === 'uncommon');   // the 2024 rules have almost no common items
+  const fit = fits ? choices.filter(fits) : [];
+  if (fit.length && rollD(100) <= 70) choices = fit;
+  return pickRandom(choices);
+}
+// The tries: 2 for strong monsters or a lair, else 1. Monsters that carry nothing (animals) give items only in a lair or when the GM set a chance.
+function lootRollItems(pool, maxCr, rich, lair, fits) {
+  const items = [];
+  if (!pool) return items;
+  const auto = lootChance === 'auto', chance = auto ? Math.min(90, 25 + maxCr * 4 + (lair ? 25 : 0)) : Number(lootChance) || 0;
+  const tries = maxCr >= 11 || lair ? 2 : 1;
+  for (let t = 0; t < tries && (rich || lair || !auto); t++) {
+    if (rollD(100) > chance) continue;
+    const it = lootOneItem(pool, maxCr, fits);
+    if (it && !items.includes(it)) items.push(it);
+  }
+  if (chance >= 100 && !items.length) { const it = lootOneItem(pool, maxCr, fits); if (it) items.push(it); }
+  return items;
+}
+const lootWho = () => CH.chars.filter(inTeam);
+// The wheel: wood and gold like an old tavern game, deep fantasy colours, names that read from the hub outwards
+const WHEEL_COL = ['#9b2c2c', '#2f6b45', '#2b4f86', '#6a3d8f', '#a8742a', '#2b7272', '#8a3b5c', '#4f6b2a'];
+const wheelCol = (i, n) => WHEEL_COL[(n > 1 && i === n - 1 && i % WHEEL_COL.length === 0) ? 3 : i % WHEEL_COL.length];
+function lootWheelHTML(where) {
+  const W = lootWheel, T = lastLoot;
+  if (!W || (W.gm ? where !== 'gm' : !T || where === 'gm')) return '';   // the GM tools' magic loot has its own wheel box
+  const all = lootWho(), on = all.filter(c => !lootOff.has(c.id)), n = on.length, seg = 360 / Math.max(1, n);
+  const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; };
+  const short = s => { s = String(s || '?'); return s.length > 12 ? s.slice(0, 11) + '…' : s; };
+  const fs = n <= 4 ? 12 : n <= 6 ? 10.5 : n <= 9 ? 9 : 7.5;
+  const winI = W.winner ? on.findIndex(c => c.id === W.winner) : -1;
+  const cls = i => 'lw-seg' + (winI < 0 ? '' : i === winI ? ' lw-win' : ' lw-dim');
+  const label = (c, mid) => { const left = mid > 180;   // names on the left half would stand on their heads: turn them round
+    return `<g transform="rotate(${(left ? mid + 90 : mid - 90).toFixed(2)})"><text class="lw-name" x="${left ? -60 : 60}" y="0" text-anchor="middle" dominant-baseline="central" style="font-size:${fs}px">${esc(short(c.name))}</text></g>`; };
+  const slices = !n ? `<circle r="96" fill="#3a2f25"/>`
+    : n === 1 ? `<circle r="96" class="${cls(0)}" fill="${wheelCol(0, 1)}"/><text class="lw-name" x="0" y="-55" text-anchor="middle" dominant-baseline="central" style="font-size:${fs}px">${esc(short(on[0].name))}</text>`
+    : on.map((c, i) => { const a0 = i * seg, a1 = a0 + seg;
+        return `<path class="${cls(i)}" fill="${wheelCol(i, n)}" d="M0 0 L${pt(a0, 96)} A96 96 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1, 96)} Z"/>${label(c, a0 + seg / 2)}`; }).join('');
+  const studs = Array.from({ length: n >= 2 ? n : 8 }, (_, i) => { const [x, y] = pt(i * (n >= 2 ? seg : 45), 102).split(' ');
+    return `<circle cx="${x}" cy="${y}" r="2.6" fill="url(#lwGold)" stroke="#4a2f12" stroke-width=".6"/>`; }).join('');
+  const win = W.winner && chById(W.winner);
+  return `<div class="loot-wheel" id="lootWheel">
+    <div class="lw-head"><b>🎡 ${L(`Hvem får ${esc(W.item)}?`, `Who gets ${esc(W.item)}?`)}</b><button type="button" class="btn small" data-lw-close>${L('Luk', 'Close')}</button></div>
+    <svg viewBox="-122 -126 244 250" role="img" aria-label="${L('Lykkehjul med spillernes navne', 'Wheel with the players\' names')}">
+      <defs>
+        <linearGradient id="lwGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6df9a"/><stop offset=".5" stop-color="#b8862f"/><stop offset="1" stop-color="#f1d27e"/></linearGradient>
+        <radialGradient id="lwWood" r=".5"><stop offset=".86" stop-color="#5a3519"/><stop offset=".93" stop-color="#7a4a22"/><stop offset="1" stop-color="#3a210d"/></radialGradient>
+        <radialGradient id="lwShade" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>
+      </defs>
+      <circle r="110" fill="url(#lwWood)" stroke="#2a1708" stroke-width="2"/>
+      <g id="lootWheelG" transform="rotate(${(W.angle || 0).toFixed(2)})">${slices}${studs}</g>
+      <circle r="96" fill="url(#lwShade)" pointer-events="none"/>
+      <circle r="97" fill="none" stroke="url(#lwGold)" stroke-width="2.5"/>
+      <circle r="17" fill="url(#lwGold)" stroke="#4a2f12" stroke-width="1.5"/>
+      <polygon points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#2a1a0c"/>
+      <polygon points="0,-6.5 5.6,3.3 -5.6,3.3" fill="none" stroke="#e9c873" stroke-width="1.2"/>
+      <g id="lootWheelPin" class="lw-pin"><path d="M-10 -121 L10 -121 L0 -92 Z" fill="url(#lwGold)" stroke="#2a1708" stroke-width="1.5" stroke-linejoin="round"/><circle cy="-117" r="3.2" fill="#2a1708"/></g>
+    </svg>
+    <div class="chips" role="group" aria-label="${L('Hvem er med?', 'Who is in?')}">${all.map(c => { const k = on.indexOf(c);
+      return `<button type="button" class="chip lw-chip" data-lw-who="${esc(c.id)}" aria-pressed="${k >= 0}"${W.spinning ? ' disabled' : ''}><span class="lw-dot" style="background:${k >= 0 ? wheelCol(k, n) : 'transparent'}"></span>${esc(c.name || '?')}</button>`; }).join('')}</div>
+    <p class="lw-res${win ? ' lw-pop' : ''}" aria-live="polite">${win ? `🎉 ${L(`<b>${esc(win.name)}</b> får ${esc(W.item)}!`, `<b>${esc(win.name)}</b> gets ${esc(W.item)}!`)}` : n ? (W.spinning ? L('Hjulet drejer…', 'Spinning…') : L('Tryk på navnene for at slå spillere til og fra.', 'Tap the names to switch players on and off.')) : L('Slå mindst én spiller til.', 'Switch at least one player on.')}</p>
+    <div class="sh-row">${win ? `<button type="button" class="btn primary" data-lw-give>${L(`Giv den til ${esc(win.name)}`, `Give it to ${esc(win.name)}`)}</button>` : ''}
+      <button type="button" class="btn${win ? '' : ' primary'}" data-lw-spin${!n || W.spinning ? ' disabled' : ''}>🎡 ${win ? L('Spin igen', 'Spin again') : L('Spin hjulet', 'Spin the wheel')}</button></div>
+  </div>`;
+}
+const lootWheelPaint = () => { const b = $('lootWheelBox'), g = $('gmLootWheelBox'); if (b) b.innerHTML = lootWheelHTML(); if (g) g.innerHTML = lootWheelHTML('gm'); };
+// The spin: about five turns in five seconds, slowing down at the end, and the pointer clicks each time a peg passes.
+// It always spins (the player asked for it), even when the computer has "fewer animations" on.
+function lootSpin() {
+  const W = lootWheel, on = lootWho().filter(c => !lootOff.has(c.id));
+  if (!W || W.spinning || !on.length) return;
+  const seg = 360 / on.length, w = Math.floor(Math.random() * on.length), mid = w * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.7;
+  const cur = W.angle || 0, target = cur + 360 * 5 + ((((-mid - cur) % 360) + 360) % 360);
+  W.spinning = true; W.winner = null; W.pick = on[w].id;
+  lootWheelPaint();
+  const D = 5200, t0 = performance.now(), g = $('lootWheelG'), pin = $('lootWheelPin');
+  const at = p => p < 0.05 ? cur - 8 * Math.sin(p / 0.05 * Math.PI / 2)   // a little pull back first, like a hand starting it
+    : cur - 8 + (target - cur + 8) * (1 - Math.pow(1 - (p - 0.05) / 0.95, 4));
+  const under = a => Math.floor(((((-a) % 360) + 360) % 360) / seg);
+  let last = under(cur), done = false;
+  const finish = () => { if (done) return; done = true; if (lootWheel !== W) return; W.angle = target % 360; W.spinning = false; W.winner = W.pick; lootWheelPaint(); };
+  const frame = now => {
+    if (done || lootWheel !== W) return;
+    const p = Math.min(1, (now - t0) / D), a = at(p);
+    if (g) g.setAttribute('transform', `rotate(${a.toFixed(2)})`);
+    const u = under(a);
+    if (u !== last && pin && on.length > 1) { last = u; pin.classList.remove('tick'); pin.getBoundingClientRect(); pin.classList.add('tick'); }
+    if (p < 1) requestAnimationFrame(frame); else finish();
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, D + 1000);   // if the tab is hidden and no frames come
+}
+function lootWheelClick(t) {
+  const o = t.closest('[data-lw-open]');
+  if (o) { lootWheel = { item: o.dataset.lwOpen, angle: 0 }; lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return true; }
+  if (!lootWheel) return false;
+  if (t.closest('[data-lw-close]')) { lootWheel = null; lootWheelPaint(); return true; }
+  if (t.closest('[data-lw-spin]')) { lootSpin(); return true; }
+  const w = t.closest('[data-lw-who]');
+  if (w) { const id = w.dataset.lwWho; if (lootOff.has(id)) lootOff.delete(id); else lootOff.add(id); try { localStorage.setItem('sk-loot-off', JSON.stringify([...lootOff])); } catch (e) {} lootWheel.winner = null; lootWheelPaint(); return true; }
+  if (t.closest('[data-lw-give]')) {
+    const c = chById(lootWheel.winner), name = lootWheel.item, it = (data.genstande || []).find(x => x.name === name);
+    if (!c || !it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); return true; }
+    invAdd(c, invFromRow('m', it, name), 1, 'pack');
+    chSave('char-' + c.id);
+    (lastLoot.given ||= {})[name] = c.name;
+    lootWheel = null;
+    const box = $('lootBox'); if (box) box.innerHTML = lootHTML();
+    toast(L(`${name} er lagt i ${c.name}s rygsæk`, `${name} put in ${c.name}'s backpack`));
+    return true;
+  }
+  return false;
+}
 let lastLoot = null;
 function rollLoot() {
   // If a fight is running and some monsters are down, loot only those; the same just after the fight ended (unless the
@@ -14790,19 +15183,14 @@ function rollLoot() {
   // In a lair or dungeon the monsters keep their hoard: even animals have the things their victims carried, and a magic item is likelier
   const lair = lootWhere === 'hule';
   const maxCr = rich.length ? Math.max(...rich.map(m => m.cr)) : lair ? Math.max(...mons.map(m => m.cr)) : 0;
-  const items = [];
   const pool = data.genstande ? onePerName(data.genstande.filter(it => lootSrc !== '2024' || it.src === 'srd52')) : null;
-  const tries = maxCr >= 11 || lair ? 2 : 1;
-  for (let t = 0; t < tries && pool && (rich.length || lair); t++) {
-    if (rollD(100) > Math.min(90, 25 + maxCr * 4 + (lair ? 25 : 0))) continue;
-    const rk = pickRarity(maxCr); let choices = pool.filter(it => it.rk === rk);
-    if (choices.length < 3) choices = pool.filter(it => it.rk === 'uncommon');   // the 2024 rules have almost no common items
-    const it = pickRandom(choices);
-    if (it && !items.includes(it)) items.push(it);
-  }
+  const fits = lootFits(mons, gearList), itemCr = maxCr || Math.max(0, ...mons.map(m => m.cr));
+  const reItems = () => lootRollItems(pool, itemCr, rich.length > 0, lair, fits);   // again when the GM changes the chance
+  const items = reItems();
+  lootWheel = null;
   const place = lootPlaceFinds(maxCr, mons), placeGold = place.reduce((s, f) => s + n0(f.gp), 0);
   gold += placeGold;
-  lastLoot = { place, placeGold, gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
+  lastLoot = { place, placeGold, gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, reItems, fits, given: {}, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
   const box = $('lootBox'); if (box) box.innerHTML = lootHTML();
 }
 function lootHTML() {
@@ -14813,7 +15201,7 @@ function lootHTML() {
   const gearLink = nm => `<button type="button" class="linkbtn" data-loot-gear="${esc(nm)}" title="${L('Se i Udstyr', 'See in Equipment')}">${esc(nm)}</button>`;
   const gear = gearRows.map(g => `<li><b>${g.n} × ${gearLink(g.name)}</b>${lootWear ? ` <span class="gear-state ${g.state}">${GEAR_STATE[g.state]()}</span>` : ''}${lootGiveHTML('u', g.name, g.n, lootWear ? g.state : '')}</li>`).join('')
     + (T.ammo || []).map(a => `<li><b>${a.n} × ${gearLink(a.name)}</b> <span class="muted">(${L('kan samles op', 'can be picked up')})</span></li>`).join('');
-  const items = T.items.map(it => `<li><button type="button" class="linkbtn" data-loot-item="${esc(it.name)}">${esc(it.name)}</button> <span class="muted">(${esc(rarityText(it.rarity))})</span>${lootGiveHTML('m', it.name, 1)}</li>`).join('');
+  const items = T.items.map(it => `<li><button type="button" class="linkbtn" data-loot-item="${esc(it.name)}">${esc(it.name)}</button> <span class="muted">(${esc(rarityText(it.rarity))})</span>${T.fits && T.fits(it) ? ` <small class="loot-fit">⚔ ${L('passer til kampen', 'fits the fight')}</small>` : ''}${T.given && T.given[it.name] ? ` <span class="loot-given">✓ ${esc(T.given[it.name])}</span>` : `${lootWho().length ? ` <button type="button" class="btn small primary" data-lw-open="${esc(it.name)}">🎡 ${L('Spin om den', 'Spin for it')}</button>` : ''}${lootGiveHTML('m', it.name, 1)}`}</li>`).join('');
   return `<div class="loot">
     <div class="loot-head"><h3>🎁 ${L('Loot', 'Loot')}</h3><button type="button" class="btn small" id="lootRoll2">${L('Slå igen', 'Roll again')}</button></div>
     <div class="chips loot-src" role="group" aria-label="${L('Hvor kommer loot fra?', 'Where does the loot come from?')}">
@@ -14830,10 +15218,94 @@ function lootHTML() {
       ${lootWear ? `<p class="muted small">${L('<b>Hel</b>: som ny. <b>Beskadiget</b>: virker, men giver −1 på angreb (våben) eller AC (rustning) og sælges for halv pris, til en smed har repareret den. Det, der gik i stykker, er ikke med.', '<b>Intact</b>: like new. <b>Damaged</b>: works, but gives −1 to attack rolls (weapon) or AC (armour) and sells for half price until a smith repairs it. Broken pieces are left out.')}</p>` : ''}` : ''}
     ${parts ? `<h4>${L('Monsterdele', 'Monster parts')}</h4><ul>${parts}</ul>` : ''}
     <h4>${L('Magisk genstand', 'Magic item')}</h4>
+    <label class="loot-chance">${L('Chance for en magisk genstand', 'Chance of a magic item')} <select id="lootChance">${LOOT_CHANCES.map(k => `<option value="${k}"${lootChance === k ? ' selected' : ''}>${k === 'auto' ? L('Auto (efter monstrenes CR)', 'Auto (from the monsters\' CR)') : k === '100' ? L('100 % (altid mindst én)', '100 % (always at least one)') : k + ' %'}</option>`).join('')}</select></label>
     ${items ? `<ul>${items}</ul>` : `<p class="muted">${T.noItems ? L('Genstandene er ikke hentet endnu. Tryk Slå igen om et øjeblik.', 'The items have not loaded yet. Press Roll again in a moment.') : L('Ingen denne gang.', 'None this time.')}</p>`}
+    <div id="lootWheelBox">${lootWheelHTML()}</div>
     <p class="muted small">${L('Monsterdele kan sælges eller bruges til witcher-olier og -drikke. Guld og genstande er en hjælp til dig: ret gerne til, så det passer til din kampagne.', 'Monster parts can be sold or used for witcher oils and potions. Gold and items are a suggestion: adjust them to fit your campaign.')}</p>
   </div>`;
 }
+
+// ---------- 🎁 Magic loot in the GM tools: a magic item roll without a fight (a chest, a reward, a find).
+// The strength follows the party's level (or a level band the GM picks), the rarity uses the same table as the loot
+// after a fight (LOOT_RARITY: level 1–4 common/uncommon … 17–20 very rare/legendary), and the same wheel picks who gets it. ----------
+var gmLootReady = false;   // gmToolsHTML can run before this code; it draws the box only when this is true
+function gmLootSt() { return (gmTool.loot ||= { tier: 'auto', n: 1, items: [], given: {} }); }
+function gmLootLvl() { const who = lootWho(); return who.length ? Math.max(1, Math.round(who.reduce((s, c) => s + chLevel(c), 0) / who.length)) : 1; }
+const GM_LOOT_TIERS = () => [['1', '1–4', ['common', 'uncommon']], ['5', '5–10', ['uncommon', 'rare']], ['11', '11–16', ['rare', 'very rare']], ['17', '17–20', ['very rare', 'legendary']]];
+function gmLootRoll() {
+  const S = gmLootSt();
+  if (!data.genstande) {
+    needList('genstande', gmToolsPaint);
+    toast(L('Henter de magiske genstande… Tryk igen om et øjeblik.', 'Loading the magic items… Press again in a moment.'));
+    return;
+  }
+  const pool = onePerName(data.genstande.filter(it => lootSrc !== '2024' || it.src === 'srd52'));
+  const lvl = S.tier === 'auto' ? gmLootLvl() : Number(S.tier) || 1, out = [];
+  for (let i = 0; i < 30 && out.length < S.n; i++) { const it = lootOneItem(pool, lvl, null); if (it && !out.some(x => x.name === it.name)) out.push(it); }
+  S.items = out.map(it => ({ name: it.name, rarity: it.rarity, rk: it.rk }));
+  S.given = {};
+  if (lootWheel && lootWheel.gm) lootWheel = null;
+  saveGmTool(); gmToolsPaint();
+}
+function gmLootGive(cid, name) {
+  const c = chById(cid), it = (data.genstande || []).find(x => x.name === name);
+  if (!c) return;
+  if (!it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); needList('genstande', gmToolsPaint); return; }
+  invAdd(c, invFromRow('m', it, name), 1, 'pack');
+  chSave('char-' + c.id);
+  gmLootSt().given[name] = c.name;
+  if (lootWheel && lootWheel.gm) lootWheel = null;
+  saveGmTool(); gmToolsPaint();
+  toast(L(`${name} er lagt i ${c.name}s rygsæk`, `${name} put in ${c.name}'s backpack`));
+}
+function gmLootHTML() {
+  if (!gmLootReady) return '';
+  const S = gmLootSt(), lvl = gmLootLvl(), who = lootWho();
+  if (S.items.length && !data.genstande) needList('genstande', gmToolsPaint);   // after a reload: fetch the items to show what they do
+  const rar = a => a.map(r => rarityText(r)).join(', ');
+  const tiers = [['auto', L(`Efter holdets level (${lvl})`, `From the party's level (${lvl})`)], ...GM_LOOT_TIERS().map(([k, t, r]) => [k, `Level ${t} (${rar(r)})`])];
+  const byName = new Map((data.genstande || []).map(it => [it.name, it]));
+  const rows = S.items.map(x => {
+    const it = byName.get(x.name), to = S.given[x.name], rk = String(x.rk || x.rarity || '').toLowerCase().replace(/[^a-z]/g, '');
+    return `<li class="gml-it r-${esc(rk)}">
+      <p class="gml-top"><button type="button" class="linkbtn" data-gm-loot-open="${esc(x.name)}" title="${L('Se i Magiske genstande', 'See in Magic items')}">${esc(x.name)}</button> <span class="muted">(${esc(rarityText(x.rarity || ''))})</span>${to ? ` <span class="loot-given">✓ ${esc(to)}</span>` : ''}</p>
+      ${it && it.desc ? `<details class="gift-more"><summary>${esc(giftSum(it.desc))}</summary><div class="desc">${md(it.desc)}</div></details>` : ''}
+      ${!to && who.length ? `<div class="sh-row"><button type="button" class="btn small primary" data-gm-loot-spin="${esc(x.name)}">🎡 ${L('Spin om den', 'Spin for it')}</button><select class="loot-give" data-gm-loot-give="${esc(x.name)}" aria-label="${L(`Giv ${esc(x.name)} til en figur`, `Give ${esc(x.name)} to a character`)}"><option value="">→ ${L('Giv til…', 'Give to…')}</option>${who.map(c => `<option value="${esc(c.id)}">${esc(c.name || '?')}</option>`).join('')}</select></div>` : ''}
+    </li>`;
+  }).join('');
+  return `<details class="gm-rule" data-k="loot" open><summary>🎁 ${L('Magisk loot', 'Magic loot')}</summary>
+      <div class="sh-row"><select data-gm-loot-tier aria-label="${L('Hvor stærke genstande?', 'How strong items?')}">${tiers.map(([k, t]) => `<option value="${k}"${k === S.tier ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+        <select data-gm-loot-n aria-label="${L('Hvor mange?', 'How many?')}">${[1, 2, 3, 5].map(n => `<option value="${n}"${n === S.n ? ' selected' : ''}>${n} ${n === 1 ? L('genstand', 'item') : L('genstande', 'items')}</option>`).join('')}</select>
+        <button type="button" class="btn small primary" data-gm-loot-roll>🎲 ${S.items.length ? L('Slå igen', 'Roll again') : L('Slå loot', 'Roll loot')}</button></div>
+      <div class="chips loot-src" role="group" aria-label="${L('Hvor kommer loot fra?', 'Where does the loot come from?')}">
+        <button type="button" class="chip" data-gm-loot-src="2024" aria-pressed="${lootSrc === '2024'}">${L('Kun officielle 2024-regler', 'Official 2024 rules only')}</button>
+        <button type="button" class="chip" data-gm-loot-src="all" aria-pressed="${lootSrc === 'all'}">${L('Også andre bøger', 'Other books too')}</button>
+      </div>
+      ${rows ? `<ul class="gml-list">${rows}</ul>` : `<p class="muted small">${L('Til en skattekiste, en belønning eller et fund uden kamp. Jo højere level, jo sjældnere genstande, som efter en kamp.', 'For a chest, a reward or a find without a fight. The higher the level, the rarer the items, like after a fight.')}</p>`}
+      <div id="gmLootWheelBox">${lootWheelHTML('gm')}</div>
+    </details>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-gm-loot-roll], [data-gm-loot-src], [data-gm-loot-open], [data-gm-loot-spin], #gmLootWheelBox [data-lw-close], #gmLootWheelBox [data-lw-spin], #gmLootWheelBox [data-lw-who], #gmLootWheelBox [data-lw-give]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.gmLootRoll !== undefined) { gmLootRoll(); return; }
+  if (d.gmLootSrc) { lootSrc = d.gmLootSrc; try { localStorage.setItem('sk-loot-src', lootSrc); } catch (err) {} if (gmLootSt().items.length) gmLootRoll(); else gmToolsPaint(); return; }
+  if (d.gmLootOpen) { const S = state('genstande'); S.q = d.gmLootOpen; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
+  if (d.gmLootSpin) { lootWheel = { item: d.gmLootSpin, angle: 0, gm: true }; lootWheelPaint(); $('lootWheel')?.scrollIntoView({ block: 'nearest' }); return; }
+  if (d.lwGive !== undefined) { if (lootWheel && lootWheel.gm && lootWheel.winner) gmLootGive(lootWheel.winner, lootWheel.item); return; }
+  lootWheelClick(t);   // close, spin and who is in: the same as the wheel after a fight
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset || {};
+  if (d.gmLootGive !== undefined) { if (t.value) gmLootGive(t.value, d.gmLootGive); return; }
+  if (d.gmLootTier === undefined && d.gmLootN === undefined) return;
+  const S = gmLootSt();
+  if (d.gmLootTier !== undefined) S.tier = t.value; else S.n = Number(t.value) || 1;
+  if (S.items.length) gmLootRoll(); else { saveGmTool(); gmToolsPaint(); }
+});
+gmLootReady = true;
+try { gmToolsPaint(); } catch (e) {}
 
 /* ---------- Conditions: click "prone", "poisoned" etc. in rules text to see what they mean ---------- */
 const CONDITIONS = {
@@ -16482,6 +16954,7 @@ $('roller').addEventListener('click', e => {
   if (t.closest('#lootRoll, #lootRoll2')) { rollLoot(); return; }
   const li = t.closest('[data-loot-item]');
   if (li) { const S = state('genstande'); S.q = li.dataset.lootItem; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
+  if (lootWheelClick(t)) return;
   const lw = t.closest('[data-loot-where]');
   if (lw) { lootWhere = lw.dataset.lootWhere; try { localStorage.setItem('sk-loot-where', lootWhere); } catch (e) {} rollLoot(); return; }
   const ls = t.closest('[data-loot-src]');
@@ -16531,6 +17004,7 @@ $('roller').addEventListener('change', e => {
   if (e.target.id === 'rollSrc') { state(current).roll.src = e.target.value; updateRollNote(); }
   if (e.target.id === 'encLevel') { enc.level = Number(e.target.value); delete enc.levels; saveEnc(); renderEncounter(); }
   if (e.target.id === 'encSrc') { enc.src = e.target.value; saveEnc(); }
+  if (e.target.id === 'lootChance') { lootChance = e.target.value; try { localStorage.setItem('sk-loot-chance', lootChance); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lastLoot.given = {}; lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
   if (e.target.id === 'lootWear') { lootWear = e.target.checked; try { localStorage.setItem('sk-loot-wear', lootWear ? '1' : '0'); } catch (err) {} const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
   if (e.target.id === 'encCr') { enc.cr = e.target.value; saveEnc(); }
   if (e.target.id === 'encDiff') { enc.diff = e.target.value; saveEnc(); }
@@ -16779,6 +17253,8 @@ show(location.hash.slice(1));
 setTimeout(prefetchAll, 2500);
 samplePromise.then(() => { if (sampleOff && lang === 'da') document.querySelectorAll('.desc-wrap').forEach(el => { const it = data[current]?.[Number(el.dataset.vid)]; if (it) el.innerHTML = descInner(it, el.dataset.kind); }); });
 </script>
+
+
 
 
 
