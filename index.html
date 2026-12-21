@@ -12686,8 +12686,9 @@ function gmPartyHTML() {
     ${team.length ? `<ul class="gm-party">${team.map(gmPcHTML).join('')}</ul>` : `<p class="muted">${L('Ingen spillere på holdet endnu.', 'No players yet.')} <button type="button" class="linkbtn" data-gm-go="figurer">${L('Gå til Figurer', 'Go to Characters')} →</button></p>`}`;
 }
 function gmFightHTML() {
-  return `<div class="gm-head"><h3>${L('Kampen', 'The fight')}</h3>${fight.on ? `<span class="muted">${L('Runde', 'Round')} ${fight.round}</span>` : ''}${fight.on && fight.list.some(f => f.pc) ? `<button type="button" class="btn small" data-f-pullinit title="${L('Brug det initiativ, spillerne selv har slået på deres ark', 'Use the initiative the players rolled on their sheets')}">📣 ${L('Spillernes slag', 'Players\' rolls')}</button>` : ''}<button type="button" class="btn small" data-gm-go="monstre">${fight.on ? L('Kampbygger', 'Encounter builder') : L('Byg en kamp under Monstre', 'Build a fight under Monsters')} →</button></div>
-    ${fight.on || fight.summary ? `<div id="gmFight">${fightHTML()}</div>` : `<p class="muted">${L('Ingen kamp i gang. Tilføj monstre under Monstre og tryk Start kampen.', 'No fight yet.')}${(() => { const w = fight.list.filter(f => !f.pc && f.npc); return w.length ? ' ' + L('Klar til næste kamp', 'Ready for the next fight') + ': ' + w.map(f => esc(f.name)).join(', ') + '.' : ''; })()}</p>`}`;
+  return `<div class="gm-head"><h3>${L('Kampen', 'The fight')}</h3>${fight.on ? `<span class="muted">${L('Runde', 'Round')} ${fight.round}</span>` : ''}${fight.on && fight.list.some(f => f.pc) ? `<button type="button" class="btn small" data-f-pullinit title="${L('Brug det initiativ, spillerne selv har slået på deres ark', 'Use the initiative the players rolled on their sheets')}">📣 ${L('Spillernes slag', 'Players\' rolls')}</button>` : ''}<button type="button" class="btn small" data-gm-go="monstre">${fight.on ? L('Kampbygger', 'Encounter builder') : L('Byg en kamp under Monstre', 'Build a fight under Monsters')} →</button>${enc.list.length || fight.list.some(f => !f.pc && f.k) || (fight.summary && (fight.summary.downK || []).length) ? `<button type="button" class="btn small" data-gm-fight-loot title="${L('Guld, dele og måske en magisk genstand fra monstrene', 'Gold, parts and maybe a magic item from the monsters')}">🎁 ${L('Loot efter kampen', 'Loot after the fight')}</button>` : ''}</div>
+    ${fight.on || fight.summary ? `<div id="gmFight">${fightHTML()}</div>` : `<p class="muted">${L('Ingen kamp i gang. Tilføj monstre under Monstre og tryk Start kampen.', 'No fight yet.')}${(() => { const w = fight.list.filter(f => !f.pc && f.npc); return w.length ? ' ' + L('Klar til næste kamp', 'Ready for the next fight') + ': ' + w.map(f => esc(f.name)).join(', ') + '.' : ''; })()}</p>`}
+    <div id="gmFightLoot">${current === 'bord' ? lootHTML() : ''}</div>`;
 }
 function gmDiceHTML() {
   const dice = [4, 6, 8, 10, 12, 20, 100];
@@ -12779,6 +12780,8 @@ function gmNoteEntry(t) {
 document.addEventListener('click', e => {
   const t = e.target;
   if (!t.closest || !t.closest('#gmPage')) return;
+  if (t.closest('[data-gm-fight-loot]')) { gmFightLoot(); return; }
+  if (t.closest('#gmFightLoot')) { lootClick(t); return; }
   if (t.closest('#gmFight')) { if (fightClick(t)) { saveFight(); gmRerender('gmParty'); if (t.closest('[data-f]')) gmRerender('gmFightCard'); } return; }
   const b = t.closest('button');
   if (!b) return;
@@ -15471,6 +15474,7 @@ function renderEncounter() {
     </div>
     <div id="fightBox">${fightHTML()}</div>
     <div id="lootBox">${lootHTML()}</div>`;
+  { const g = $('gmFightLoot'); if (g) g.innerHTML = ''; }
   if (enc.list.length) load('genstande');
 }
 
@@ -15740,7 +15744,7 @@ function lootIdeasHTML(T) {
 function lootIdeaClick(t) {
   const T = lastLoot, b = t.closest('[data-loot-idea-re], [data-loot-idea-give], [data-loot-idea-add]');
   if (!b || !T) return false;
-  const repaint = () => { const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); };
+  const repaint = () => { lootPaint(); };
   if (b.dataset.lootIdeaRe !== undefined) { lootIdeasRoll(b.dataset.lootIdeaRe); repaint(); return true; }
   const name = b.dataset.name || b.dataset.lootIdeaAdd, it = (lootIdeaPool() || []).find(x => x.name === name);
   if (!it) { toast(L('Listen er ikke hentet endnu. Prøv igen om et øjeblik.', 'The list is not loaded yet. Try again in a moment.')); return true; }
@@ -15843,13 +15847,28 @@ function lootWheelClick(t) {
     chSave('char-' + c.id);
     (lastLoot.given ||= {})[name] = c.name;
     lootWheel = null;
-    const box = $('lootBox'); if (box) box.innerHTML = lootHTML();
+    lootPaint();
     toast(L(`${name} er lagt i ${c.name}s rygsæk`, `${name} put in ${c.name}'s backpack`));
     return true;
   }
   return false;
 }
 let lastLoot = null;
+// The loot after a fight shows under Monstre (#lootBox) and on the GM screen (#gmFightLoot). Only the box on screen holds it,
+// so its ids (the wheel, the chance menu) are on the page once.
+const lootHost = () => $(current === 'bord' ? 'gmFightLoot' : 'lootBox');
+function lootPaint() { const h = lootHost(); ['lootBox', 'gmFightLoot'].forEach(id => { const b = $(id); if (b) b.innerHTML = b === h ? lootHTML() : ''; }); }
+// 🎁 Loot efter kampen on the GM screen: the monsters and the magic items may not be loaded there yet (after a reload)
+async function gmFightLoot() {
+  const need = ['monstre', 'genstande'].filter(k => !data[k]);
+  if (need.length) {
+    toast(L('Henter monstre og magiske genstande…', 'Loading monsters and magic items…'));
+    need.forEach(k => load(k));
+    await Promise.all(need.map(k => loadDone[k])).catch(() => {});
+  }
+  rollLoot();
+  $('gmFightLoot')?.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
 function rollLoot() {
   // If a fight is running and some monsters are down, loot only those; the same just after the fight ended (unless the
   // GM chose XP for all of them, e.g. they gave up); otherwise the whole encounter.
@@ -15859,7 +15878,7 @@ function rollLoot() {
     fight.list.filter(f => !f.pc && Number(f.hp) <= 0).forEach(f => { const m = monByKey(f.k); if (m) mons.push(m); });
   } else if (S) S.downK.forEach(k => { const m = monByKey(k); if (m) mons.push(m); });
   else enc.list.forEach(e => { const m = monByKey(e.k); if (m) for (let i = 0; i < e.n; i++) mons.push(m); });
-  if (!mons.length) return;
+  if (!mons.length) { toast(L('Der er ingen monstre at finde loot på. Byg en kamp under Monstre.', 'No monsters to loot. Build a fight under Monsters.')); return; }
   let gold = 0; const parts = {}, gear = {}, ammo = {}, rich = mons.filter(lootCarries);
   mons.forEach(m => {
     if (lootCarries(m)) gold += goldFor(m.cr);
@@ -15888,7 +15907,7 @@ function rollLoot() {
   const place = lootPlaceFinds(maxCr, mons), placeGold = place.reduce((s, f) => s + n0(f.gp), 0);
   gold += placeGold;
   lastLoot = { place, placeGold, gold, poor: mons.length - rich.length, parts: Object.values(parts), gear: gearList, ammo: Object.values(ammo), items, reItems, fits, given: {}, n: mons.length, partial: fight.on && mons.length < enc.list.reduce((s, e) => s + e.n, 0), noItems: !pool };
-  const box = $('lootBox'); if (box) box.innerHTML = lootHTML();
+  lootPaint();
 }
 function lootHTML() {
   const T = lastLoot; if (!T) return '';
@@ -17699,20 +17718,25 @@ $('active').addEventListener('click', e => {
   if (f.kind === 'crr') { S.crLo = null; S.crHi = null; }
   renderPanel(); renderList(true);
 });
+// The loot box's own buttons (Monstre and the GM screen)
+function lootClick(t) {
+  if (t.closest('#lootRoll, #lootRoll2, [data-loot-roll]')) { rollLoot(); return true; }
+  const li = t.closest('[data-loot-item]');
+  if (li) { const S = state('genstande'); S.q = li.dataset.lootItem; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return true; }
+  if (lootWheelClick(t)) return true;
+  if (lootIdeaClick(t)) return true;
+  const lw = t.closest('[data-loot-where]');
+  if (lw) { lootWhere = lw.dataset.lootWhere; try { localStorage.setItem('sk-loot-where', lootWhere); } catch (err) {} rollLoot(); return true; }
+  const ls = t.closest('[data-loot-src]');
+  if (ls) { lootSrc = ls.dataset.lootSrc; try { localStorage.setItem('sk-loot-src', lootSrc); } catch (err) {} rollLoot(); return true; }
+  const lg = t.closest('[data-loot-gear]');
+  if (lg) { const nm = lg.dataset.lootGear, hit = nm.match(WEAPON_RE) || nm.match(ARMOR_RE); const S = state('udstyr'); const full = nm.toLowerCase(); S.q = data.udstyr && data.udstyr.some(it => it.search.includes(full)) ? full : (hit ? hit[0] : nm).toLowerCase(); show('udstyr'); location.hash = 'udstyr'; window.scrollTo({ top: 0 }); return true; }
+  return false;
+}
 $('roller').addEventListener('click', e => {
   const t = e.target;
   if (VIEWS[current].origin && ogClick(t)) return;
-  if (t.closest('#lootRoll, #lootRoll2')) { rollLoot(); return; }
-  const li = t.closest('[data-loot-item]');
-  if (li) { const S = state('genstande'); S.q = li.dataset.lootItem; show('genstande'); location.hash = 'genstande'; window.scrollTo({ top: 0 }); return; }
-  if (lootWheelClick(t)) return;
-  if (lootIdeaClick(t)) return;
-  const lw = t.closest('[data-loot-where]');
-  if (lw) { lootWhere = lw.dataset.lootWhere; try { localStorage.setItem('sk-loot-where', lootWhere); } catch (e) {} rollLoot(); return; }
-  const ls = t.closest('[data-loot-src]');
-  if (ls) { lootSrc = ls.dataset.lootSrc; try { localStorage.setItem('sk-loot-src', lootSrc); } catch (e) {} rollLoot(); return; }
-  const lg = t.closest('[data-loot-gear]');
-  if (lg) { const nm = lg.dataset.lootGear, hit = nm.match(WEAPON_RE) || nm.match(ARMOR_RE); const S = state('udstyr'); const full = nm.toLowerCase(); S.q = data.udstyr && data.udstyr.some(it => it.search.includes(full)) ? full : (hit ? hit[0] : nm).toLowerCase(); show('udstyr'); location.hash = 'udstyr'; window.scrollTo({ top: 0 }); return; }
+  if (lootClick(t)) return;
   if (fightClick(t)) return;
   const size = t.closest('[data-enc-size]');
   if (size) { enc.size = Math.min(10, Math.max(1, enc.size + Number(size.dataset.encSize))); delete enc.levels; saveEnc(); renderEncounter(); return; }
@@ -17749,6 +17773,14 @@ $('roller').addEventListener('click', e => {
   if (e.target.closest('#rollBtn')) { roll(); return; }
   onRowsClick(e);
 });
+// The loot box's menus: the chance of a magic item, the highest rarity, wear on weapons
+function lootChange(t) {
+  if (t.id === 'lootChance') { lootChance = t.value; try { localStorage.setItem('sk-loot-chance', lootChance); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } lootPaint(); return true; }
+  if (t.id === 'lootMax') { lootMax = t.value; try { localStorage.setItem('sk-loot-max', lootMax); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } lootPaint(); return true; }
+  if (t.id === 'lootWear') { lootWear = t.checked; try { localStorage.setItem('sk-loot-wear', lootWear ? '1' : '0'); } catch (err) {} lootPaint(); return true; }
+  return false;
+}
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#gmFightLoot')) lootChange(e.target); });
 $('roller').addEventListener('change', e => {
   if (fightChange(e.target)) return;
   if (ogChange(e.target)) return;
@@ -17756,9 +17788,7 @@ $('roller').addEventListener('change', e => {
   if (e.target.id === 'rollSrc') { state(current).roll.src = e.target.value; updateRollNote(); }
   if (e.target.id === 'encLevel') { enc.level = Number(e.target.value); delete enc.levels; saveEnc(); renderEncounter(); }
   if (e.target.id === 'encSrc') { enc.src = e.target.value; saveEnc(); }
-  if (e.target.id === 'lootChance') { lootChance = e.target.value; try { localStorage.setItem('sk-loot-chance', lootChance); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
-  if (e.target.id === 'lootMax') { lootMax = e.target.value; try { localStorage.setItem('sk-loot-max', lootMax); } catch (err) {} if (lastLoot && lastLoot.reItems) { lastLoot.items = lastLoot.reItems(); lootForgetItems(); lootWheel = null; } const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
-  if (e.target.id === 'lootWear') { lootWear = e.target.checked; try { localStorage.setItem('sk-loot-wear', lootWear ? '1' : '0'); } catch (err) {} const box = $('lootBox'); if (box) box.innerHTML = lootHTML(); }
+  if (lootChange(e.target)) return;
   if (e.target.id === 'encCr') { enc.cr = e.target.value; saveEnc(); }
   if (e.target.id === 'encDiff') { enc.diff = e.target.value; saveEnc(); }
 });
