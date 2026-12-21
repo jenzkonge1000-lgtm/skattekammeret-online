@@ -16363,7 +16363,7 @@ function fightHTML() {
         <button type="button" class="btn" data-f="prev" title="${L('Gå en tur tilbage (M)', 'Go back one turn (M)')}">◀ ${L('Tilbage', 'Back')}</button>
         <button type="button" class="btn primary" data-f="next" title="${L('Næste tur (tast N)', 'Next turn (key N)')}">${L('Næste tur', 'Next turn')} ▶</button>
         <button type="button" class="btn" data-f="sort">${L('Sortér efter initiativ', 'Sort by initiative')}</button>
-        <button type="button" class="btn" data-f="end">${L('Afslut kampen', 'End the fight')}</button>
+        ${fightEndBtn()}
       </div>
     </div>
     <div class="fight-add">
@@ -16566,6 +16566,20 @@ function fightUndoLast() {
 }
 const fightCanUndo = () => fightUndo.some(u => fight.list.includes(u.x));
 const fightHpNow = x => { const ch = fightCh(x); return ch ? (Number(ch.hp) || 0) : (Number(x.hp) || 0); };
+// "Afslut kampen" takes two taps. The first tap is kept here, not on the button: the GM screen draws the fight again after
+// every tap (and when a player's phone sends HP), which used to put back a fresh button, so the second tap never ended it.
+let fightEndAt = 0;
+const FIGHT_END_MS = 4000;
+const fightEndArmed = () => Date.now() - fightEndAt < FIGHT_END_MS;
+const fightEndBtn = () => fightEndArmed()
+  ? `<button type="button" class="btn armed" data-f="end">${L('Afslut kampen? Tryk igen', 'End the fight? Tap again')}</button>`
+  : `<button type="button" class="btn" data-f="end">${L('Afslut kampen', 'End the fight')}</button>`;
+function fightEndArm() {
+  fightEndAt = Date.now();
+  const at = fightEndAt, paint = () => document.querySelectorAll('[data-f="end"]').forEach(b => { b.outerHTML = fightEndBtn(); });
+  paint();
+  setTimeout(() => { if (fightEndAt === at) { fightEndAt = 0; paint(); } }, FIGHT_END_MS + 50);
+}
 function renderFight() { fightNeedMon(); document.querySelectorAll('#fightBox, #gmFight').forEach(b => { b.innerHTML = fightHTML(); }); fightTitle(); }
 function fightClick(t) {
   const fh = t.closest('[data-fhide]');
@@ -16591,7 +16605,8 @@ function fightClick(t) {
     // Ending the fight removes every monster with its HP: one stray tap next to "Næste tur" must not do that
     // The XP for the summary comes from the monster list: wait for it (after a reload it may not be there yet)
     if (a === 'end' && !data.monstre && fight.list.some(x => x.k && !x.pc)) { fightMonTry = 0; fightNeedMon(); toast(L('Henter monstrenes XP… tryk igen om et øjeblik', 'Loading the monsters\x27 XP… tap again in a moment')); return true; }
-    if (a === 'end' && fight.list.some(x => !x.pc) && !armed(f, L('Afslut kampen? Tryk igen', 'End the fight? Tap again'))) return true;
+    if (a === 'end' && fight.list.some(x => !x.pc) && !fightEndArmed()) { fightEndArm(); return true; }
+    if (a === 'end') fightEndAt = 0;
     fight.peek = null;   // a new turn, sort or change shows whoever's turn it is again
     if (a === 'next' && fight.list.length) {
       fight.list.forEach(z => { z.cc = null; });   // the Concentration save was rolled during that turn
