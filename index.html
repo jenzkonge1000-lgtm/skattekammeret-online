@@ -1939,6 +1939,10 @@ details.xp-box[open] > summary { margin-bottom: .6rem; }
 kbd { font: .85rem/1 ui-monospace, Consolas, monospace; padding: .2rem .45rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); color: var(--ink); }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 1.2rem); transform: translateX(-50%); z-index: 960; max-width: min(30rem, calc(100% - 2rem)); background: var(--ink); color: var(--surface); padding: .55rem 1rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: .95rem; animation: fade .15s ease both; }
 .toast[hidden] { display: none !important; }
+.ddbi-link { display: grid; gap: .25rem; margin: .4rem 0; }
+.ddbi-link input { width: 100%; box-sizing: border-box; }
+.ddbi-steps { display: grid; gap: .5rem; margin: .5rem 0 0; padding-left: 1.3rem; }
+.ddbi-steps textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; font: .8rem ui-monospace, monospace; }
 .sk-upd { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + .6rem); transform: translateX(-50%); z-index: 970; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: center;
   width: min(34rem, calc(100% - 1.5rem)); box-sizing: border-box; padding: .55rem .8rem; border-radius: 10px; border: 1px solid rgba(217, 180, 90, .6); background: var(--panel); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 .sk-upd > span { flex: 1 1 12rem; }
@@ -4709,6 +4713,7 @@ function pickHTML() {
     `<button type="button" class="ch-tab ch-new" data-ch-new>+ ${L('Ny figur', 'New character')}</button>` +
     `<button type="button" class="ch-tab ch-new" data-pm-on title="${L('En enkel side til spillerens telefon: kun figuren, store HP-knapper og kampen', 'A simple page for the player phone: only the character, big HP buttons and the fight')}">📱 ${L('Spiller-visning', 'Player view')}</button>` +
     `<button type="button" class="ch-tab ch-new" data-ch-import title="${L('Læs et figur-ark fra en PDF, fx fra D&amp;D Beyond', 'Read a character sheet from a PDF')}">⇪ ${L('Importér PDF', 'Import PDF')}</button>` +
+    `<button type="button" class="ch-tab ch-new" data-ddb-open title="${L('Hent en figur fra et link til D&amp;D Beyond, når PDF\'en ikke kan hentes', 'Get a character from a D&amp;D Beyond link when the PDF cannot be downloaded')}">🐉 ${L('D&amp;D Beyond-link', 'D&amp;D Beyond link')}</button>` +
     (none.length ? `<details class="ch-none"><summary>${L('Figurer uden hold', 'Characters with no party')} (${none.length})</summary><div class="ch-pick">${none.map(tab).join('')}</div></details>` : '') +
     (others ? `<p class="muted small ch-others">${L(`${others} ${others === 1 ? 'figur' : 'figurer'} på andre hold. Vælg holdet ovenfor for at se dem.`, `${others} on other parties.`)}</p>` : '');
 }
@@ -10706,7 +10711,7 @@ function invPieces(line) {
   });
 }
 function invEntries(c) {
-  if (Array.isArray(c.invPdf) && c.invPdf.length) return { list: c.invPdf.map(e => ({ n: e.n, q: e.q || 1, w: e.w })), fromText: false };
+  if (Array.isArray(c.invPdf) && c.invPdf.length) return { list: c.invPdf.map(e => ({ n: e.n, q: e.q || 1, w: e.w, on: e.on })), fromText: false };
   const list = [];
   String(c.gear || '').split('\n').forEach(line => invPieces(line).forEach(raw => {
     if (raw.length > 50 || /[.:!?]$/.test(raw)) return;   // a sentence, not an item
@@ -10762,7 +10767,7 @@ function invMakeRows(list, fromText) {
     if (w != null && (w > 0 || !it)) x.w = w;
     delete x.pack;   // "Arrows (20)" in the lists is already 20 single arrows; the text says how many there are
     const same = out.find(y => y.n.toLowerCase() === x.n.toLowerCase());
-    if (same) same.qty += e.q; else out.push({ ...x, qty: e.q, on: false, at: false, box: 'eq' });
+    if (same) same.qty += e.q; else out.push({ ...x, qty: e.q, on: !!(e.on && invIsWeapon(x)), at: false, box: 'eq' });   // e.on: held on D&D Beyond
     if (e.raw) used.add(e.raw);
   });
   return { out, used };
@@ -12076,9 +12081,205 @@ function impDiffHTML(c, p) {
   chSelect(c.id);
 }
 function renderImp() { const w = $('impWrap'); if (w) w.innerHTML = impHTML(); }
+/* ---------- Import a character from a D&D Beyond link ----------
+   D&D Beyond gives a public character's data at character-service.dndbeyond.com, but it does not let other sites fetch it
+   (no CORS). So the page tries once, and otherwise the player or GM opens that address in the browser, copies all the text
+   and pastes it here. The character must be set to Public on D&D Beyond. The data becomes the same summary as a PDF (parseSheet),
+   so the preview, "Lav figuren" and "Opdatér figuren" work the same way. */
+const ddbImpId = s => { s = String(s || '').trim(); const m = s.match(/dndbeyond\.com\/(?:profile\/[^/\s]+\/)?characters\/(\d{4,12})/i) || s.match(/^(\d{4,12})$/); return m ? m[1] : ''; };
+const ddbImpUrl = id => `https://character-service.dndbeyond.com/character/v5/character/${id}`;
+const DDB_ALIGN = ['', 'Lawful Good', 'Neutral Good', 'Chaotic Good', 'Lawful Neutral', 'Neutral', 'Chaotic Neutral', 'Lawful Evil', 'Neutral Evil', 'Chaotic Evil'];
+function ddbImpParse(raw) {
+  let j = raw;
+  if (typeof raw === 'string') { const s = raw.trim(), i = s.indexOf('{'); j = JSON.parse(i > 0 ? s.slice(i) : s); }
+  const d = j && j.data && j.data.stats ? j.data : j;
+  if (!d || !Array.isArray(d.stats) || !Array.isArray(d.classes)) throw { code: 'not_ddb' };
+  const p = { abil: {}, saves: {}, skills: {}, attacks: [], coins: {}, notes: [], ddb: true };
+  let found = 0;
+  const set = (k, v) => { if (v != null && v !== '') { p[k] = v; found++; } };
+  const nm = x => String(x || '').trim();
+  set('name', nm(d.name));
+  set('player', nm(d.username));
+  set('species', nm(d.race && (d.race.fullName || d.race.baseName)));
+  set('bg', nm(d.background && (d.background.definition ? d.background.definition.name : d.background.customBackground && d.background.customBackground.name)));
+  set('align', DDB_ALIGN[d.alignmentId] || '');
+  // Classes: the starting class (or the one with most levels) is the class on the sheet; the rest is a note
+  const cls = d.classes.map(c => ({ n: nm(c.definition && c.definition.name), lvl: n0(c.level), sub: nm(c.subclassDefinition && c.subclassDefinition.name), start: !!c.isStartingClass, feats: (c.classFeatures || []).map(f => f.definition).filter(f => f && n0(f.requiredLevel) <= n0(c.level) && !f.hideInSheet) }));
+  const main = cls.find(c => c.start) || cls.slice().sort((a, b) => b.lvl - a.lvl)[0];
+  const level = Math.min(20, cls.reduce((s, c) => s + c.lvl, 0));
+  if (main) { set('cls', Object.keys(CLASS_INFO).find(k => k.toLowerCase() === main.n.toLowerCase()) || main.n); if (main.sub) set('sub', main.sub); }
+  p.level = level; if (level) found++;
+  if (cls.length > 1) p.notes.push(`Multiclass: ${cls.map(c => `${c.n} ${c.lvl}`).join(' / ')}`);
+  // Modifiers from species, class, background, feats, and items that are in use (attuned if they need it)
+  const inv = Array.isArray(d.inventory) ? d.inventory : [];
+  const defId = x => String(x.definition ? x.definition.id : x.id);   // an item's modifiers name the item by its definition
+  const inUse = new Set(inv.filter(x => x.equipped).map(defId));
+  const attuned = new Set(inv.filter(x => x.isAttuned).map(defId));
+  const mods = [];
+  Object.entries(d.modifiers || {}).forEach(([src, list]) => (list || []).forEach(m => {
+    if (src === 'item' && (!inUse.has(String(m.componentId)) || (m.requiresAttunement && !attuned.has(String(m.componentId))))) return;
+    mods.push({ ...m, src });
+  }));
+  const sum = (type, sub) => mods.filter(m => m.type === type && m.subType === sub).reduce((s, m) => s + n0(m.value != null ? m.value : m.fixedValue), 0);
+  const has = (type, sub) => mods.some(m => m.type === type && m.subType === sub);
+  // Ability scores: base + bonuses (max 20 from these), "set" items (Belt of Giant Strength), the sheet's own overrides
+  const stat = (arr, id) => { const s = (arr || []).find(x => x.id === id); return s && s.value != null ? n0(s.value) : null; };
+  ABIL.forEach((a, i) => {
+    const id = i + 1, w = ABIL_WORDS[a];
+    let v = n0(stat(d.stats, id)) + n0(stat(d.bonusStats, id)) + sum('bonus', `${w}-score`);
+    v = Math.min(20, v);
+    const sets = mods.filter(m => m.type === 'set' && m.subType === `${w}-score`).map(m => n0(m.value));
+    if (sets.length) v = Math.max(v, ...sets);
+    const o = stat(d.overrideStats, id); if (o != null) v = o;
+    if (v >= 1 && v <= 30) { p.abil[a] = v; found++; }
+  });
+  ABIL.forEach(a => { if (has('proficiency', `${ABIL_WORDS[a]}-saving-throws`)) p.saves[a] = true; });
+  SKILLS.forEach(([s]) => {
+    const k = s.toLowerCase().replace(/\s+/g, '-');
+    if (has('expertise', k)) p.skills[s] = 2; else if (has('proficiency', k)) p.skills[s] = 1;
+  });
+  const mod = a => modOf(p.abil[a] || 10);
+  // HP: D&D Beyond keeps the rolled or fixed HP in baseHitPoints; Con, Tough and the like come on top
+  const hpMax = d.overrideHitPoints ? n0(d.overrideHitPoints) : n0(d.baseHitPoints) + n0(d.bonusHitPoints) + level * (mod('con') + sum('bonus', 'hit-points-per-level'));
+  if (hpMax > 0) { set('hpMax', hpMax); p.hp = Math.max(0, hpMax - n0(d.removedHitPoints)); }
+  if (n0(d.temporaryHitPoints)) p.hpTemp = n0(d.temporaryHitPoints);
+  // AC: the armor and shield in use, as D&D Beyond counts it, plus bonuses (Defense, Ring of Protection, +1 armor)
+  const worn = inv.filter(x => x.equipped && x.definition);
+  const armor = worn.find(x => [1, 2, 3].includes(x.definition.armorTypeId)), shield = worn.find(x => x.definition.armorTypeId === 4);
+  let ac;
+  if (armor) { const t = armor.definition.armorTypeId, b = n0(armor.definition.armorClass); ac = b + (t === 1 ? mod('dex') : t === 2 ? Math.min(mod('dex'), 2) : 0) + sum('bonus', 'armored-armor-class'); }
+  else if (main && /barbarian/i.test(main.n)) ac = 10 + mod('dex') + mod('con');
+  else if (main && /monk/i.test(main.n) && !shield) ac = 10 + mod('dex') + mod('wis');
+  else ac = 10 + mod('dex') + sum('bonus', 'unarmored-armor-class');
+  if (shield) ac += n0(shield.definition.armorClass) || 2;
+  ac += sum('bonus', 'armor-class');
+  set('ac', ac);
+  const walk = d.race && d.race.weightSpeeds && d.race.weightSpeeds.normal ? n0(d.race.weightSpeeds.normal.walk) : 30;
+  set('speed', (walk || 30) + sum('bonus', 'speed') + (armor ? 0 : sum('bonus', 'unarmored-movement')));
+  const ini = sum('bonus', 'initiative'); if (ini) p.initBonus = ini;
+  if (d.inspiration) p.insp = true;
+  ['cp', 'sp', 'ep', 'gp', 'pp'].forEach(c => { const v = d.currencies && d.currencies[c]; if (v != null && n0(v)) { p.coins[c] = n0(v); found++; } });
+  // Things: one row each, with the weight of all of them (as the PDF gives it)
+  p.invEq = inv.filter(x => x.definition && x.definition.name).map(x => ({ n: nm(x.definition.name), on: !!x.equipped, q: Math.max(1, n0(x.quantity) || 1), w: Math.round(n0(x.definition.weight) * Math.max(1, n0(x.quantity) || 1) / Math.max(1, n0(x.definition.bundleSize) || 1) * 100) / 100 }));
+  if (p.invEq.length) { found++; p.gear = p.invEq.map(e => e.n + (e.q > 1 ? ` ×${e.q}` : '')).join(', '); }
+  // Spells: the names, each once (cantrips too)
+  const sp = [];
+  const addSp = list => (list || []).forEach(s => { const n = nm(s && s.definition && s.definition.name); if (n && !sp.includes(n)) sp.push(n); });
+  (d.classSpells || []).forEach(c => addSp(c.spells));
+  Object.values(d.spells || {}).forEach(addSp);
+  if (sp.length) set('spells', sp.join(', '));
+  // Features as text: feats, class features (and choices like a Fighting Style), species traits, languages, proficiencies
+  const uniq = a => [...new Set(a.map(nm).filter(Boolean))];
+  const lines = [];
+  const feats = uniq((d.feats || []).map(f => f.definition && f.definition.name));
+  if (feats.length) lines.push(`Feats: ${feats.join(', ')}`);
+  cls.forEach(c => { const f = uniq(c.feats.map(x => x.name)); if (f.length) lines.push(`${c.n} ${c.lvl}${c.sub ? ` (${c.sub})` : ''}: ${f.join(', ')}`); });
+  const opts = uniq(Object.values(d.options || {}).flat().map(o => o && o.definition && o.definition.name));
+  if (opts.length) lines.push(`${L('Valg', 'Choices')}: ${opts.join(', ')}`);
+  const tr = uniq(((d.race && d.race.racialTraits) || []).map(t => t.definition && !t.definition.hideInSheet && t.definition.name));
+  if (tr.length) lines.push(`${p.species || L('Art', 'Species')}: ${tr.join(', ')}`);
+  const langs = uniq(mods.filter(m => m.type === 'language').map(m => m.friendlySubtypeName));
+  if (langs.length) lines.push(`${L('Sprog', 'Languages')}: ${langs.join(', ')}`);
+  const profs = uniq(mods.filter(m => m.type === 'proficiency' && !/saving-throws$/.test(m.subType) && !SKILLS.some(([s]) => s.toLowerCase().replace(/\s+/g, '-') === m.subType)).map(m => m.friendlySubtypeName));
+  if (profs.length) lines.push(`${L('Træning', 'Proficiencies')}: ${profs.join(', ')}`);
+  if (lines.length) set('features', lines.join('\n'));
+  // Notes: looks, personality and story
+  const t = d.traits || {}, n = d.notes || {};
+  const look = [['gender', L('Køn', 'Gender')], ['age', L('Alder', 'Age')], ['height', L('Højde', 'Height')], ['weight', L('Vægt', 'Weight')], ['eyes', L('Øjne', 'Eyes')], ['hair', L('Hår', 'Hair')], ['skin', L('Hud', 'Skin')], ['faith', L('Tro', 'Faith')]]
+    .map(([k, label]) => d[k] ? `${label}: ${nm(d[k])}` : '').filter(Boolean).join(' · ');
+  const story = [['personalityTraits', 'Personality'], ['ideals', 'Ideals'], ['bonds', 'Bonds'], ['flaws', 'Flaws'], ['appearance', L('Udseende', 'Appearance')]].map(([k, label]) => t[k] ? `${label}: ${nm(t[k])}` : '')
+    .concat([['backstory', 'Backstory'], ['allies', 'Allies'], ['organizations', 'Organizations'], ['enemies', 'Enemies'], ['personalPossessions', L('Ejendele', 'Possessions')], ['otherHoldings', 'Other holdings'], ['otherNotes', L('Noter', 'Notes')]].map(([k, label]) => n[k] ? `${label}: ${nm(n[k])}` : ''))
+    .filter(Boolean).join('\n\n');
+  p.notesText = [look && L('Udseende: ', 'Looks: ') + look, story].filter(Boolean).join('\n\n');
+  // Level and XP, as for a PDF: the XP the page counts must fit the level
+  const xp = d.currentXp != null ? n0(d.currentXp) : null;
+  if (p.level) {
+    if (xp != null && levelForXp(xp) === p.level) p.xp = xp;
+    else if (xp && xp > XP_LEVELS[p.level - 1]) { p.xp = xp; p.useXp = false; p.notes.push(L(`XP (${num(xp)}) passer ikke med level ${p.level}. Figuren får "Level styres af XP" slået fra.`, `XP (${num(xp)}) doesn't match level ${p.level}.`)); }
+    else { p.xp = XP_LEVELS[p.level - 1]; p.notes.push(xp ? L(`XP (${num(xp)}) er for lidt til level ${p.level}. XP er sat til ${num(p.xp)}, det mindste for level ${p.level}.`, `XP (${num(xp)}) is too low for level ${p.level}: set to ${num(p.xp)}.`) : L(`Figuren bruger nok Milestone (ingen XP). XP er sat til ${num(p.xp)}, det mindste for level ${p.level}.`, `No XP on the character: XP set to ${num(p.xp)}, the minimum for level ${p.level}.`)); }
+  }
+  p.found = found;
+  return p;
+}
+// The box: link → (fetch, or open, copy and paste) → the same preview as a PDF
+function ddbImpSteps() {
+  const id = imp && imp.ddbImpId;
+  if (!id) return `<p class="muted small">${L('Linket står i adresselinjen, når figuren er åben på D&amp;D Beyond, fx <i>dndbeyond.com/characters/123456789</i>. Et kort ddb.ac-link virker ikke: åbn det, og kopiér det lange link.', 'The link is in the address bar when the character is open on D&amp;D Beyond, e.g. <i>dndbeyond.com/characters/123456789</i>. A short ddb.ac link does not work: open it and copy the long one.')}</p>`;
+  if (imp.ddbTry) return `<p class="imp-wait">${L('Prøver at hente figuren…', 'Trying to get the character…')}</p>`;
+  return `<ol class="ddbi-steps">
+      <li>${L('Figuren skal være <b>Public</b>: på D&amp;D Beyond, åbn figuren → <b>Manage</b> → <b>Settings</b> → <b>Character Privacy</b> → <b>Public</b>.', 'The character must be <b>Public</b>: on D&amp;D Beyond open it → <b>Manage</b> → <b>Settings</b> → <b>Character Privacy</b> → <b>Public</b>.')}</li>
+      <li><a class="btn small primary" href="${esc(ddbImpUrl(id))}" target="_blank" rel="noopener noreferrer">${L('Åbn figurens data ↗', 'Open the character data ↗')}</a> ${L('Der kommer en side med en masse tekst.', 'A page full of text opens.')}</li>
+      <li>${L('Markér alt og kopiér: <b>Ctrl + A</b> og <b>Ctrl + C</b> på computeren. På telefonen: hold fingeren på teksten → <b>Vælg alt</b> → <b>Kopiér</b>. (Firefox: tryk først <b>Raw Data</b>.)', 'Select all and copy: <b>Ctrl + A</b>, <b>Ctrl + C</b>. On a phone: hold a finger on the text → <b>Select all</b> → <b>Copy</b>. (Firefox: tap <b>Raw Data</b> first.)')}</li>
+      <li>${L('Sæt det ind her:', 'Paste it here:')}<textarea id="ddbPaste" rows="3" spellcheck="false" placeholder="{&quot;id&quot;:0,&quot;success&quot;:true,…"></textarea></li>
+    </ol>`;
+}
+function ddbImpBox() {
+  return `<section class="imp-box">
+      <div class="xp-head"><h3>🐉 ${L('Importér fra D&amp;D Beyond', 'Import from D&amp;D Beyond')}</h3><button type="button" class="btn small" data-imp-cancel>${L('Luk', 'Close')}</button></div>
+      <p>${L('Til dem, der ikke kan hente PDF\'en. Spilleren kan også bare sende linket til GM\'en, så gør GM\'en det her.', 'For those who cannot download the PDF. A player can also just send the link to the GM.')}</p>
+      <label class="sh-f ddbi-link"><span>${L('Link til figuren på D&amp;D Beyond', 'Link to the character on D&amp;D Beyond')}</span><input type="url" id="ddbLink" inputmode="url" autocomplete="off" placeholder="https://www.dndbeyond.com/characters/123456789" value="${esc(imp.ddbLink || '')}"></label>
+      ${imp.msg ? `<p class="imp-msg bad">${imp.msg}</p>` : ''}
+      <div id="ddbImpSteps">${ddbImpSteps()}</div>
+    </section>`;
+}
+function ddbImpUse(data, id) {
+  try {
+    const p = ddbImpParse(data);
+    imp = { status: 'ready', file: `D&D Beyond${id ? ' #' + id : ''}`, raw: null, p, target: '', msg: L('Hentet fra D&amp;D Beyond. Tjek tallene, især AC og HP, før du gemmer.', 'From D&amp;D Beyond. Check the numbers, AC and HP above all, before saving.') };
+    const same = CH.chars.find(c => p.name && c.name.trim().toLowerCase() === p.name.trim().toLowerCase());
+    imp.target = same ? same.id : '';
+    renderImp();
+    return true;
+  } catch (e) {
+    imp.msg = /"success"\s*:\s*false/.test(String(data)) || (data && data.success === false)
+      ? L('D&amp;D Beyond vil ikke vise figuren. Er den sat til <b>Public</b>? Se trin 1.', 'D&amp;D Beyond will not show the character. Is it set to <b>Public</b>? See step 1.')
+      : L('Det ligner ikke figurens data. Kopiér hele siden fra "Åbn figurens data", også starten og slutningen.', 'That does not look like the character data. Copy the whole page from "Open the character data".');
+    renderImp();
+    return false;
+  }
+}
+async function ddbImpFetch(id) {
+  imp.ddbTry = true; const w = $('ddbImpSteps'); if (w) w.innerHTML = ddbImpSteps();
+  let data = null;
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(ddbImpUrl(id), { signal: ctl.signal, credentials: 'omit' });
+    clearTimeout(tm);
+    data = await r.json();
+  } catch (e) {}   // the usual case: D&D Beyond does not allow it from another site
+  if (!imp || imp.ddbImpId !== id) return;
+  imp.ddbTry = false;
+  if (data && data.success && data.data) { ddbImpUse(data, id); return; }
+  if (data && data.success === false) imp.msg = L('D&amp;D Beyond vil ikke vise figuren. Er den sat til <b>Public</b>? Se trin 1.', 'D&amp;D Beyond will not show the character. Is it set to <b>Public</b>? See step 1.');
+  renderImp();
+  const p = $('ddbPaste'); if (p && !imp.msg) p.focus({ preventScroll: true });
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!imp || imp.status !== 'ddb') return;
+  if (t.id === 'ddbLink') {
+    imp.ddbLink = t.value; const id = ddbImpId(t.value);
+    if (id === imp.ddbImpId) return;
+    imp.ddbImpId = id; imp.msg = '';
+    const w = $('ddbImpSteps'); if (w) w.innerHTML = ddbImpSteps();
+    if (id) ddbImpFetch(id);
+    return;
+  }
+  if (t.id === 'ddbPaste') { const v = t.value.trim(); if (v.length > 50 && v.endsWith('}')) ddbImpUse(v, imp.ddbImpId); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ddb-open]');
+  if (!b) return;
+  imp = { status: 'ddb', file: 'D&D Beyond', ddbLink: '', ddbImpId: '', msg: '' };
+  renderImp();
+  const w = $('impWrap'); if (w) w.scrollIntoView({ block: 'nearest' });
+  const i = $('ddbLink'); if (i) i.focus({ preventScroll: true });
+});
+
 function impHTML() {
   if (!imp) return '';
-  const head = `<div class="xp-head"><h3>${L('Importér figur fra PDF', 'Import a character from a PDF')}</h3><button type="button" class="btn small" data-imp-cancel>${L('Luk', 'Close')}</button></div>`;
+  if (imp.status === 'ddb') return ddbImpBox();
+  const head = `<div class="xp-head"><h3>${imp.p && imp.p.ddb ? `🐉 ${L('Importér fra D&amp;D Beyond', 'Import from D&amp;D Beyond')}` : L('Importér figur fra PDF', 'Import a character from a PDF')}</h3><button type="button" class="btn small" data-imp-cancel>${L('Luk', 'Close')}</button></div>`;
   if (imp.status === 'reading' || imp.status === 'claude') return `<section class="imp-box">${head}<p class="imp-wait">${imp.status === 'claude' ? L('Claude læser arket…', 'Claude is reading the sheet…') : L(`Læser ${esc(imp.file)}…`, `Reading ${esc(imp.file)}…`)}</p></section>`;
   const canClaude = !!sampleFn && !sampleOff && imp.raw && (imp.raw.text || Object.keys(imp.raw.fields).length);
   const claudeBtn = canClaude ? `<button type="button" class="btn" data-imp-claude>${L('Lad Claude læse arket', 'Let Claude read the sheet')}</button>` : '';
