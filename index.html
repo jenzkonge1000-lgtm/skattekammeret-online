@@ -2813,6 +2813,7 @@ body.ts-on { overflow: hidden; }
 .sp-on-who, .sp-on-go { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
 .sp-on-q { font-weight: 700; font-size: .9rem; }
 .sp-on p { margin: 0; }
+.sp-on .chip small { font-weight: 400; opacity: .8; }
 .sp-up { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--muted); }
 .sp-up-b { font: inherit; font-size: .8rem; font-weight: 700; min-width: 2rem; min-height: 2rem; padding: 0 .4rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
 .sp-up-b:hover { background: color-mix(in oklab, var(--accent) 14%, transparent); }
@@ -4991,15 +4992,26 @@ function spellsHTML(c) {
     const open = can && spOther && spOther.cid === c.id && spOther.n === sp.name;
     const btn = `<button type="button" class="btn small sp-on-b" data-sp-other="${esc(sp.name)}" aria-expanded="${open}"${can ? '' : ' disabled'} title="${L('Kast den på en anden på holdet, fx en ven, der skal heles eller have en buff', 'Cast it on someone else in the party, e.g. a friend who needs healing or a buff')}">🤝 ${L('Kast på en anden', 'Cast on another')}</button>`;
     if (!open) return btn;
-    const party = spOnParty(c), on = spOther.on, who = party.filter(x => on.includes(x.id));
+    const party = [...(spOnSelf(sp) ? [c] : []), ...spOnParty(c)], on = spOther.on, who = party.filter(x => on.includes(x.id));
     if (!party.length) return btn + `<div class="sp-on"><p class="muted small">${L('Der er ingen andre figurer på holdet endnu.', 'There are no other characters in the party yet.')}</p></div>`;
+    // How many it may go on: at the slot Kast takes, and at the highest free slot. More targets than the lowest slot allows
+    // makes the button take the lowest slot that allows them (Bless on four: a level 2 slot).
+    const lvls = spOnLevels(c, sp), low = lvls[0], top = Math.max(...lvls), maxLow = spOnMax(sp, low), maxTop = spOnMax(sp, top);
+    const lvGo = lvls.find(l => spOnMax(sp, l) >= who.length) || top;
     const attrs = `data-sp-cast="${sp.lvl}" data-sp-n="${esc(sp.name)}" data-sp-c="${sp.conc ? '1' : ''}" data-sp-d="${esc(sp.dur || '')}" data-sp-on="${esc(who.map(x => x.id).join(','))}"`;
-    const free = sp.lvl && left ? left.lv.map((k, i) => (k > 0 && i + 1 >= sp.lvl ? i + 1 : 0)).filter(Boolean) : [];
-    const up = who.length && free.length > 1 && (sp.higher || fx.up) ? ` <span class="sp-up">${L('eller på level', 'or at level')} ${free.slice(1).map(l => `<button type="button" class="sp-up-b" ${attrs} data-sp-at="${l}" aria-label="${L(`Kast ${esc(sp.name)} med et level ${l}-slot`, `Cast ${esc(sp.name)} with a level ${l} slot`)}">${l}</button>`).join('')}</span>` : '';
-    const names = who.map(x => esc(x.name || '?')).join(', ');
+    const higher = lvls.filter(l => l > lvGo);
+    const up = who.length && higher.length && (sp.higher || fx.up) ? ` <span class="sp-up">${L('eller på level', 'or at level')} ${higher.map(l => `<button type="button" class="sp-up-b" ${attrs} data-sp-at="${l}" aria-label="${L(`Kast ${esc(sp.name)} med et level ${l}-slot`, `Cast ${esc(sp.name)} with a level ${l} slot`)}">${l}</button>`).join('')}</span>` : '';
+    const nm = x => x === c ? L('dig selv', 'yourself') : esc(x.name || '?'), names = who.map(nm).join(', ');
+    const full = maxTop !== 1 && who.length >= maxTop;
+    const hint = maxTop === Infinity ? L('Vælg så mange, du vil.', 'Pick as many as you like.')
+      : maxTop === 1 ? L('Den må kun ramme én.', 'It can only go on one.')
+      : maxLow === maxTop ? L(`Vælg op til ${maxTop}.`, `Pick up to ${maxTop}.`)
+      : L(`Vælg op til ${maxLow}, eller op til ${maxTop} med et højere slot.`, `Pick up to ${maxLow}, or up to ${maxTop} with a higher slot.`);
+    const slotTxt = !sp.lvl ? '' : lvGo > low ? ' ' + L(`(level ${lvGo}-slot)`, `(level ${lvGo} slot)`) : ' ' + L('(brug slot)', '(use slot)');
     return btn + `<div class="sp-on" role="group" aria-label="${L(`Hvem skal ${esc(sp.name)} kastes på?`, `Who is ${esc(sp.name)} cast on?`)}">
-      <div class="sp-on-who"><span class="sp-on-q">${L('Hvem?', 'Who?')}</span>${party.map(x => `<button type="button" class="chip" data-sp-on-who="${esc(x.id)}" aria-pressed="${on.includes(x.id)}">${esc(x.name || '?')}</button>`).join('')}</div>
-      <div class="sp-on-go"><button type="button" class="btn small primary" ${attrs}${who.length ? '' : ' disabled'}>🤝 ${who.length ? L(`Kast på ${names}`, `Cast on ${names}`) : L('Tryk på hvem', 'Tap who')}${sp.lvl ? ' ' + L('(brug slot)', '(use slot)') : ''}</button>${up}
+      <div class="sp-on-who"><span class="sp-on-q">${L('Hvem?', 'Who?')}</span>${party.map(x => { const p = on.includes(x.id); return `<button type="button" class="chip" data-sp-on-who="${esc(x.id)}" aria-pressed="${p}"${!p && full ? ` disabled title="${L(`${esc(sp.name)} må højst ramme ${maxTop}. Fravælg en først.`, `${esc(sp.name)} can go on ${maxTop} at most. Unpick one first.`)}"` : ''}>${esc(x.name || '?')}${x === c ? ` <small>(${L('dig', 'you')})</small>` : ''}</button>`; }).join('')}</div>
+      <p class="sp-on-max muted small">${hint}</p>
+      <div class="sp-on-go"><button type="button" class="btn small primary" ${attrs}${lvGo > low ? ` data-sp-at="${lvGo}"` : ''}${who.length ? '' : ' disabled'}>🤝 ${who.length ? L(`Kast på ${names}`, `Cast on ${names}`) : L('Tryk på hvem', 'Tap who')}${slotTxt}</button>${up}
         <button type="button" class="linkbtn small" data-sp-other="${esc(sp.name)}">${L('Annullér', 'Cancel')}</button></div>
     </div>`;
   };
@@ -5133,6 +5145,31 @@ function spOnOther(sp) {
 let spOther = null;   // the open "Kast på en anden" on the sheet: { cid, n (the spell), on: [character ids] }
 // The others in the caster's party (the same team, or the same shared table)
 const spOnParty = c => { const tm = teamOf(c) || chCurTeam(); return CH.chars.filter(x => x.id !== c.id && teamOf(x) === tm); };
+// The caster can be one of the targets (Bless on yourself and two friends), unless the spell is for "another creature"
+// (Warding Bond, Life Transference)
+const spOnSelf = sp => !/\banother (?:willing |living )?creature|\bother than (?:you|yourself)\b/i.test(String(sp && sp.desc || '').slice(0, 120));   // the start, where the target is named
+// How many a spell can go on, at the slot level used. "Up to three creatures" is 3 ("you and up to eight" is 9 with you),
+// "any number of creatures" has no limit, and the rest ("a creature you touch", "a willing creature") is 1.
+// "One additional creature for each slot level above 1" (Bless, Heroism, Fly, Invisibility) adds one for each level.
+const SP_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const spNum = w => SP_NUM[String(w).toLowerCase()] || Number(w) || 0;
+function spOnMax(sp, lv) {
+  const t = String(sp && sp.desc || ''), head = t.slice(0, 400), hi = t + ' ' + String(sp && sp.higher || '');
+  let n = 1, m = head.match(/\b(you and )?up to (\w+) (?:[a-z-]+ ){0,2}creatures\b/i);
+  if (m && spNum(m[2])) n = spNum(m[2]) + (m[1] ? 1 : 0);
+  else if (/\bany number of (?:[a-z]+ )?creatures|\beach creature of your choice\b/i.test(head)) return Infinity;
+  else if ((m = head.match(/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:[a-z-]+ ){0,2}creatures\b/i))) n = spNum(m[1]);
+  const up = hi.match(/\b(one|two|three) additional creatures? for each (?:spell )?slot level above (\d)/i);
+  if (up && lv > Number(up[2])) n += spNum(up[1]) * (lv - Number(up[2]));
+  return n;
+}
+// The slot levels "Kast på en anden" can use right now: the one Kast takes (the lowest free one), then the higher free ones
+function spOnLevels(c, sp) {
+  if (!sp || !sp.lvl) return [0];
+  const left = slotsLeft(c), free = left ? left.lv.map((k, i) => (k > 0 && i + 1 >= sp.lvl ? i + 1 : 0)).filter(Boolean) : [];
+  const low = free[0] || (left && left.pact > 0 && left.pactLvl >= sp.lvl ? left.pactLvl : sp.lvl);
+  return [...new Set([low, ...free])];
+}
 // How a spell heals, at the slot level used: a roll ("2d8+3", more dice for a higher slot), a flat number (Heal: 70),
 // all HP (Power Word Heal), or back to life with some HP (Revivify: 1)
 function spOnHeal(sp, c, lv) {
@@ -5156,9 +5193,11 @@ function spOnHeal(sp, c, lv) {
 function spOnApply(c, d, ids, lv) {
   const name = d.spN, conc = !!d.spC, lasting = !/^instant/i.test(String(d.spD || '').trim());
   const idx = spellIndex(), sp = idx && idx.get(String(name).toLowerCase());
-  const who = ids.map(chById).filter(Boolean);
+  const max = sp ? spOnMax(sp, lv) : Infinity;
+  const who = [...new Set(ids)].slice(0, max).map(id => (id === c.id ? c : chById(id))).filter(Boolean);
   if (!who.length) return '';
-  const names = who.map(x => x.name || '?').join(', ');
+  const me = who.includes(c), others = who.filter(x => x !== c);
+  const names = who.map(x => (x === c ? L('dig selv', 'yourself') : x.name || '?')).join(', ');
   const out = [L(`${name} er kastet på ${names}.`, `${name} was cast on ${names}.`)], touched = new Set();
   const h = sp ? spOnHeal(sp, c, lv) : null;
   if (h) {
@@ -5170,17 +5209,21 @@ function spOnApply(c, d, ids, lv) {
       else if (h.kind === 'all') { if (!max) return; x.hp = max; }
       else x.hp = max ? Math.min(max, before + tot) : before + tot;
       if (x.hp > 0) x.death = { s: 0, f: 0 };
-      touched.add(x);
+      if (x !== c) touched.add(x);   // the caster is saved by Kast
       out.push(`${x.name}: HP ${before} → ${x.hp}.`);
     });
   }
   if (lasting) {
-    who.forEach(x => { x.active = [...chActive(x).filter(a => !(a.n === name && a.by === c.id)), { n: name, by: c.id, byN: c.name, ...(conc ? { bc: 1 } : {}) }]; touched.add(x); });
-    if (conc) {
-      const old = chActive(c).find(a => a.conc && a.n !== name);
-      c.active = [...chActive(c).filter(a => !a.conc), { n: name, conc: true, on: who.map(x => x.id), onN: names }];
-      out.push(L(`${c.name} holder Concentration på den.`, `${c.name} keeps Concentration on it.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : ''));
+    others.forEach(x => { x.active = [...chActive(x).filter(a => !(a.n === name && a.by === c.id)), { n: name, by: c.id, byN: c.name, ...(conc ? { bc: 1 } : {}) }]; touched.add(x); });
+    // The caster's own entry. With Concentration it holds the others it is on ("→ Ana, Bram"), and self: true when the
+    // caster has the spell too (it counts on the caster's AC). Without Concentration only a caster who is a target gets one.
+    const old = conc ? chActive(c).find(a => a.conc && a.n !== name) : null;
+    if (conc || me) {
+      const mine = { n: name, ...(conc ? { conc: true } : {}) };
+      if (conc && others.length) Object.assign(mine, { on: others.map(x => x.id), onN: who.map(x => x.name || '?').join(', ') }, me ? { self: true } : {});
+      c.active = [...chActive(c).filter(a => (a.n !== name || a.by) && !(conc && a.conc)), mine];
     }
+    if (conc) out.push(L(`${c.name} holder Concentration på den.`, `${c.name} keeps Concentration on it.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : ''));
   }
   touched.forEach(x => chSave('char-' + x.id));
   return out.join(' ');
@@ -6482,7 +6525,7 @@ document.addEventListener('click', e => {
 // Spells that change the AC while they last (from "Kast" on the sheet, shown as active spells)
 const SPELL_AC = [['shield of faith', 2, 'Shield of Faith'], ['haste', 2, 'Haste'], ['shield', 5, 'Shield']];
 function spellAC(c, armor) {
-  const act = chActive(c).filter(a => !Array.isArray(a.on)).map(a => String(a.n).toLowerCase()), out = [];
+  const act = chActive(c).filter(a => !Array.isArray(a.on) || a.self).map(a => String(a.n).toLowerCase()), out = [];
   if (!armor && act.includes('mage armor') && !['Barbarian', 'Monk'].includes(c.cls) && !/draconic/i.test(String(c.sub || ''))) out.push(['Mage Armor', 3]);
   SPELL_AC.forEach(([n, v, t]) => { if (act.includes(n)) out.push([t, v]); });
   return out;
@@ -11596,7 +11639,13 @@ document.addEventListener('click', e => {
     return;
   }
   if (d.spOnWho !== undefined) {
-    if (spOther && spOther.cid === c.id) { const i = spOther.on.indexOf(d.spOnWho); if (i >= 0) spOther.on.splice(i, 1); else spOther.on.push(d.spOnWho); }
+    if (spOther && spOther.cid === c.id) {
+      const i = spOther.on.indexOf(d.spOnWho), idx = spellIndex(), sp = idx && idx.get(String(spOther.n).toLowerCase());
+      const max = sp ? spOnMax(sp, Math.max(...spOnLevels(c, sp))) : Infinity;
+      if (i >= 0) spOther.on.splice(i, 1);
+      else if (max === 1) spOther.on = [d.spOnWho];   // a spell for one: the tap moves the choice
+      else if (spOther.on.length < max) spOther.on.push(d.spOnWho);
+    }
     rerenderSheet();
     $('charPage').querySelector(`[data-sp-on-who="${CSS.escape(d.spOnWho)}"]`)?.focus({ preventScroll: true });
     return;
@@ -11626,7 +11675,7 @@ document.addEventListener('click', e => {
     if (done && onIds) { msg = (msg ? msg + ' ' : '') + spOnApply(c, d, onIds, lvUsed || need); spOther = null; }
     else if (done && name && !/^instant/i.test(dur.trim())) {
       const conc = !!d.spC, old = conc ? chActive(c).find(a => a.conc && a.n !== name) : null;
-      c.active = [...chActive(c).filter(a => a.n !== name && !(conc && a.conc)), { n: name, conc }];
+      c.active = [...chActive(c).filter(a => (a.n !== name || a.by) && !(conc && a.conc)), { n: name, conc }];
       msg += ' ' + L(`${name} er aktiv${conc ? ' (Concentration)' : ''}.`, `${name} is active${conc ? ' (Concentration)' : ''}.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : '');
     }
     if (done && !rit && need > 0 && slotsOut(c)) msg += ' ' + L('Nu er der ingen spell slots tilbage.', 'No spell slots left now.');
