@@ -1499,6 +1499,21 @@ body:has(#diceLog:not([hidden])) .to-top { bottom: calc(env(safe-area-inset-bott
   .inv-note:empty { display: none; }
   .inv-detail { padding-left: .7rem; }
 }
+/* The inventory follows its own box, not the screen: in "Hele arket" it sits in a narrow column on a wide screen.
+   (container-type also keeps the wide table from pushing the column wider than the sheet.) */
+.inv { container-type: inline-size; }
+@container (max-width: 42rem) {
+  .inv-cols { display: none; }
+  .inv-group { padding-left: .2rem; }
+  .inv-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name w q" "on note note"; }
+  .inv-on { justify-self: start; align-self: start; }
+  .inv-flash { margin-left: .5rem; }
+  .inv-on { grid-area: on; } .inv-name { grid-area: name; } .inv-w { grid-area: w; } .inv-q { grid-area: q; } .inv-note { grid-area: note; } .inv-cost { display: none; }
+  .inv-q::before { content: '× '; color: var(--muted); }
+  .inv-q1 { display: none; }
+  .inv-note:empty { display: none; }
+  .inv-detail { padding-left: .7rem; }
+}
 .sh-feat-chs { display: flex; flex-wrap: wrap; gap: .5rem .8rem; margin-bottom: .4rem; }
 .sh-feat-ch { display: grid; gap: .15rem; font-size: .85rem; min-width: 0; }
 .sh-feat-ch select { max-width: 100%; }
