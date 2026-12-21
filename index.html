@@ -703,6 +703,7 @@ details.cond-orig .desc { margin-top: .4rem; }
 .f-cond.sp-buff.conc { border-width: 2px; }
 .sh-active { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
 .sh-active > span:first-child { font-weight: 600; }
+.sh-onyou { margin: 0 0 .5rem; }
 .sh-noslot, .gm-slots.out { margin: 0; color: var(--r-artifact); font-weight: 600; }
 .gm-slots { margin: 0; color: var(--muted); }
 .f-noslot { color: var(--r-artifact); font-weight: 600; }
@@ -2808,6 +2809,10 @@ body.ts-on { overflow: hidden; }
 .sp-ttl { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; }
 .sp-row .sp-head2 .sp-del { margin: 0; align-self: start; min-height: 2.2rem; min-width: 2.2rem; padding: 0 .5rem; }
 .sp-cast { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.sp-on { flex: 1 1 100%; display: grid; gap: .45rem; padding: .5rem .65rem; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); }
+.sp-on-who, .sp-on-go { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
+.sp-on-q { font-weight: 700; font-size: .9rem; }
+.sp-on p { margin: 0; }
 .sp-up { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--muted); }
 .sp-up-b { font: inherit; font-size: .8rem; font-weight: 700; min-width: 2rem; min-height: 2rem; padding: 0 .4rem; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
 .sp-up-b:hover { background: color-mix(in oklab, var(--accent) 14%, transparent); }
@@ -3535,6 +3540,7 @@ function buildViews() {
       selects: [
         { id: 'conc', label: L('Koncentration', 'Concentration'), options: [['', L('Alle', 'All')], ['yes', L('Ja', 'Yes')], ['no', L('Nej', 'No')]], test: (it, v) => (v === 'yes') === it.conc },
         { id: 'rit', label: 'Ritual', options: [['', L('Alle', 'All')], ['yes', L('Ja', 'Yes')], ['no', L('Nej', 'No')]], test: (it, v) => (v === 'yes') === it.ritual },
+        { id: 'paa', label: L('Kan kastes på andre', 'Can go on others'), options: [['', L('Alle', 'All')], ['yes', L('Ja', 'Yes')], ['no', L('Nej', 'No')]], test: (it, v) => (v === 'yes') === spOnOther(it) },
         { id: 'kan', label: L('Kan caste', 'Can cast'), get options() { return spellCasterOpts(); }, test: (it, v) => spellCanCast(it, v) }
       ],
       sorts: [
@@ -3544,7 +3550,8 @@ function buildViews() {
         ['school', L('Skole', 'School'), (a, b) => a.school.localeCompare(b.school) || a.lvl - b.lvl || byName(a, b)]
       ],
       row(it) {
-        const tags = [it.conc ? `<span class="tag" title="${L('Koncentration', 'Concentration')}">${L('Konc.', 'Conc.')}</span>` : '', it.ritual ? '<span class="tag">Ritual</span>' : ''].join('');
+        const tags = [it.conc ? `<span class="tag" title="${L('Koncentration', 'Concentration')}">${L('Konc.', 'Conc.')}</span>` : '', it.ritual ? '<span class="tag">Ritual</span>' : '',
+          spOnOther(it) ? `<span class="tag tag-on" title="${L('Kan kastes på en anden, fx en ven', 'Can be cast on someone else, e.g. a friend')}">🤝 ${L('På andre', 'On others')}</span>` : ''].join('');
         return {
           cls: '',
           badge: badge(it.school, SCHOOLS[it.school] || 'wondrous'),
@@ -3831,7 +3838,7 @@ const chNow = () => (chLastT = Math.max(Date.now(), chLastT + 1));
 const chTook = key => { if (chUnsent[key] != null) { delete chUnsent[key]; chUnsentSave(); } chPending.delete(key); };
 function chSave(key) {
   // A spell that changes the AC (Shield of Faith) started or ended: move the AC box with it before it is saved
-  if (key.startsWith('char-')) { const c = CH.chars.find(x => 'char-' + x.id === key); try { if (c) chSpellAcSync(c); } catch (e) {} }
+  if (key.startsWith('char-')) { const c = CH.chars.find(x => 'char-' + x.id === key); try { if (c) chSpellAcSync(c); } catch (e) {} try { if (c) spLinkSync(c); } catch (e) {} }
   chStamp[key] = chNow();
   chUnsent[key] = chStamp[key]; chUnsentSave();
   if (key.startsWith('char-') && !CH.chars.some(x => 'char-' + x.id === key)) chGone[key] = chStamp[key];
@@ -4975,6 +4982,27 @@ function spellsHTML(c) {
     const up = free.length > 1 && (sp.higher || fx.up) ? `<span class="sp-up">${L('eller på level', 'or at level')} ${free.slice(1).map(l => `<button type="button" class="sp-up-b" ${attrs} data-sp-at="${l}" aria-label="${L(`Kast ${esc(sp.name)} med et level ${l}-slot`, `Cast ${esc(sp.name)} with a level ${l} slot`)}" title="${L(`Brug et level ${l}-slot`, `Use a level ${l} slot`)}${fx.up ? ': ' + esc(fx.up) : ''}">${l}</button>`).join('')}</span>` : '';
     return rit + `<button type="button" class="btn small" ${attrs} title="${L('Marker den laveste frie spell slot som brugt', 'Mark the lowest free slot as used')}">${L('Kast (brug slot)', 'Cast (use slot)')}</button>` + up;
   };
+  // 🤝 Kast på en anden: the same cast (a slot, or none for a cantrip), but the spell goes on someone else in the party.
+  // A tap opens the names; tap the ones it goes on, then Kast.
+  const otherHTML = (sp, fx) => {
+    if (!spOnOther(sp)) return '';
+    const can = sp.lvl === 0 || (si && si.prepared && topLv >= sp.lvl && canCast(c, sp.lvl));
+    if (sp.lvl > 0 && (!si || !si.prepared)) return '';
+    const open = can && spOther && spOther.cid === c.id && spOther.n === sp.name;
+    const btn = `<button type="button" class="btn small sp-on-b" data-sp-other="${esc(sp.name)}" aria-expanded="${open}"${can ? '' : ' disabled'} title="${L('Kast den på en anden på holdet, fx en ven, der skal heles eller have en buff', 'Cast it on someone else in the party, e.g. a friend who needs healing or a buff')}">🤝 ${L('Kast på en anden', 'Cast on another')}</button>`;
+    if (!open) return btn;
+    const party = spOnParty(c), on = spOther.on, who = party.filter(x => on.includes(x.id));
+    if (!party.length) return btn + `<div class="sp-on"><p class="muted small">${L('Der er ingen andre figurer på holdet endnu.', 'There are no other characters in the party yet.')}</p></div>`;
+    const attrs = `data-sp-cast="${sp.lvl}" data-sp-n="${esc(sp.name)}" data-sp-c="${sp.conc ? '1' : ''}" data-sp-d="${esc(sp.dur || '')}" data-sp-on="${esc(who.map(x => x.id).join(','))}"`;
+    const free = sp.lvl && left ? left.lv.map((k, i) => (k > 0 && i + 1 >= sp.lvl ? i + 1 : 0)).filter(Boolean) : [];
+    const up = who.length && free.length > 1 && (sp.higher || fx.up) ? ` <span class="sp-up">${L('eller på level', 'or at level')} ${free.slice(1).map(l => `<button type="button" class="sp-up-b" ${attrs} data-sp-at="${l}" aria-label="${L(`Kast ${esc(sp.name)} med et level ${l}-slot`, `Cast ${esc(sp.name)} with a level ${l} slot`)}">${l}</button>`).join('')}</span>` : '';
+    const names = who.map(x => esc(x.name || '?')).join(', ');
+    return btn + `<div class="sp-on" role="group" aria-label="${L(`Hvem skal ${esc(sp.name)} kastes på?`, `Who is ${esc(sp.name)} cast on?`)}">
+      <div class="sp-on-who"><span class="sp-on-q">${L('Hvem?', 'Who?')}</span>${party.map(x => `<button type="button" class="chip" data-sp-on-who="${esc(x.id)}" aria-pressed="${on.includes(x.id)}">${esc(x.name || '?')}</button>`).join('')}</div>
+      <div class="sp-on-go"><button type="button" class="btn small primary" ${attrs}${who.length ? '' : ' disabled'}>🤝 ${who.length ? L(`Kast på ${names}`, `Cast on ${names}`) : L('Tryk på hvem', 'Tap who')}${sp.lvl ? ' ' + L('(brug slot)', '(use slot)') : ''}</button>${up}
+        <button type="button" class="linkbtn small" data-sp-other="${esc(sp.name)}">${L('Annullér', 'Cancel')}</button></div>
+    </div>`;
+  };
   const card = x => {
     const n = x.n, sp = x.sp;
     if (x.gone) return `<li class="sp-row sp-gone"><span>${L(`<b>${esc(n)}</b> er fjernet.`, `<b>${esc(n)}</b> was removed.`)}</span><button type="button" class="linkbtn small" data-sp-undo>↶ ${L('Fortryd', 'Undo')}</button></li>`;
@@ -4992,7 +5020,7 @@ function spellsHTML(c) {
     const tm = spkTime(sp);
     const tags = (tm ? `<i class="spk-t${tm[1]}" title="${esc(tm[2])}">${esc(tm[0])}</i>` : '')
       + (sp.conc ? `<span class="tag">${L('Koncentration', 'Concentration')}</span>` : '') + (sp.ritual ? '<span class="tag">Ritual</span>' : '');
-    const cast = castHTML(sp, fx);
+    const cast = castHTML(sp, fx) + otherHTML(sp, fx);
     return `<li class="sp-row">
       <div class="sp-head sp-head2">${spkIcon(sp, fx)}<span class="sp-ttl"><b>${esc(sp.name)}</b> <small>${sp.lvl === 0 ? 'Cantrip' : `Level ${sp.lvl}`} · ${esc(sp.school)}</small> ${tags}</span>${del(n)}</div>
       ${cast ? `<div class="sp-cast">${cast}</div>` : ''}
@@ -5073,7 +5101,104 @@ const arcFree = (c, l) => arcLevels(c).includes(l) && !(c.arcUsed && c.arcUsed[l
 const canCast = (c, need) => { const s = slotsLeft(c); return (!!s && (s.lv.some((n, i) => i + 1 >= need && n > 0) || (s.pact > 0 && s.pactLvl >= need))) || arcFree(c, need); };
 // Spells that are running on the character (buffs). Only one can be a Concentration spell at a time.
 const chActive = c => (Array.isArray(c.active) ? c.active : []);
-const activeChips = (c, xAttr) => chActive(c).map(a => `<span class="f-cond sp-buff${a.conc ? ' conc' : ''}"><span class="cond">🔮 ${esc(a.n)}${a.conc ? ` <small>Conc.</small>` : ''}</span>${xAttr ? `<button type="button" class="f-cond-x" ${xAttr} data-n="${esc(a.n)}" aria-label="${L(`Afslut ${esc(a.n)}`, `End ${esc(a.n)}`)}">×</button>` : ''}</span>`).join('');
+// ---------- 🤝 Kast på en anden: spells a caster can put on someone else in the party ----------
+// Yes: buffs on "a willing creature", "a creature you touch", "up to three creatures", "a creature of your choice", healing
+// and restoring. No: spells on yourself (range Self), spell attacks, damage, summons, and spells the target must resist with
+// a save (unless the text says the target can be willing). The target is looked for in the first part of the text.
+const SP_ON_RX = /\b(?:willing creatures?|(?:the |a |one )?creatures? you touch|touch(?:es)? (?:a|one|another) (?:willing |living )?creature|with a touch, you|at your touch|creatures? of your choice|(?:up to|any number of) (?:\w+ )?(?:willing |falling )?creatures|choose (?:a|one|up to \w+) (?:willing )?creatures?|you ward a creature|you bless|one creature you can see|a creature that you can see within range|a creature or an object|a target that you touch|touch (?:a|one) (?:nonmagical )?weapon|(?:an|one|each) ally)\b/i;
+const SP_ON_SURE = /\bwilling\b|\byou ward a creature|\byou bless\b|\btouch (?:a|one) (?:nonmagical )?weapon/i;
+const SP_ON_HEAL = /(?<!can't |cannot |can’t )\bregains? (?:a number of |all (?:its|of its) )?hit points|\bregains? \d+d\d+|\brestoring \d+ hit points|\brevives? with \d+ hit point|\breturns to life with \d+ hit point/i;
+// Not for a friend: it calls something up (Conjure, Summon), banishes, attacks, deals damage, or the target resists it with a save
+const SP_ON_NOT = /\b(?:you summon|summons?|conjures?|call forth|banish(?:es|ed)?|appears? in (?:an |a )?unoccupied|you create|alarm|your prey|your quarry|a foe|an enemy|hostile creatures?|ensorcel\w*)\b/i;
+// Spells that go on a friend but whose text the test cannot read (Greater Invisibility has no text in the list; Polymorph's
+// target can choose to fail the save)
+const SP_ON_YES = new Set(['greater invisibility', 'polymorph']);
+const SP_ON_ATK = /\b(?:ranged|melee) (?:spell )?attack\b|\byour (?:spell )?attack roll\b/i;
+const SP_ON_DMG = /\d+d\d+(?:\s*[+−-]\s*\d+)? (?:acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder) damage\b|\bextra \d+d\d+ (?:[a-z]+ )?damage\b|\d+d\d+ extra (?:[a-z]+ )?damage\b/i;
+const SP_ON_SAVE = /\b(?:must make|makes?|fails?|attempts?|can make|succeeds? on|must succeed on) (?:an? )?(?:successful )?(?:[a-z]+ )?saving throws?/i;
+const spOnCache = new Map();
+function spOnOther(sp) {
+  if (sp && SP_ON_YES.has(String(sp.name).toLowerCase())) return true;
+  if (!sp || !sp.desc) return false;   // the short list (before the texts are loaded) cannot tell
+  const k = sp.id || sp.name;
+  if (spOnCache.has(k)) return spOnCache.get(k);
+  const t = String(sp.desc), head = t.slice(0, 330), heal = SP_ON_HEAL.test(head), sure = SP_ON_SURE.test(head), unw = /\bunwilling\b/i.test(t);
+  const ok = !/^self\b/i.test(String(sp.range || '').trim()) && (SP_ON_RX.test(head) || heal)
+    && !SP_ON_ATK.test(t) && (heal || !SP_ON_NOT.test(head))
+    && (heal || sure || unw || !SP_ON_DMG.test(t))
+    && (sure || unw || !SP_ON_SAVE.test(t));
+  spOnCache.set(k, ok);
+  return ok;
+}
+let spOther = null;   // the open "Kast på en anden" on the sheet: { cid, n (the spell), on: [character ids] }
+// The others in the caster's party (the same team, or the same shared table)
+const spOnParty = c => { const tm = teamOf(c) || chCurTeam(); return CH.chars.filter(x => x.id !== c.id && teamOf(x) === tm); };
+// How a spell heals, at the slot level used: a roll ("2d8+3", more dice for a higher slot), a flat number (Heal: 70),
+// all HP (Power Word Heal), or back to life with some HP (Revivify: 1)
+function spOnHeal(sp, c, lv) {
+  const fx = spellEffect(sp, c), t = String(sp.desc || ''), hi = String(sp.higher || '');
+  let m = fx.heal ? String(fx.heal).match(/^(\d+)d(\d+)([+-]\d+)?$/) : null;
+  if (!m) { const r = t.match(/\bregains? (\d+)d(\d+)(?:\s*\+\s*(\d+))? hit points/i); if (r) m = [r[0], r[1], r[2], r[3] ? '+' + r[3] : '']; }
+  if (m) {
+    let n = Number(m[1]);
+    const up = hi.match(/increases? by (\d+)d(\d+) for each (?:spell )?slot level above (\d)/i);
+    if (up && Number(up[2]) === Number(m[2]) && lv > Number(up[3])) n += Number(up[1]) * (lv - Number(up[3]));
+    return { kind: 'roll', expr: `${n}d${m[2]}${m[3] || ''}` };
+  }
+  let r = t.match(/\brestoring (\d+) hit points/i); if (r) return { kind: 'flat', n: Number(r[1]) };
+  if (/\bregains? all (?:its|of its) hit points/i.test(t)) return { kind: 'all' };
+  r = t.match(/\b(?:revives? with|returns to life with) (\d+) hit point/i); if (r) return { kind: 'revive', n: Number(r[1]) };
+  return null;
+}
+// Cast on others: one roll for the healing (Mass Healing Word heals them all the same), and a spell that lasts goes on each
+// of them as an active spell (Shield of Faith gives them the +2 AC). With Concentration it is the caster's: the caster
+// shows "→ Mira", and when the caster's Concentration ends (a new spell, damage, 0 HP, Long Rest, ×), it ends on them too.
+function spOnApply(c, d, ids, lv) {
+  const name = d.spN, conc = !!d.spC, lasting = !/^instant/i.test(String(d.spD || '').trim());
+  const idx = spellIndex(), sp = idx && idx.get(String(name).toLowerCase());
+  const who = ids.map(chById).filter(Boolean);
+  if (!who.length) return '';
+  const names = who.map(x => x.name || '?').join(', ');
+  const out = [L(`${name} er kastet på ${names}.`, `${name} was cast on ${names}.`)], touched = new Set();
+  const h = sp ? spOnHeal(sp, c, lv) : null;
+  if (h) {
+    const tot = h.kind === 'roll' ? rollExpr(h.expr, `${c.name} · ${name}`) : n0(h.n);
+    if (h.kind === 'roll') out.push(L(`Heling: ${h.expr} = ${tot}.`, `Healing: ${h.expr} = ${tot}.`));
+    who.forEach(x => {
+      const before = n0(x.hp), max = n0(x.hpMax);
+      if (h.kind === 'revive') { if (before > 0) return; x.hp = max ? Math.min(max, tot) : tot; }
+      else if (h.kind === 'all') { if (!max) return; x.hp = max; }
+      else x.hp = max ? Math.min(max, before + tot) : before + tot;
+      if (x.hp > 0) x.death = { s: 0, f: 0 };
+      touched.add(x);
+      out.push(`${x.name}: HP ${before} → ${x.hp}.`);
+    });
+  }
+  if (lasting) {
+    who.forEach(x => { x.active = [...chActive(x).filter(a => !(a.n === name && a.by === c.id)), { n: name, by: c.id, byN: c.name, ...(conc ? { bc: 1 } : {}) }]; touched.add(x); });
+    if (conc) {
+      const old = chActive(c).find(a => a.conc && a.n !== name);
+      c.active = [...chActive(c).filter(a => !a.conc), { n: name, conc: true, on: who.map(x => x.id), onN: names }];
+      out.push(L(`${c.name} holder Concentration på den.`, `${c.name} keeps Concentration on it.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : ''));
+    }
+  }
+  touched.forEach(x => chSave('char-' + x.id));
+  return out.join(' ');
+}
+// When a caster's Concentration ends, the spell ends on the ones it was cast on. Runs when the caster is saved: this device
+// changed the caster, so its copy of the caster is the newest one.
+function spLinkSync(c) {
+  if (!c || !CH || !Array.isArray(CH.chars)) return;
+  const held = chActive(c).filter(a => a.conc && Array.isArray(a.on));
+  CH.chars.forEach(x => {
+    if (x.id === c.id) return;
+    const keep = chActive(x).filter(a => !(a.bc && a.by === c.id) || held.some(h => h.n === a.n && h.on.includes(x.id)));
+    if (keep.length !== chActive(x).length) { x.active = keep; chSave('char-' + x.id); }
+  });
+}
+// "🔮 Bless → Mira" on the caster, "🔮 Bless (Bram)" on the one it was cast on
+const activeWho = a => (Array.isArray(a.on) && a.onN ? ` <small>→ ${esc(a.onN)}</small>` : '') + (a.byN ? ` <small>(${esc(a.byN)})</small>` : '');
+const activeChips = (c, xAttr, list = chActive(c)) => list.map(a => `<span class="f-cond sp-buff${a.conc ? ' conc' : ''}"><span class="cond">🔮 ${esc(a.n)}${activeWho(a)}${a.conc ? ` <small>Conc.</small>` : ''}</span>${xAttr ? `<button type="button" class="f-cond-x" ${xAttr} data-n="${esc(a.n)}" aria-label="${L(`Afslut ${esc(a.n)}`, `End ${esc(a.n)}`)}">×</button>` : ''}</span>`).join('');
 function slotsHTML(c) {
   const si = spellInfo(c);
   if (!si) return `<label class="sh-f sh-wide"><span>Spell slots</span><input type="text" data-f="slots" value="${esc(c.slots)}" placeholder="${c.cls ? L(`${esc(c.cls)} har ikke spell slots. Skriv her, hvis figuren får dem fra noget andet.`, 'Type here if the character gets slots from elsewhere.') : L('Vælg en klasse, så kommer de af sig selv', 'Pick a class and they appear')}"></label>`;
@@ -5084,7 +5209,7 @@ function slotsHTML(c) {
       <div class="sh-spellcount"><span>Cantrips <b>${si.cantrips || '—'}</b></span><span>Prepared spells <b>${si.prepared}</b></span></div>
       ${rows}${pact}
       ${slotsOut(c) ? `<p class="sh-noslot" role="status">⚠ ${L(`Ingen spell slots tilbage. ${si.pact ? 'Pact Magic kommer tilbage ved Short Rest, resten ved Long Rest.' : 'Tag et Long Rest for at få dem tilbage.'}`, `No spell slots left. ${si.pact ? 'Pact Magic comes back on a Short Rest, the rest on a Long Rest.' : 'Take a Long Rest to get them back.'}`)}</p>` : ''}
-      ${chActive(c).length ? `<div class="sh-active"><span>${L('Aktive spells', 'Active spells')}:</span> ${activeChips(c, 'data-act-x')}</div>` : ''}
+      ${chActive(c).some(a => !a.by) ? `<div class="sh-active"><span>${L('Aktive spells', 'Active spells')}:</span> ${activeChips(c, 'data-act-x', chActive(c).filter(a => !a.by))}</div>` : ''}
       <p class="muted small">${L('Tryk på en prik, når du bruger en slot. Long Rest giver alle tilbage.', 'Tap a dot when you use a slot. A Long Rest restores them.')}</p>
     </div>`;
 }
@@ -6357,7 +6482,7 @@ document.addEventListener('click', e => {
 // Spells that change the AC while they last (from "Kast" on the sheet, shown as active spells)
 const SPELL_AC = [['shield of faith', 2, 'Shield of Faith'], ['haste', 2, 'Haste'], ['shield', 5, 'Shield']];
 function spellAC(c, armor) {
-  const act = chActive(c).map(a => String(a.n).toLowerCase()), out = [];
+  const act = chActive(c).filter(a => !Array.isArray(a.on)).map(a => String(a.n).toLowerCase()), out = [];
   if (!armor && act.includes('mage armor') && !['Barbarian', 'Monk'].includes(c.cls) && !/draconic/i.test(String(c.sub || ''))) out.push(['Mage Armor', 3]);
   SPELL_AC.forEach(([n, v, t]) => { if (act.includes(n)) out.push([t, v]); });
   return out;
@@ -7536,7 +7661,7 @@ function tsCardHTML(c, F, nowCid, nextCid) {
   const o = F ? F.order.find(x => x.cid === c.id) : null, d = c.death || {};
   const fl = tsFlash[c.id] && tsFlash[c.id].until > Date.now() ? tsFlash[c.id] : null;
   const conds = (o && Array.isArray(o.cd) ? o.cd : []).slice(0, 8).map(n => `<span class="ts-cond">${esc(condLabel(String(n)))}</span>`).join('');
-  const act = chActive(c).map(a => `<span class="ts-cond ts-spell">🔮 ${esc(a.n)}${a.conc ? ' <small>Conc.</small>' : ''}</span>`).join('');
+  const act = chActive(c).map(a => `<span class="ts-cond ts-spell">🔮 ${esc(a.n)}${activeWho(a)}${a.conc ? ' <small>Conc.</small>' : ''}</span>`).join('');
   const now = nowCid && nowCid === c.id, next = !now && nextCid && nextCid === c.id;
   return `<li class="ts-card${now ? ' now' : ''}${hp <= 0 && max ? ' down' : ''}${fl ? (fl.d < 0 ? ' hit' : ' heal') : ''}">
     ${now ? `<p class="ts-flag">⚔ ${L('Din tur!', 'Your turn!')}</p>` : next ? `<p class="ts-flag ts-next">${L('Næste', 'Next')}</p>` : ''}
@@ -9743,6 +9868,7 @@ function sheetHTML(c) {
       </section>
       <section class="sh-sec sh-combat" data-pane="kamp">
         <h4>${L('Kamp', 'Combat')}</h4>
+        ${chActive(c).some(a => a.by) ? `<div class="sh-active sh-onyou"><span>🤝 ${L('Spells på dig', 'Spells on you')}:</span> ${activeChips(c, 'data-act-x', chActive(c).filter(a => a.by))}</div>` : ''}
         <div class="sh-boxes">
           <div class="sh-box"><span>AC</span><input type="number" data-f="ac" value="${esc(c.ac)}" inputmode="numeric" aria-label="Armor Class"><small data-calc="acHint"></small></div>
           <div class="sh-box"><span>Initiative</span><button type="button" class="roll big" data-chk="init" data-roll="chk:0" data-roll-label="Initiative" data-calc="init">+0</button><button type="button" class="linkbtn small sh-init-send" data-init-send title="${L('Slå initiativ og send det til GM\'ens kamp', 'Roll initiative and send it to the GM\'s fight')}">📣 ${L('Send til GM', 'Send to GM')}</button><label class="sh-mini" title="${L('Ekstra bonus ud over Dex, fx fra featen Alert', 'Extra bonus beyond Dex, e.g. the Alert feat')}">${L('bonus', 'bonus')} <input type="number" data-f="initBonus" value="${esc(c.initBonus || '')}" placeholder="0" inputmode="numeric"></label></div>
@@ -11463,6 +11589,18 @@ document.addEventListener('click', e => {
     return;
   }
   if (d.spOpen !== undefined) { const S = state('spells'); S.q = d.spOpen; S.cat = 'all'; location.hash = 'spells'; window.scrollTo({ top: 0 }); return; }
+  if (d.spOther !== undefined) {
+    spOther = spOther && spOther.cid === c.id && spOther.n === d.spOther ? null : { cid: c.id, n: d.spOther, on: [] };
+    rerenderSheet();
+    const box = $('charPage').querySelector(spOther ? '.sp-on [data-sp-on-who]' : `[data-sp-other="${CSS.escape(d.spOther)}"]`); if (box) box.focus({ preventScroll: true });
+    return;
+  }
+  if (d.spOnWho !== undefined) {
+    if (spOther && spOther.cid === c.id) { const i = spOther.on.indexOf(d.spOnWho); if (i >= 0) spOther.on.splice(i, 1); else spOther.on.push(d.spOnWho); }
+    rerenderSheet();
+    $('charPage').querySelector(`[data-sp-on-who="${CSS.escape(d.spOnWho)}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (d.spCast !== undefined) {
     // Kast: the lowest free slot of the spell's level or higher. A small level button (data-sp-at) uses exactly that level.
     // Som ritual (data-sp-rit) uses no slot.
@@ -11470,26 +11608,28 @@ document.addEventListener('click', e => {
     let msg = L(`Ingen fri spell slot på level ${at || need}${at ? '' : ' eller højere'}. Tag et Long Rest.`, `No free slot of level ${at || need}${at ? '' : ' or higher'}.`);
     c.slotsUsed = c.slotsUsed || {};
     const slots = (si && si.slots) || [];
-    let done = false;
+    let done = false, lvUsed = 0;
+    if (need === 0) { done = true; msg = ''; }   // a cantrip cast on someone else: no slot
     if (rit) { done = true; msg = L(`${d.spN} er kastet som ritual. Det tager 10 minutter mere, og der er ikke brugt et slot.`, `${d.spN} was cast as a ritual: 10 minutes longer, no slot used.`); }
     for (let lv = at || need; !done && lv <= (at || slots.length); lv++) {
       const u = n0(c.slotsUsed[lv]);
       if (u < slots[lv - 1]) {
-        c.slotsUsed[lv] = u + 1; done = true;
+        c.slotsUsed[lv] = u + 1; done = true; lvUsed = lv;
         msg = L(`Brugte en level ${lv} slot${lv > need ? ` (${d.spN} bliver stærkere)` : ''}. ${slots[lv - 1] - u - 1} tilbage på level ${lv}.`, `Used a level ${lv} slot.`);
       }
     }
-    if (!done && !at && si && si.pact && si.pact.lvl >= need && n0(c.pactUsed) < si.pact.n) { c.pactUsed = n0(c.pactUsed) + 1; done = true; msg = L(`Brugte en Pact Magic-slot (level ${si.pact.lvl}).`, `Used a Pact Magic slot.`); }
+    if (!done && !at && si && si.pact && si.pact.lvl >= need && n0(c.pactUsed) < si.pact.n) { c.pactUsed = n0(c.pactUsed) + 1; done = true; lvUsed = si.pact.lvl; msg = L(`Brugte en Pact Magic-slot (level ${si.pact.lvl}).`, `Used a Pact Magic slot.`); }
     if (!done && !at && arcFree(c, need)) { c.arcUsed = { ...(c.arcUsed || {}), [need]: 1 }; done = true; msg = L(`Brugte din Mystic Arcanum (level ${need}). Den kommer igen efter et Long Rest.`, `Used your Mystic Arcanum (level ${need}). It comes back after a Long Rest.`); }
     // A spell that lasts (not "instantaneous") shows as a buff on the sheet, the GM screen and in the fight.
     // A new Concentration spell ends the old one.
-    const name = d.spN, dur = String(d.spD || '');
-    if (done && name && !/^instant/i.test(dur.trim())) {
+    const name = d.spN, dur = String(d.spD || ''), onIds = d.spOn !== undefined ? String(d.spOn).split(',').filter(Boolean) : null;
+    if (done && onIds) { msg = (msg ? msg + ' ' : '') + spOnApply(c, d, onIds, lvUsed || need); spOther = null; }
+    else if (done && name && !/^instant/i.test(dur.trim())) {
       const conc = !!d.spC, old = conc ? chActive(c).find(a => a.conc && a.n !== name) : null;
       c.active = [...chActive(c).filter(a => a.n !== name && !(conc && a.conc)), { n: name, conc }];
       msg += ' ' + L(`${name} er aktiv${conc ? ' (Concentration)' : ''}.`, `${name} is active${conc ? ' (Concentration)' : ''}.`) + (old ? ' ' + L(`${old.n} slutter.`, `${old.n} ends.`) : '');
     }
-    if (done && !rit && slotsOut(c)) msg += ' ' + L('Nu er der ingen spell slots tilbage.', 'No spell slots left now.');
+    if (done && !rit && need > 0 && slotsOut(c)) msg += ' ' + L('Nu er der ingen spell slots tilbage.', 'No spell slots left now.');
     chSave('char-' + c.id); rerenderSheet();
     const note = $('charPage').querySelector('.sp-note'); if (note) note.textContent = msg;
     toast(`${c.name}: ${msg}`);
