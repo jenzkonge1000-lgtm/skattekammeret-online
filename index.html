@@ -10197,8 +10197,30 @@ function featApply(c, x, want) {
   x.ap = want;
 }
 // Run when the sheet is drawn: level-based bonuses (Tough, Alert) follow the level. Returns true if anything changed.
+// Feats an imported sheet names (D&D Beyond link: "Feats: …"; D&D Beyond PDF: "=== FEATS ===") become real feats on the sheet,
+// once per import, so the feat count sees them. Their numbers are in the sheet already (off). Only names the page knows are taken.
+function featFromImport(c) {
+  if (!c.imported || c.featScanned || !data.figurvalg) return false;
+  c.featScanned = 1;
+  const txt = String(c.features || ''), names = [];
+  const a = txt.match(/^Feats: (.+)$/m);
+  if (a) names.push(...a[1].split(/,\s*/));
+  const b = txt.match(/===\s*FEATS\s*===([\s\S]*?)(?:===|$)/i);
+  if (b) b[1].split(/[\n*|]/).forEach(x => names.push(x.split(/\s*[•:]\s*/)[0]));
+  const all = data.figurvalg.filter(it => it.cat === 'feats'), is14 = c.imported.r14 != null ? !!c.imported.r14 : invIs14(c);
+  // How many of each: "Ability Score Improvement ×2", or a name twice; feats already on the sheet count too
+  const want = {};
+  names.forEach(n => { let s = String(n || '').trim(), k = 1; const m = s.match(/\s*[×x](\d+)$/); if (m) { k = Number(m[1]); s = s.slice(0, m.index); } s = s.replace(/\s*\([^)]*\)\s*$/, '').trim(); if (s && s.length < 50) want[s.toLowerCase()] = (want[s.toLowerCase()] || 0) + k; });
+  Object.entries(want).forEach(([lc, k]) => {
+    const hits = all.filter(it => it.name.toLowerCase() === lc);
+    if (!hits.length) return;
+    const it = hits.find(x => FEAT_2024.includes(x.src) !== is14) || hits[0];
+    for (let have = (c.featList || []).filter(x => x.n.toLowerCase() === lc).length; have < k; have++) c.featList = [...(c.featList || []), { n: it.name, s: it.src, ap: {}, off: true, ch: {} }];
+  });
+  return true;
+}
 function featSync(c) {
-  let changed = false;
+  let changed = featFromImport(c);
   (c.featList || []).forEach(x => {
     if (x.ap === undefined) { x.off = true; x.ap = {}; changed = true; }   // added before the page could do the numbers: the player may have added them by hand
     const fx = featFx(x), want = fx && !x.off ? featWant(c, x, fx) : {};
@@ -12264,7 +12286,8 @@ function impDiffHTML(c, p) {
   // HP and features on the sheet are for the sheet's level; if the GM's XP gives a higher level, the level-up box shows the rest
   const sheetLvl = p.level ? Math.min(p.level, chLevel(c)) : chLevel(c);
   c.hpLvl = sheetLvl; c.featLvl = sheetLvl;
-  c.imported = { file: imp.file, at: Date.now() };
+  c.imported = { file: imp.file, at: Date.now(), ...(p.r14 != null ? { r14: p.r14 } : {}) };
+  delete c.featScanned; load('figurvalg');   // the sheet turns the feats it names into real feats (featFromImport)
   chSave('char-' + c.id);
   imp = null;
   chSelect(c.id);
@@ -12360,7 +12383,8 @@ function ddbImpParse(raw) {
   // Features as text: feats, class features (and choices like a Fighting Style), species traits, languages, proficiencies
   const uniq = a => [...new Set(a.map(nm).filter(Boolean))];
   const lines = [];
-  const feats = uniq((d.feats || []).map(f => f.definition && f.definition.name));
+  const fc = {}; (d.feats || []).forEach(f => { const n = nm(f.definition && f.definition.name); if (n) fc[n] = (fc[n] || 0) + 1; });
+  const feats = Object.entries(fc).map(([n, k]) => k > 1 ? `${n} ×${k}` : n);   // some feats are taken more than once (Ability Score Improvement)
   if (feats.length) lines.push(`Feats: ${feats.join(', ')}`);
   cls.forEach(c => { const f = uniq(c.feats.map(x => x.name)); if (f.length) lines.push(`${c.n} ${c.lvl}${c.sub ? ` (${c.sub})` : ''}: ${f.join(', ')}`); });
   const opts = uniq(Object.values(d.options || {}).flat().map(o => o && o.definition && o.definition.name));
@@ -12387,6 +12411,8 @@ function ddbImpParse(raw) {
     else if (xp && xp > XP_LEVELS[p.level - 1]) { p.xp = xp; p.useXp = false; p.notes.push(L(`XP (${num(xp)}) passer ikke med level ${p.level}. Figuren får "Level styres af XP" slået fra.`, `XP (${num(xp)}) doesn't match level ${p.level}.`)); }
     else { p.xp = XP_LEVELS[p.level - 1]; p.notes.push(xp ? L(`XP (${num(xp)}) er for lidt til level ${p.level}. XP er sat til ${num(p.xp)}, det mindste for level ${p.level}.`, `XP (${num(xp)}) is too low for level ${p.level}: set to ${num(p.xp)}.`) : L(`Figuren bruger nok Milestone (ingen XP). XP er sat til ${num(p.xp)}, det mindste for level ${p.level}.`, `No XP on the character: XP set to ${num(p.xp)}, the minimum for level ${p.level}.`)); }
   }
+  // 2014 or 2024 rules: D&D Beyond's 2014 classes come from the Basic Rules (1) or the 2014 Player's Handbook (2)
+  if (main) { const src = (d.classes.find(c => nm(c.definition && c.definition.name) === main.n) || {}).definition; const ids = ((src && src.sources) || []).map(x => x.sourceId); if (ids.length) p.r14 = ids.every(i => i === 1 || i === 2); }
   p.found = found;
   return p;
 }
