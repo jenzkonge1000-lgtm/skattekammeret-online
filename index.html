@@ -2910,6 +2910,14 @@ body.ts-on { overflow: hidden; }
 .gml-it .gift-more summary { color: var(--ink); font-weight: 400; }
 .gm-rule .sh-row select[data-gm-loot-tier] { flex: 2 1 15rem; max-width: 24rem; }
 :root[data-layout="witcher"] .gml-it { border-radius: 2px; }
+.sp-foot { display: flex; justify-content: flex-end; }
+.sp-free { font: inherit; font-size: .8rem; line-height: 1.2; padding: .3rem .7rem; min-height: 2.2rem; border: 1px dashed var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+button.sp-free:hover { color: var(--ink); border-color: var(--accent); }
+.sp-free.on { border-style: solid; border-color: var(--ok, #3a8f4d); color: var(--ok, #3a8f4d); }
+span.sp-free { cursor: default; min-height: 0; padding: .2rem .6rem; }
+.sp-list .sp-empty { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .75rem; border: 1px dashed var(--line); border-radius: 8px; background: transparent; }
+.sp-free-note { margin: -.2rem 0 .6rem; }
+:root[data-layout="witcher"] .sp-free, :root[data-layout="witcher"] .sp-list .sp-empty { border-radius: 2px; }
 .sh-fp-changed { margin: 0 0 .5rem; padding: .45rem .6rem; border-left: 3px solid var(--r-legendary); background: color-mix(in oklab, var(--r-legendary) 9%, transparent); font-size: .92rem; }
 .sh-feat-only .check { display: inline-flex; margin-left: .3rem; }
 </style>
@@ -3734,8 +3742,8 @@ function spellInfo(c) {
   return {
     slots: FULL_CASTERS.includes(cls) ? FULL_SLOTS[l - 1] : cls === 'Paladin' || cls === 'Ranger' ? HALF_SLOTS[l - 1] : null,
     pact: cls === 'Warlock' ? { n: l < 2 ? 1 : l < 11 ? 2 : l < 17 ? 3 : 4, lvl: Math.min(5, Math.ceil(l / 2)) } : null,
-    prepared: PREP[cls][l - 1],
-    cantrips: b ? b + (l >= 4 ? 1 : 0) + (l >= 10 ? 1 : 0) : 0
+    prepared: (spIs14(c) && spPrep14(c, l)) || PREP[cls][l - 1],
+    cantrips: b ? b + (l >= 4 ? 1 : 0) + (l >= 10 ? 1 : 0) + spExtraCantrip(c) : 0
   };
 }
 // What each resource does, in short (2024 rules)
@@ -5030,6 +5038,7 @@ function spellsHTML(c) {
         <button type="button" class="linkbtn small" data-sp-other="${esc(sp.name)}">${L('Annullér', 'Cancel')}</button></div>
     </div>`;
   };
+  const spFr = spFreeSet(c), spSub = si && idx ? spkSubSet(c) : new Set();
   const card = x => {
     const n = x.n, sp = x.sp;
     if (x.gone) return `<li class="sp-row sp-gone"><span>${L(`<b>${esc(n)}</b> er fjernet.`, `<b>${esc(n)}</b> was removed.`)}</span><button type="button" class="linkbtn small" data-sp-undo>↶ ${L('Fortryd', 'Undo')}</button></li>`;
@@ -5060,6 +5069,7 @@ function spellsHTML(c) {
       ${bits.length ? `<div class="sp-fx">${bits.join('')}</div>` : `<p class="sp-fx sp-sum">${esc(firstSentence(sp.desc))}</p>`}
       <details class="sp-text"><summary>${L('Læs hele teksten', 'Read the full text')}</summary><div class="desc">${condify(diceify(md(sp.desc)))}${sp.higher ? `<p><b>${L('På højere level', 'At higher levels')}.</b> ${condify(diceify(inline(sp.higher)))}</p>` : ''}</div>
         <button type="button" class="linkbtn small" data-sp-open="${esc(sp.name)}">${L('Vis i Spells-fanen (der kan den oversættes)', 'Show in the Spells tab')} →</button></details>
+      ${si ? `<div class="sp-foot">${spFreeBtn(sp, spSub, spFr)}</div>` : ''}
     </li>`;
   };
   // Sort by level (cantrips first). Inside a level the spells keep the order they were added in. A spell just removed with × keeps its place for a while.
@@ -5080,14 +5090,20 @@ function spellsHTML(c) {
     return `<li class="sp-grp">Level ${l}${s ? ` <small${out ? ' class="out"' : ''}>${s}</small>` : ''}</li>`;
   };
   let rows = '', last = null;
-  known.forEach(x => { const l = lvOf(x); if (idx && l !== last) { rows += grpHead(l); last = l; } rows += card(x); });
+  // Every spell level the character has slots for gets its heading, also with no spells of that level yet (with a button to pick some)
+  const slotLv = si && idx && !si.pact && known.length ? (si.slots || []).map((n, i) => (n > 0 ? i + 1 : 0)).filter(Boolean) : [];
+  let lvDone = 0;
+  const fillLv = upto => { slotLv.forEach(l => { if (l > lvDone && l < upto) rows += grpHead(l) + spEmptyRow(l); }); lvDone = Math.max(lvDone, upto); };
+  known.forEach(x => { const l = lvOf(x); if (idx && l !== last) { if (l > 0) fillLv(l); rows += grpHead(l); last = l; } rows += card(x); });
+  fillLv(100);
   // How many cantrips and prepared spells are on the sheet, against what the class has (subclass spells don't count)
   let count = '';
   if (si && idx) {
     const sub = spkSubSet(c), sps = names.map(n => idx.get(n.toLowerCase())).filter(Boolean);
-    const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length;
+    const nC = sps.filter(sp => sp.lvl === 0 && !spFr.has(spkNm(sp.name))).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !spFr.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length, nFr = sps.filter(sp => spFr.has(spkNm(sp.name)) && !(sp.lvl > 0 && sub.has(spkNm(sp.name)))).length;
     const part = (n, max, label) => `<span class="${n > max ? 'spk-warn' : n === max ? 'spk-ok' : ''}">${label} <b>${n}/${max}</b></span>`;
     count = `<p class="sp-count">${si.cantrips ? part(nC, si.cantrips, 'Cantrips') + ' · ' : ''}${part(nS, si.prepared, L('Forberedte spells', 'Prepared spells'))}${nS > si.prepared ? ` · <span class="spk-warn">${L(`${nS - si.prepared} for mange`, `${nS - si.prepared} too many`)}</span>` : nS < si.prepared ? ` · <span class="muted">${L(`${si.prepared - nS} mere kan vælges`, `${si.prepared - nS} more to pick`)}</span>` : ''}</p>`;
+    count += spFreeNote(c, si, nC, nS, nFr);
   }
   const opts = idx ? [...new Set(data.spells.filter(s => { const cl = spkCls(c) || c.cls; return !cl || !PREP[cl] || (s.classes || []).includes(cl); }).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map(s => s.name))] : [];
   return `<section class="sh-sec sh-spells" data-pane="spells">
@@ -9548,7 +9564,7 @@ function spkCountHTML(c) {
   const si = spellInfo(c), idx = spellIndex();
   if (!si || !idx) return '';
   const sub = spkSubSet(c), sps = spellNames(c).map(n => idx.get(n.toLowerCase())).filter(Boolean);
-  const nC = sps.filter(sp => sp.lvl === 0).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
+  const fr = spFreeSet(c), nC = sps.filter(sp => sp.lvl === 0 && !fr.has(spkNm(sp.name))).length, nS = sps.filter(sp => sp.lvl > 0 && !sub.has(spkNm(sp.name)) && !fr.has(spkNm(sp.name)) && !arcLevels(c).includes(sp.lvl)).length, nSub = sps.filter(sp => sp.lvl > 0 && sub.has(spkNm(sp.name))).length;
   // Each counter is a button: a tap shows the character's own spells (✓ Mine)
   const stat = (n, max, da, en) => `<button type="button" class="spk-stat${n > max ? ' over' : n === max ? ' full' : ''}" data-spk-lv="mine" title="${L('Tryk for at se dine spells', 'Tap to see your spells')}">
       <span class="spk-stat-top"><b>${n}<small> / ${max}</small></b><span>${L(da, en)}</span><i class="spk-stat-go" aria-hidden="true">›</i></span>
@@ -9642,9 +9658,9 @@ function spkToggle(c, name) {
   spkAfter(c, name, !has);
   spkSay(has ? L(`${name} er fjernet fra arket.`, `${name} was removed from the sheet.`) : L(`${name} er lagt på arket.`, `${name} was added to the sheet.`), has);
 }
-function spkDlgOpen(q) {
+function spkDlgOpen(q, lv) {
   if (!chCur()) return;
-  spkQ = q || ''; spkLv = 'all'; spkPur = ''; spkMsg = ''; spkUndo = null; spkShowN = spkStep();
+  spkQ = q || ''; spkLv = /^\d$/.test(String(lv || '')) ? Number(lv) : 'all'; spkPur = ''; spkMsg = ''; spkUndo = null; spkShowN = spkStep();
   let dlg = $('spellDlg');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -11682,7 +11698,7 @@ document.addEventListener('click', e => {
     xpForm.msg = L(`${esc(c.name)} er slettet.`, `${esc(c.name)} was deleted.`);
     chSelect(CH.chars[0] ? CH.chars[0].id : ''); return;
   }
-  if (d.spkOpen !== undefined) { spkDlgOpen(''); return; }
+  if (d.spkOpen !== undefined) { spkDlgOpen('', d.spkAt); return; }
   if (d.spAdd !== undefined) {
     const inp = $('spAdd'), v = (inp && inp.value || '').trim();
     if (!v) { spkDlgOpen(''); return; }
@@ -12170,6 +12186,7 @@ function parseSheet(raw) {
   });
   Object.keys(F).filter(k => /^spell/.test(k)).forEach(k => used.add(k));
   p.spells = spellNames.join(', ');
+  { const fp = spFreeFromPdf(F, p.cls); if (fp.free.length) p.spFree = fp.free; if (!p.sub && fp.sub) p.sub = fp.sub; }
   const story = gather(k => /personality|ideals|bonds|flaws|backstory|allies|appearance|additionalnotes|^notes|characterappearance/.test(k)).join('\n\n');
   const look = [['gender', L('Køn', 'Gender')], ['age', L('Alder', 'Age')], ['height', L('Højde', 'Height')], ['weight', L('Vægt', 'Weight')], ['eyes', L('Øjne', 'Eyes')], ['hair', L('Hår', 'Hair')], ['skin', L('Hud', 'Skin')], ['faith', L('Tro', 'Faith')]]
     .map(([k, label]) => { const v = pick(k); return v && v !== '--' ? `${label}: ${v}` : ''; }).filter(Boolean).join(' · ');
@@ -12325,6 +12342,7 @@ function impDiffHTML(c, p) {
   if (p.xp != null) c.xp = p.xp;
   if (p.useXp === false) { c.useXp = false; c.level = p.level; } else if (p.level) c.useXp = true;
   ['spells', 'features', 'gear'].forEach(k => { if (p[k]) c[k] = p[k]; });
+  if (p.spells) c.spFree = p.spFree || [];   // a new sheet says again which spells do not count
   if (p.invEq && p.invEq.length) { c.invPdf = p.invEq; if (!invList(c).length) { delete c.inv; delete c.invBuilt; } }   // the inventory is built from it when the sheet is drawn
   if (p.notesText) {
     // Keep the notes the character already has; the sheet's text goes at the bottom (once)
@@ -12432,6 +12450,11 @@ function ddbImpParse(raw) {
   (d.classSpells || []).forEach(c => addSp(c.spells));
   Object.values(d.spells || {}).forEach(addSp);
   if (sp.length) set('spells', sp.join(', '));
+  // What does not count: always prepared, and spells from the species, a feat, the background, an item or a class feature (d.spells)
+  const spFr = new Set();
+  (d.classSpells || []).forEach(c => (c.spells || []).forEach(s => { const n = nm(s && s.definition && s.definition.name); if (n && s.alwaysPrepared) spFr.add(n); }));
+  Object.values(d.spells || {}).forEach(l => (l || []).forEach(s => { const n = nm(s && s.definition && s.definition.name); if (n) spFr.add(n); }));
+  if (spFr.size) p.spFree = [...spFr];
   // Features as text: feats, class features (and choices like a Fighting Style), species traits, languages, proficiencies
   const uniq = a => [...new Set(a.map(nm).filter(Boolean))];
   const lines = [];
@@ -15207,6 +15230,90 @@ document.addEventListener('click', e => {
   toast(L(`Navnet er nu ${name}`, `The name is now ${name}`));
 });
 
+// ---------- Spells that don't count against the class's number of cantrips and prepared spells: always prepared (the
+// subclass, or a class feature like Paladin's Smite) or from a feat, species, background or item (e.g. Magic Initiate).
+// D&D Beyond does not count them either. The PDF import marks them from D&D Beyond's "Source" and "Prep" columns, and on
+// the sheet a tap on "Tæller ikke med" marks or unmarks one by hand. Saved on the character as c.spFree (spell names). ----------
+function spFreeSet(c) { return new Set((c.spFree || []).map(spkNm)); }
+function spFreeToggle(c, name) {
+  const k = spkNm(name), now = c.spFree || [], fr = now.filter(n => spkNm(n) !== k);
+  if (fr.length === now.length) fr.push(name);
+  c.spFree = fr;
+}
+function spFreeBtn(sp, sub, fr) {
+  if (!sp) return '';
+  if (sp.lvl > 0 && sub.has(spkNm(sp.name))) return `<span class="sp-free on">✓ ${L('Altid forberedt (subclass), tæller ikke med', 'Always prepared (subclass), does not count')}</span>`;
+  const on = fr.has(spkNm(sp.name));
+  return `<button type="button" class="sp-free${on ? ' on' : ''}" data-sp-free="${esc(sp.name)}" aria-pressed="${on}" title="${L('Til spells fra en feat, din race eller baggrund, eller som altid er forberedt. De tæller ikke med i antallet, ligesom på D&D Beyond.', 'For spells from a feat, your species or background, or that are always prepared. They do not count, like on D&D Beyond.')}">${on ? '✓ ' : ''}${L('Tæller ikke med', 'Does not count')}</button>`;
+}
+// Under the count: what does not count, and a hint when the sheet says too many
+function spFreeNote(c, si, nC, nS, nFr) {
+  const bits = [];
+  if (nFr) bits.push(L(`+ ${nFr} tæller ikke med (fra en feat, race, baggrund eller altid forberedt).`, `+ ${nFr} do not count (from a feat, species, background or always prepared).`));
+  if (nC > (si.cantrips || 0) || nS > si.prepared) {
+    bits.push(L('For mange? Spells fra en feat (fx Magic Initiate), din race eller din baggrund tæller ikke med. Tryk «Tæller ikke med» på dem.', 'Too many? Spells from a feat (e.g. Magic Initiate), your species or your background do not count. Tap "Does not count" on them.'));
+    if (!c.sub && chLevel(c) >= 3) bits.push(L('Vælg også din subclass under «Om figuren»: dens spells er altid forberedt og tæller ikke med.', 'Also pick your subclass under "About the character": its spells are always prepared and do not count.'));
+  }
+  return bits.length ? `<p class="sp-free-note muted small">${bits.join(' ')}</p>` : '';
+}
+// A spell level the character has slots for, but no spells of yet
+function spEmptyRow(l) {
+  return `<li class="sp-row sp-empty"><span class="muted">${L(`Ingen level ${l}-spells på arket endnu.`, `No level ${l} spells on the sheet yet.`)}</span><button type="button" class="btn small" data-spk-open data-spk-at="${l}">＋ ${L(`Vælg level ${l}-spells`, `Pick level ${l} spells`)}</button></li>`;
+}
+// 2014 rules: Clerics, Druids and Wizards prepare ability modifier + level, Paladins ability modifier + half the level
+// (at least 1); Bards, Sorcerers and Rangers know a fixed number. null = same as the 2024 table (e.g. the Warlock).
+function spKnown14() { return {
+  Bard: [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22],
+  Sorcerer: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15],
+  Ranger: [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11]
+}; }
+// D&D Beyond says which rules the class is from (c.imported.r14); otherwise guessed from the subclass and feats
+function spIs14(c) { return c.imported && c.imported.r14 != null ? !!c.imported.r14 : typeof invIs14 === 'function' && invIs14(c); }
+function spPrep14(c, l) {
+  const cls = c.cls, ab = c.spellAbil || (CLASS_INFO[cls] && CLASS_INFO[cls].cast), m = modOf(c.abil && ab ? c.abil[ab] : 10);
+  if (cls === 'Cleric' || cls === 'Druid' || cls === 'Wizard') return Math.max(1, m + l);
+  if (cls === 'Paladin') return Math.max(1, m + Math.floor(l / 2));
+  const K = spKnown14()[cls];
+  return K ? K[l - 1] : null;
+}
+// Divine Order: Thaumaturge (Cleric) and Primal Order: Magician (Druid) give one more cantrip (2024 rules)
+function spExtraCantrip(c) {
+  if (c.cls !== 'Cleric' && c.cls !== 'Druid') return 0;
+  const f = String(c.features || '') + ' ' + JSON.stringify(c.featList || []);
+  return (c.cls === 'Cleric' && /\bthaumaturge\b/i.test(f)) || (c.cls === 'Druid' && /\bmagician\b/i.test(f)) ? 1 : 0;
+}
+// D&D Beyond's PDF has a row per spell: spellNameN, spellSourceN ("Cleric", "Life Domain Spells (Always Prepared)",
+// "Magic Initiate (Cleric)") and spellPreparedN ("O", or "P" for always prepared). Its "Class & Level" box has no subclass,
+// so the subclass is read from "<subclass> Spells (Always Prepared)" too.
+function spFreeFromPdf(F, cls) {
+  const rows = {}, low = String(cls || '').toLowerCase();
+  let sub = '', anySrc = false;
+  Object.keys(F).forEach(k => {
+    const m = /^spellname(\d+)$/.exec(k);
+    if (!m) return;
+    const name = String(F[k] || '').trim();
+    if (!name || name === '--') return;
+    const src = String(F['spellsource' + m[1]] || '').trim(), prep = String(F['spellprepared' + m[1]] || '').trim();
+    const r = rows[name.toLowerCase()] ||= { name, own: false, always: false };
+    if (src) anySrc = true;
+    if (/always prepared/i.test(src) || /^p$/i.test(prep)) r.always = true;
+    else if (!src || src.toLowerCase() === low) r.own = true;   // from the class's own list: it counts
+    const sm = /^(.+?)\s+spells\s*\(always prepared\)/i.exec(src);
+    if (sm && !sub) sub = sm[1].trim();
+  });
+  return { free: anySrc ? Object.values(rows).filter(r => r.always || !r.own).map(r => r.name) : [], sub };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-sp-free]');
+  if (!b || !$('charPage') || !$('charPage').contains(b)) return;
+  const c = chCur();
+  if (!c) return;
+  spFreeToggle(c, b.dataset.spFree);
+  chSave('char-' + c.id); rerenderSheet();
+  const nb = $('charPage').querySelector(`[data-sp-free="${CSS.escape(b.dataset.spFree)}"]`);
+  if (nb) nb.focus();
+});
+
 /* ---------- Random picker ---------- */
 const OFFICIAL = ['srd52', 'srd51'];
 // Filter every version first, then keep one per name, so picking a book shows that book's version.
@@ -17899,6 +18006,7 @@ show(location.hash.slice(1));
 setTimeout(prefetchAll, 2500);
 samplePromise.then(() => { if (sampleOff && lang === 'da') document.querySelectorAll('.desc-wrap').forEach(el => { const it = data[current]?.[Number(el.dataset.vid)]; if (it) el.innerHTML = descInner(it, el.dataset.kind); }); });
 </script>
+
 
 
 
