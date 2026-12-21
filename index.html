@@ -10590,7 +10590,41 @@ function invFindLoose(raw) {
   // The list's own name ("Daggers" is the Dagger), so the same thing is never there twice; a +N in the name is kept
   for (const t of tries) { const it = invExact(t); if (it) return { ...it, n: plus ? name : it.n }; }
   const pre = invUnique('u').filter(it => String(it.name).toLowerCase().startsWith(k + ',') || String(it.name).toLowerCase().startsWith(k + ' (')).sort((a, b) => INV_RANK(a.src) - INV_RANK(b.src))[0];
-  return pre ? invFromRow('u', pre, name) : null;
+  if (pre) return invFromRow('u', pre, name);
+  // The same words in another order: D&D Beyond writes "Belt of Hill Giant Strength" and "Potion of Greater Healing",
+  // the lists "Belt of Giant Strength (Hill)" and "Potion of Healing (Greater)". A +N in the name is kept.
+  const bag = invBag(base);
+  for (const kind of ['m', 'u']) {
+    const hit = bag && invBagMap(kind).get(bag);
+    if (hit) { const x = invFromRow(kind, hit); return plus ? { ...x, n: name } : x; }
+  }
+  // A kind of a thing the list has once: "Potion of Greater Healing" is a Potion of Healing (Greater), "Ioun Stone of Protection"
+  // an Ioun Stone (Protection), "Ring of Fire Resistance" a Ring of Resistance (Fire). The longest list name whose words are all
+  // in the name wins; the words left over become the kind (at most 3, and only magic items, so plain gear is never turned into one).
+  const words = invBag(base).split(' ').filter(Boolean);
+  let best = null;
+  invBagMap('m').forEach((it, b) => {
+    const bw = b.split(' ');
+    if (bw.length < 2 || bw.length >= words.length || words.length - bw.length > 3 || !bw.every(w => words.includes(w))) return;
+    if (!best || bw.length > best.n) best = { it, n: bw.length, bw };
+  });
+  if (best) {
+    const rest = base.replace(/[(),.:]/g, ' ').split(/\s+/).filter(w => w && !INV_BAG_SKIP.has(w.toLowerCase()) && !best.bw.includes(w.toLowerCase()));
+    const kindTxt = rest.map(w => invCap(w)).join(' '), nm = `${best.it.name} (${kindTxt})`;
+    return invFromRow('m', best.it, plus ? `${nm}, +${plus[1] || plus[4]}` : nm);
+  }
+  return null;
+}
+const INV_BAG_SKIP = new Set(['of', 'the', 'a', 'an']);
+const invBag = s => String(s || '').toLowerCase().replace(/[(),.:]/g, ' ').split(/\s+/).filter(w => w && !INV_BAG_SKIP.has(w)).sort().join(' ');
+const invBagCache = {};
+function invBagMap(kind) {
+  const rows = invRows(kind), c = invBagCache[kind];
+  if (c && c.rows === rows) return c.map;
+  const map = new Map();
+  rows.forEach(it => { const b = invBag(it.name), o = map.get(b); if (b && (!o || INV_RANK(it.src) < INV_RANK(o.src))) map.set(b, it); });
+  invBagCache[kind] = { rows, map };
+  return map;
 }
 // The list row a sheet item came from (for its full text)
 function invData(x) {
@@ -10917,7 +10951,7 @@ function invPieces(line) {
   });
 }
 function invEntries(c) {
-  if (Array.isArray(c.invPdf) && c.invPdf.length) return { list: c.invPdf.map(e => ({ n: e.n, q: e.q || 1, w: e.w, on: e.on })), fromText: false };
+  if (Array.isArray(c.invPdf) && c.invPdf.length) return { list: c.invPdf.map(e => ({ n: e.n, q: e.q || 1, w: e.w, on: e.on, at: e.at })), fromText: false };
   const list = [];
   String(c.gear || '').split('\n').forEach(line => invPieces(line).forEach(raw => {
     if (raw.length > 50 || /[.:!?]$/.test(raw)) return;   // a sentence, not an item
@@ -10963,6 +10997,9 @@ function invPackUp(list) {
 }
 // Rows from a list of { n, q, w, raw }. From the free text only things the lists know become rows: the rest is notes and stays in the text.
 // "20 Arrows" are 20 single arrows (the list sells them as a bundle of 20: weight and price are shared out).
+// A magic item that is worn and does something (a Belt of Giant Strength, a Ring of Protection), not armor or a shield: those are
+// put on by invGuessWorn, from the AC
+const invInUseMagic = x => x.kind === 'm' && !invIsArmor(x) && !invIsShield(x) && !invIsWeapon(x) && (!!x.att || !!invMagicFx(x));
 function invMakeRows(list, fromText) {
   const out = [], used = new Set();
   list.forEach(e => {
@@ -10973,7 +11010,7 @@ function invMakeRows(list, fromText) {
     if (w != null && (w > 0 || !it)) x.w = w;
     delete x.pack;   // "Arrows (20)" in the lists is already 20 single arrows; the text says how many there are
     const same = out.find(y => y.n.toLowerCase() === x.n.toLowerCase());
-    if (same) same.qty += e.q; else out.push({ ...x, qty: e.q, on: !!(e.on && invIsWeapon(x)), at: false, box: 'eq' });   // e.on: held on D&D Beyond
+    if (same) same.qty += e.q; else out.push({ ...x, qty: e.q, on: !!(e.on && (invIsWeapon(x) || invInUseMagic(x))), at: !!(e.on && e.at && x.att && invInUseMagic(x)), box: 'eq' });   // e.on, e.at: in use and attuned on D&D Beyond
     if (e.raw) used.add(e.raw);
   });
   return { out, used };
@@ -12387,7 +12424,7 @@ function ddbImpParse(raw) {
   if (d.inspiration) p.insp = true;
   ['cp', 'sp', 'ep', 'gp', 'pp'].forEach(c => { const v = d.currencies && d.currencies[c]; if (v != null && n0(v)) { p.coins[c] = n0(v); found++; } });
   // Things: one row each, with the weight of all of them (as the PDF gives it)
-  p.invEq = inv.filter(x => x.definition && x.definition.name).map(x => ({ n: nm(x.definition.name), on: !!x.equipped, q: Math.max(1, n0(x.quantity) || 1), w: Math.round(n0(x.definition.weight) * Math.max(1, n0(x.quantity) || 1) / Math.max(1, n0(x.definition.bundleSize) || 1) * 100) / 100 }));
+  p.invEq = inv.filter(x => x.definition && x.definition.name).map(x => ({ n: nm(x.definition.name), on: !!x.equipped, at: !!x.isAttuned, q: Math.max(1, n0(x.quantity) || 1), w: Math.round(n0(x.definition.weight) * Math.max(1, n0(x.quantity) || 1) / Math.max(1, n0(x.definition.bundleSize) || 1) * 100) / 100 }));
   if (p.invEq.length) { found++; p.gear = p.invEq.map(e => e.n + (e.q > 1 ? ` ×${e.q}` : '')).join(', '); }
   // Spells: the names, each once (cantrips too)
   const sp = [];
